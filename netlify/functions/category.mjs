@@ -8,12 +8,14 @@ export default async (req, context) => {
     const [S, cats, Z] = await Promise.all([L.settings(), L.categories(), L.zones()]);
     const b = L.baseUrl(req, S), name = S.store_name || "المتجر";
     let cat = null;
+    const REDIR = { "اي-حاجه-بي-15-جنية": "اي-حاجه-بي-20-جنية" };
+    if (slug && REDIR[slug]) return Response.redirect(L.baseUrl(req, S) + "/c/" + encodeURIComponent(REDIR[slug]), 301);
     if (slug) { cat = cats.find(c => c.slug === slug); if (!cat) return L.notFound(req, S, cats, "القسم") }
     const num = v => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : null };
     const mn = num(u.searchParams.get("min")), mx = num(u.searchParams.get("max")), stock = u.searchParams.get("stock") === "1";
     const sort = ["price_asc", "price_desc"].includes(u.searchParams.get("sort")) ? u.searchParams.get("sort") : "new";
     const filtered = mn !== null || mx !== null || stock || sort !== "new";
-    const filter = (cat ? `&category_id=eq.${encodeURIComponent(cat.id)}` : "") + (mn !== null ? `&price=gte.${mn}` : "") + (mx !== null ? `&price=lte.${mx}` : "") + (stock ? "&in_stock=eq.true" : "");
+    const filter = (cat ? `&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category", v: cat.id }]))}` : "") + (mn !== null ? `&price=gte.${mn}` : "") + (mx !== null ? `&price=lte.${mx}` : "") + (stock ? "&in_stock=eq.true" : "");
     const order = sort === "price_asc" ? "price.asc" : sort === "price_desc" ? "price.desc" : "created_at.desc";
     const fq = [mn !== null ? "min=" + mn : "", mx !== null ? "max=" + mx : "", stock ? "stock=1" : "", sort !== "new" ? "sort=" + sort : ""].filter(Boolean);
     const grouped = !cat && !filtered;
