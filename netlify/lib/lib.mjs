@@ -157,6 +157,7 @@ function layout({ req, S, cats, zonesList, title, desc, path, og = {}, ld = [], 
   const chips = S.nav_chips === "0" ? "" : (cats || []).length || extraChips ? `<nav class="cats" aria-label="الأقسام"><a class="chip ${currentCat === "" ? "on" : ""}" href="/products">كل المنتجات</a>${menuCats.map(c => `<a class="chip ${currentCat === c.slug ? "on" : ""}" href="/c/${esc(encodeURIComponent(c.slug))}">${safeUrl(c.image_url) ? `<img src="${esc(c.image_url)}" alt="" width="22" height="22" loading="lazy">` : ""}${esc(c.name)}</a>`).join("")}${extraChips}</nav>` : "";
   return `<!DOCTYPE html><html lang="ar-EG" dir="rtl"><head><meta charset="utf-8">
 <meta name="google-site-verification" content="AbLgUIZeTp4ZqGAmYorNGjvvj8HTYlxlN6m_TrFEdts">
+<meta name="p:domain_verify" content="ea8264e054765830425920d66ea42eb4">
 <meta name="ahrefs-site-verification" content="2e2500fabe00c50e9555a2ee15eb420c0dcac3ff336b068bc08b73991ab435b8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
