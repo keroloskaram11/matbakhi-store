@@ -9,7 +9,7 @@ const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));return isNaN(n)?0:n};
 const today=()=>new Date().toISOString().slice(0,10);
 const D={products:[],costs:{},tiers:{},cats:[],statuses:[],orders:[],settings:{},zones:[],wholesale:[]};
-const NAV=[["home","الرئيسية"],["products","المنتجات"],["stock","المخزون"],["cats","الأقسام"],["orders","الطلبات"],["customers","العملاء"],["abandoned","سلات متروكة"],["reports","التقارير والأرباح"],["analytics","التحليلات"],["legal","الصفحات القانونية"],["mkt","أدوات التسويق"],["apps","التطبيقات"],["aisearch","البحث الذكي"],["aimgr","مدير المتجر الذكي"],["lpages","صفحات الهبوط"],["devtool","المطور الذكي"],["look","مظهر المتجر"],["shipping","الشحن"],["coupons","العروض وكوبونات الخصم"],["wallet","المحفظة"],["payments","الدفع الأونلاين"],["carriers","عقود شركات الشحن"],["settings","الإعدادات"],["staff","الموظفين والصلاحيات"]];
+const NAV=[["home","الرئيسية"],["products","المنتجات"],["stock","المخزون"],["cats","الأقسام"],["orders","الطلبات"],["customers","العملاء"],["abandoned","سلات متروكة"],["reports","التقارير والأرباح"],["analytics","التحليلات"],["visits","الزيارات"],["legal","الصفحات القانونية"],["mkt","أدوات التسويق"],["apps","التطبيقات"],["aisearch","البحث الذكي"],["aimgr","مدير المتجر الذكي"],["lpages","صفحات الهبوط"],["devtool","المطور الذكي"],["look","مظهر المتجر"],["shipping","الشحن"],["coupons","العروض وكوبونات الخصم"],["wallet","المحفظة"],["payments","الدفع الأونلاين"],["carriers","عقود شركات الشحن"],["settings","الإعدادات"],["staff","الموظفين والصلاحيات"]];
 const AREA={products:"products",stock:"products",cats:"products",orders:"orders",customers:"customers",abandoned:"abandoned",reports:"reports",analytics:"reports",legal:"pages",apps:"apps",mkt:"apps",aisearch:"settings",aimgr:"products",lpages:"pages",devtool:"settings",look:"settings",shipping:"shipping",coupons:"discounts",settings:"settings",staff:"permissions",wallet:"wallet",payments:"payment",carriers:"shipping"};
 const AREAS=[["orders","الطلبات"],["abandoned","السلات المتروكة"],["products","المنتجات والأقسام"],["reviews","التقييمات"],["customers","العملاء"],["discounts","الخصومات والكوبونات"],["settings","الإعدادات (المتجر/الدومين)"],["reports","التقارير والتحليلات"],["apps","التطبيقات"],["payment","الدفع"],["shipping","الشحن"],["pages","الصفحات"],["wallet","المحفظة (القسائم والرصيد)"],["permissions","الموظفين والصلاحيات"]];
 let ME={owner:true,perms:{}};const lvl=a=>ME.owner?"full":(ME.perms[a]||"none");
@@ -399,6 +399,34 @@ V.analytics=async()=>{
  <div class="box"><h3>الطلبات حسب المحافظة (غير الملغية)</h3>${gl.length?gl.map(([g,v])=>`<div class="ord">${esc(g)}: <b>${v.n}</b> طلب - ${fmt(v.t)} جنيه <div style="height:8px;background:#7c3f1d;border-radius:4px;width:${Math.max(4,Math.round(v.n/gmax*100))}%"></div></div>`).join(""):"<p>مفيش طلبات في الفترة دي.</p>"}</div>
  <div class="box"><h3>المخزون</h3><p>منتجات معلّمة "نفذت الكمية": <b>${out.length}</b> - منتجات مخفية: <b>${hidden}</b> - إجمالي المنتجات: <b>${D.products.length}</b></p><p class="hint">المخزون عندك حالة متوفر/نفذ مش كميات، عشان كده مفيش عدّاد كميات.</p>${out.slice(0,40).map(p=>`<div class="ord">${esc(p.name)}</div>`).join("")}</div>`;
  $("and").onchange=()=>{anDays=+$("and").value;V.analytics()};
+};
+
+
+/* ---------- visits (live + sources + countries) ---------- */
+AREA.visits="reports";IC.visits=IC.analytics;
+let vsDays=30,vsTimer=null;
+V.visits=async()=>{
+ clearInterval(vsTimer);
+ $("view").innerHTML='<div class="box skel"></div><div class="box skel"></div>';
+ const load=async()=>{const {data:A,error}=await sb.rpc("admin_visits",{p_days:vsDays});if(error){$("view").innerHTML=`<div class="box msg">تعذر التحميل: ${esc(error.message)}</div>`;return null}return A};
+ const SRC={facebook:"فيسبوك",instagram:"إنستجرام",tiktok:"تيك توك",google:"جوجل",direct:"مباشر",whatsapp:"واتساب",other:"مواقع أخرى"};
+ let cn;try{cn=new Intl.DisplayNames(["ar"],{type:"region"})}catch(e){cn=null}
+ const cname=c=>c&&c!=="??"?(cn?cn.of(c):c):"غير معروف";
+ const bars=(a,f)=>{const m=Math.max(1,...a.map(x=>x.v));return a.length?a.map(x=>`<div class="ord">${esc(f?f(x.k):x.k)}: <b>${x.v}</b> <div style="height:8px;background:#7c3f1d;border-radius:4px;width:${Math.max(4,Math.round(x.v/m*100))}%"></div></div>`).join(""):"<p>لسه مفيش بيانات</p>"};
+ const draw=A=>{
+  if(tab!=="visits")return clearInterval(vsTimer);
+  $("view").innerHTML=`<div class="box"><div class="row"><label>الفترة</label><select id="vsd"><option value="1" ${vsDays===1?"selected":""}>اليوم</option><option value="7" ${vsDays===7?"selected":""}>آخر 7 أيام</option><option value="30" ${vsDays===30?"selected":""}>آخر 30 يوم</option><option value="90" ${vsDays===90?"selected":""}>آخر 90 يوم</option></select></div>
+  <div class="stat"><div>متصفحين الآن<b>${A.now}</b></div><div>زوار فريدين<b>${A.visitors}</b></div><div>مرات فتح الصفحات<b>${A.views}</b></div></div>
+  <p class="hint">الزائر بيتحسب مرة واحدة حتى لو دخل أكتر من مرة (بمعرّف عشوائي مجهول على جهازه). البوتات والفحص الآلي مستبعدة من النهاردة. المصدر والدولة والمنطقة بتتسجل من بعد تشغيل التحديث ده فقط. المنطقة تقريبية حسب شبكة الزائر، ومش دايما دقيقة (شبكات الموبايل ممكن تظهر في مدينة غير مدينته).</p></div>
+  <div class="box"><h3>المتصفحين الآن (آخر 5 دقايق)</h3>${A.now_list.length?A.now_list.map(x=>`<div class="ord">${esc(x.path||"/")} - ${esc(SRC[x.src]||x.src||"غير معروف")} - ${esc(cname(x.country))}${x.region?" - "+esc(x.region):""}</div>`).join(""):"<p>مفيش حد دلوقتي</p>"}</div>
+  <div class="box"><h3>جايين منين (زوار فريدين)</h3>${bars(A.sources,k=>SRC[k]||k)}<p class="hint">${A.with_source} من ${A.visitors} زائر عندهم مصدر مسجل.</p></div>
+  <div class="box"><h3>الدولة</h3>${bars(A.countries,cname)}</div>
+  <div class="box"><h3>المنطقة داخل مصر (تقريبي)</h3>${bars(A.regions)}</div>
+  <div class="box"><h3>المسارات: أكتر الصفحات زيارة</h3>${bars(A.paths)}</div>`;
+  $("vsd").onchange=()=>{vsDays=+$("vsd").value;V.visits()};
+ };
+ const A0=await load();if(!A0)return;draw(A0);
+ vsTimer=setInterval(async()=>{if(tab!=="visits")return clearInterval(vsTimer);const A=await load();if(A)draw(A)},20000);
 };
 
 /* ---------- legal pages ---------- */
