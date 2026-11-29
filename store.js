@@ -15,7 +15,7 @@
   const fbcv = () => { let c = ckv("_fbc"); if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) c = "fb.1." + Date.now() + "." + q } return c };
   /* server-side Conversions API (same event_id as the browser pixel so Meta de-duplicates). Runs only when app_meta_capi_on=1 and a token is saved in the vault. */
   /* identity fields for better Meta match quality: anonymous visitor id always; name/phone/email only if the visitor already typed them in the checkout form (hashed server-side). */
-  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const sv = localStorage.getItem("sid"); if (sv && sv.length >= 8) o.sid = sv } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
+  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const sv = localStorage.getItem("sid"); if (sv && sv.length >= 8) o.sid = sv } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
   try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
   const capi = (name, eid, data) => { try { if (S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
@@ -52,7 +52,7 @@
       if (ev !== "Lead") { p.content_ids = ids; p.content_type = "product"; p.contents = items.map(i => ({ id: String(i.id), quantity: i.qty })); p.num_items = items.reduce((a, i) => a + i.qty, 0) }
       else p.content_name = d.name;
       if (eid) fbq("track", ev, p, { eventID: eid }); else fbq("track", ev, p) } } catch (e) {}
-    if (ev !== "Purchase") capi(ev, eid, { value: d.value, ids: ids, contents: items.map(i => ({ id: String(i.id), quantity: i.qty })) });
+    if (ev !== "Purchase" && ev !== "Lead") capi(ev, eid, { value: d.value, ids: ids, contents: items.map(i => ({ id: String(i.id), quantity: i.qty })) });
     try { if (window.ttq) {
       const map = { Purchase: "PlaceAnOrder", Lead: "Contact" };
       ttq.track(map[ev] || ev, { value: d.value, currency: cur, contents: items.map(i => ({ content_id: String(i.id), content_name: i.name, quantity: i.qty, price: i.price })), content_type: "product", ...(eid ? { event_id: eid } : {}) }) } } catch (e) {}
