@@ -408,21 +408,21 @@ let vsDays=30,vsTimer=null;
 V.visits=async()=>{
  clearInterval(vsTimer);
  $("view").innerHTML='<div class="box skel"></div><div class="box skel"></div>';
- const load=async()=>{const {data:A,error}=await sb.rpc("admin_visits",{p_days:vsDays});if(error){$("view").innerHTML=`<div class="box msg">تعذر التحميل: ${esc(error.message)}</div>`;return null}return A};
+ const load=async()=>{const {data:A,error}=await sb.rpc("admin_visits",{p_days:vsDays});if(!window.PATHLBL){window.PATHLBL={};try{const [pp,cc]=await Promise.all([sb.from("products").select("slug,name"),sb.from("categories").select("slug,name")]);(pp.data||[]).forEach(x=>{if(x.slug)PATHLBL["/p/"+x.slug]=x.name});(cc.data||[]).forEach(x=>{if(x.slug)PATHLBL["/c/"+x.slug]=x.name})}catch(e){}};if(error){$("view").innerHTML=`<div class="box msg">تعذر التحميل: ${esc(error.message)}</div>`;return null}return A};
  const SRC={facebook:"فيسبوك",instagram:"إنستجرام",tiktok:"تيك توك",google:"جوجل",direct:"مباشر",whatsapp:"واتساب",other:"مواقع أخرى"};
  let cn;try{cn=new Intl.DisplayNames(["ar"],{type:"region"})}catch(e){cn=null}
  const cname=c=>c&&c!=="??"?(cn?cn.of(c):c):"غير معروف";
- const bars=(a,f)=>{const m=Math.max(1,...a.map(x=>x.v));return a.length?a.map(x=>`<div class="ord">${esc(f?f(x.k):x.k)}: <b>${x.v}</b> <div style="height:8px;background:#7c3f1d;border-radius:4px;width:${Math.max(4,Math.round(x.v/m*100))}%"></div></div>`).join(""):"<p>لسه مفيش بيانات</p>"};
+ const FIX={"/":"الصفحة الرئيسية","/products":"كل المنتجات","/wholesale":"طلب جملة","/track":"تتبع الطلب","/contact":"اتصل بنا","/cart":"السلة"};const dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};const plabel=p=>{p=String(p||"/");if(p.length>1)p=p.replace(/\/+$/,"");const d=dec(p);if(FIX[d])return FIX[d];if(PATHLBL[d])return PATHLBL[d];if(d.indexOf("/legal/")===0)return "صفحة سياسات";if(d.indexOf("/lp/")===0)return "صفحة هبوط: "+d.slice(4).replace(/-/g," ");if(d.indexOf("/c/")===0)return "قسم: "+d.slice(3).replace(/-/g," ");if(d.indexOf("/p/")===0)return "منتج: "+d.slice(3).replace(/-/g," ");return d};const pathAgg=a=>{const m={};(a||[]).forEach(x=>{const l=plabel(x.k);m[l]=(m[l]||0)+x.v});return Object.keys(m).map(k=>({k,v:m[k]})).sort((x,y)=>y.v-x.v).slice(0,30)};const bars=(a,f)=>{const m=Math.max(1,...a.map(x=>x.v));return a.length?a.map(x=>`<div class="ord">${esc(f?f(x.k):x.k)}: <b>${x.v}</b> <div style="height:8px;background:#7c3f1d;border-radius:4px;width:${Math.max(4,Math.round(x.v/m*100))}%"></div></div>`).join(""):"<p>لسه مفيش بيانات</p>"};
  const draw=A=>{
   if(tab!=="visits")return clearInterval(vsTimer);
   $("view").innerHTML=`<div class="box"><div class="row"><label>الفترة</label><select id="vsd"><option value="1" ${vsDays===1?"selected":""}>اليوم</option><option value="7" ${vsDays===7?"selected":""}>آخر 7 أيام</option><option value="30" ${vsDays===30?"selected":""}>آخر 30 يوم</option><option value="90" ${vsDays===90?"selected":""}>آخر 90 يوم</option></select></div>
   <div class="stat"><div>متصفحين الآن<b>${A.now}</b></div><div>زوار فريدين<b>${A.visitors}</b></div><div>مرات فتح الصفحات<b>${A.views}</b></div></div>
   <p class="hint">الزائر بيتحسب مرة واحدة حتى لو دخل أكتر من مرة (بمعرّف عشوائي مجهول على جهازه). البوتات والفحص الآلي مستبعدة من النهاردة. المصدر والدولة والمنطقة بتتسجل من بعد تشغيل التحديث ده فقط. المنطقة تقريبية حسب شبكة الزائر، ومش دايما دقيقة (شبكات الموبايل ممكن تظهر في مدينة غير مدينته).</p></div>
-  <div class="box"><h3>المتصفحين الآن (آخر 5 دقايق)</h3>${A.now_list.length?A.now_list.map(x=>`<div class="ord">${esc(x.path||"/")} - ${esc(SRC[x.src]||x.src||"غير معروف")} - ${esc(cname(x.country))}${x.region?" - "+esc(x.region):""}</div>`).join(""):"<p>مفيش حد دلوقتي</p>"}</div>
+  <div class="box"><h3>المتصفحين الآن (آخر 5 دقايق)</h3>${A.now_list.length?A.now_list.map(x=>`<div class="ord">${esc(plabel(x.path))} - ${esc(SRC[x.src]||x.src||"غير معروف")} - ${esc(cname(x.country))}${x.region?" - "+esc(x.region):""}</div>`).join(""):"<p>مفيش حد دلوقتي</p>"}</div>
   <div class="box"><h3>جايين منين (زوار فريدين)</h3>${bars(A.sources,k=>SRC[k]||k)}<p class="hint">${A.with_source} من ${A.visitors} زائر عندهم مصدر مسجل.</p></div>
   <div class="box"><h3>الدولة</h3>${bars(A.countries,cname)}</div>
   <div class="box"><h3>المنطقة داخل مصر (تقريبي)</h3>${bars(A.regions)}</div>
-  <div class="box"><h3>المسارات: أكتر الصفحات زيارة</h3>${bars(A.paths)}</div>`;
+  <div class="box"><h3>أكتر الصفحات زيارة</h3>${bars(pathAgg(A.paths))}</div>`;
   $("vsd").onchange=()=>{vsDays=+$("vsd").value;V.visits()};
  };
  const A0=await load();if(!A0)return;draw(A0);
