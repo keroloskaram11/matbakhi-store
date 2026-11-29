@@ -406,3 +406,4 @@ document.querySelectorAll(".wch-w").forEach(w => { const c = w.querySelector(".w
     loop();
   });
 })();
+;if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
