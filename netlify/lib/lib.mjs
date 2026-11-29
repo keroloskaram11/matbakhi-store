@@ -67,7 +67,6 @@ ${out ? `<button class="btn add" disabled>نفذت الكمية</button>` : `<bu
 const cardsHtml = (list, tm, firstN = 2) => list.map((p, i) => card(p, i < firstN, tm[String(p.id)])).join("");
 const trustHtml = S => {
   const items = [["🚚", 2], ["💵", 1], ["🏷️", 3], ["💬", 4]].map(([ic, n]) => [ic, S["trust" + n + "_t"], S["trust" + n + "_d"]]).filter(x => x[1]);
-  if (S.return_policy) items.push(["↩️", "سياسة الاسترجاع", L_cut(S.return_policy, 60)]);
   return items.length ? `<section class="trust" aria-label="مميزات المتجر">${items.map(x => `<div><span class="ic">${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2] || "")}</small></div>`).join("")}</section>` : "";
 };
 const L_cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s };
@@ -183,7 +182,7 @@ ${body.hero || ""}
 <main class="wrap"><form class="search" id="sf" action="/" role="search" autocomplete="off"><input id="q" name="q" type="search" placeholder="ابحث عن منتج..." aria-label="بحث" enterkeyhint="search"><div id="sug" class="sug" hidden></div></form>${chips}${body.main}</main>
 <footer>${S.footer_text ? `<p>${esc(S.footer_text)}</p>` : `<p>${esc(S.tagline || "")}</p>`}
 <p class="fl"><a href="/track">تتبع طلبك</a>${(() => { let a = []; try { a = JSON.parse(S.footer_links || "[]") } catch (e) {} return (Array.isArray(a) ? a : []).filter(x => x && String(x.text || "").trim() && /^(\/(?!\/)|https:\/\/)/.test(String(x.link || ""))).slice(0, 8).map(x => ` · <a href="${esc(x.link)}">${esc(String(x.text).trim().slice(0, 40))}</a>`).join("") })()}${[["privacy","سياسة الخصوصية"],["terms","الشروط والأحكام"],["refund","الاسترجاع والاستبدال"],["shipping","الشحن والتوصيل"]].filter(([k]) => S["legal_" + k + "_on"] === "1" && S["legal_" + k + "_text"] && !/\[\[/.test(S["legal_" + k + "_text"])).map(([k, t]) => ` · <a href="/legal/${k}">${t}</a>`).join("")}</p>
-${socialHtml(S)}${S.contact_address ? `<p>${esc(S.contact_address)}</p>` : ""}${S.return_policy ? `<details class="rp"><summary>سياسة الاسترجاع</summary><p>${esc(S.return_policy)}</p></details>` : ""}
+${socialHtml(S)}${S.contact_address ? `<p>${esc(S.contact_address)}</p>` : ""}
 <p>© ${new Date().getFullYear()} ${esc(name)} - مصر</p></footer>
 <nav class="bnav" aria-label="التنقل"><a href="/" class="${path === "/" ? "on" : ""}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>الرئيسية</span></a><a href="/products" class="${path === "/products" || path.startsWith("/products?") || path.startsWith("/c/") ? "on" : ""}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg><span>متجر</span></a><button type="button" id="bnAcc" class="bnacc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button></nav>
 <button class="trkfab" id="trkfab" type="button" aria-label="تتبع طلبك">&#128666; تتبع طلبك</button>
