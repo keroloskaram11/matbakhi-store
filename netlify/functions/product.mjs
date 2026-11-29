@@ -42,7 +42,7 @@ ${wa ? `<a class="btn wa2" data-wa data-name="${L.esc(p.name)}" data-price="${L.
 <p class="muted">تشتري بالجملة؟ <a href="/wholesale">اطلب عرض سعر</a></p>
 ${attrHtml}
 ${p.description ? `<h2>وصف المنتج</h2><div class="desc rich">${L.descHtml(p.description)}</div>` : ""}
-${S.return_policy ? `<details class="rp prp"><summary>سياسة الاسترجاع</summary><p class="desc">${L.esc(S.return_policy).replace(/\n/g, "<br>")}</p></details>` : ""}</div></article>
+</div></article>
 ${related.length ? `<h2 class="sec">منتجات مشابهة</h2><div class="grid">${L.cardsHtml(related, tm, 0)}</div>` : ""}
 ${out ? "" : `<div class="stick" id="stick"><div><b>${L.esc(L.cut(p.name, 28))}</b><span class="price">${L.fmt(pr)} جنيه</span></div><button class="btn" id="stickadd" ${attrs}>أضف للسلة</button></div>`}`;
     return L.send(L.layout({ req, S, cats, zonesList: Z, title: p.seo_title ? L.cut(p.seo_title, 70) : `${L.cut(p.name, 62)} | ${name}`, desc, path, ld, robots: p.listed === false ? "noindex,follow" : undefined, body: { main }, currentCat: cat ? cat.slug : null, og: { type: "product", title: p.seo_title || p.name, image: img } }));
