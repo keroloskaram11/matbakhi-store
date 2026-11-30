@@ -52,7 +52,7 @@
       const p = { value: d.value, currency: cur };
       if (ev !== "Lead") { p.content_ids = ids; p.content_type = "product"; p.contents = items.map(i => ({ id: String(i.id), quantity: i.qty })); p.num_items = items.reduce((a, i) => a + i.qty, 0) }
       else p.content_name = d.name;
-      if (eid) fbq("track", ev, p, { eventID: eid }); else fbq("track", ev, p) } } catch (e) {}
+      fbq("track", ev, p, { eventID: eid }) } } catch (e) {}
     if (ev !== "Purchase") capi(ev, eid, { value: d.value, ids: ids, contents: items.map(i => ({ id: String(i.id), quantity: i.qty })) });
     try { if (window.ttq) {
       const map = { Purchase: "PlaceAnOrder", Lead: "Contact" };
