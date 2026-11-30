@@ -66,7 +66,7 @@ export default async (req, context) => {
 <section id="res" hidden><h2 class="sec" id="gt"></h2><div id="grid" class="grid"></div></section>`;
     return L.send(L.layout({
       req, S, cats, zonesList: Z, title, desc, path: "/", currentCat: null,
-      ld: [L.orgLd(b, S), { "@context": "https://schema.org", "@type": "WebSite", name, url: b, inLanguage: "ar-EG", potentialAction: { "@type": "SearchAction", target: b + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }],
+      ld: [L.orgLd(b, S), { "@context": "https://schema.org", "@type": "WebSite", name, alternateName: ["مطبخي بالجملة", "مطبخي", "Matbakhi Bel Gomla"], url: b, inLanguage: "ar-EG", potentialAction: { "@type": "SearchAction", target: b + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }],
       body: { hero, main }
     }));
   } catch (e) { return L.fail(e) }
