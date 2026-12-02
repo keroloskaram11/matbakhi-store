@@ -1,8 +1,10 @@
-// POST /api/capi  Relays a browser event to the database's Conversions API function and adds the visitor's real IP (IPv6 when the visitor has one) and user agent, which Meta uses for matching. When the visitor has not given a city, the edge's approximate city (Egypt only) is added as a matching hint.
+// POST /api/capi  Skips visitors outside Egypt. Relays a browser event to the database's Conversions API function and adds the visitor's real IP (IPv6 when the visitor has one) and user agent, which Meta uses for matching. When the visitor has not given a city, the edge's approximate city (Egypt only) is added as a matching hint.
 const SB = "https://vezbhmmufmvgquoujylm.supabase.co/rest/v1/rpc/capi_event", KEY = "sb_publishable_I4QL77kVT2kJWz8VfMEAlg_ZwUhvNcj";
 export async function onRequestPost({ request }) {
   try {
     const b = await request.json();
+    const cc = String((request.cf || {}).country || "");
+    if (cc && cc !== "EG") return new Response("ok", { status: 200, headers: { "Cache-Control": "no-store" } });
     const ip = request.headers.get("cf-connecting-ip") || "";
     const data = b.p_data && typeof b.p_data === "object" ? b.p_data : {};
     try { const cf = request.cf || {}; if (!data.ct && cf.country === "EG" && cf.city && /^[A-Za-z .'-]{2,40}$/.test(String(cf.city))) data.ct = String(cf.city) } catch (e) {}
