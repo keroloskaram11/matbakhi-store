@@ -13,16 +13,21 @@
   const mkEid = n => n + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
+  /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
+  const dntOn = (() => { try { return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true } catch (e) { return false } })();
+  /* the identity a visitor types is scoped to this browser session, so a second person on the same browser is never matched to the first one */
+  const ssid = (() => { try { let v = sessionStorage.getItem("ssid"); if (!v || v.length < 16) { v = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2) + "-sess0000"; sessionStorage.setItem("ssid", v) } return v } catch (e) { return "" } })();
+  const idKey = () => { try { const sv = localStorage.getItem("sid") || ""; return sv && ssid ? sv + "." + ssid : "" } catch (e) { return "" } };
   /* server-side Conversions API (same event_id as the browser pixel so Meta de-duplicates). Runs only when app_meta_capi_on=1 and a token is saved in the vault. */
   /* identity fields for better Meta match quality: anonymous visitor id always; name/phone/email only if the visitor already typed them in the checkout form (hashed server-side). */
-  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const sv = localStorage.getItem("sid"); if (sv && sv.length >= 8) o.sid = sv } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
+  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
   try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
-  const capi = (name, eid, data) => { try { if (S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
+  const capi = (name, eid, data) => { try { if (dntOn || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
   window.__pvid = mkEid("pv");
   try { const ms = document.createElement("script"); ms.src = "/mkt.js?v=1"; ms.defer = true; document.head.appendChild(ms) } catch (e) {}
   /* extra standard events: Search, AddPaymentInfo, Contact. Browser pixel + server CAPI share one event_id. */
-  const std = (name, params, data) => { try { const eid = mkEid(name); if (window.fbq && S.app_meta_on !== "0") fbq("track", name, params || {}, { eventID: eid }); capi(name, eid, data || {}) } catch (e) {} };
+  const std = (name, params, data) => { try { const eid = mkEid(name); if (!dntOn && window.fbq && S.app_meta_on !== "0") fbq("track", name, params || {}, { eventID: eid }); capi(name, eid, data || {}) } catch (e) {} };
   const cartData = () => { try { const c = (typeof cart !== "undefined" && cart) || []; return { ids: c.map(i => String(i.id)), contents: c.map(i => ({ id: String(i.id), quantity: i.qty })) } } catch (e) { return {} } };
   document.addEventListener("submit", e => { try { if (e.target && e.target.id === "sf") { const v = ($("q") && $("q").value || "").trim(); if (v) std("Search", { search_string: v.slice(0, 100), currency: "EGP" }, { search: v.slice(0, 100) }) } } catch (x) {} }, true);
   document.addEventListener("change", e => { try { const t = e.target; if (t && t.name === "pm") { const cd = cartData(), v = (typeof totalNow === "function" ? totalNow() : null); std("AddPaymentInfo", { currency: "EGP", value: v || undefined, content_ids: cd.ids, content_type: "product", contents: cd.contents }, { value: v, ids: cd.ids, contents: cd.contents }) } } catch (x) {} }, true);
@@ -42,11 +47,12 @@
     else if (id === "cn" || ac === "given-name") { const f = v.split(/\s+/)[0].toLowerCase(); if (f && m.fn !== f) { m.fn = f; ch = true } }
     else if (ac === "family-name") { const l = v.split(/\s+/).pop().toLowerCase(); if (l && m.ln !== l) { m.ln = l; ch = true } }
     else if (id === "cg") { const c = v.replace(/\s/g, "").toLowerCase(); if (m.ct !== c) { m.ct = c; ch = true } }
-    if (ch) { localStorage.setItem("mid", JSON.stringify(m)); try { if (window.SUPABASE_URL && sid && (m.em || m.ph)) fetch(window.SUPABASE_URL + "/rest/v1/rpc/identity_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: sid, p_em: m.em || null, p_ph: m.ph || null, p_fn: m.fn || null, p_ln: m.ln || null, p_ct: m.ct || null }), keepalive: true }).catch(() => {}) } catch (e) {} const pid = (S.meta_pixel_id || "").trim(); if (window.fbq && /^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } } catch (e) {} };
+    if (ch) { if (!dntOn) localStorage.setItem("mid", JSON.stringify(m)); try { if (!dntOn && window.SUPABASE_URL && sid && (m.em || m.ph)) fetch(window.SUPABASE_URL + "/rest/v1/rpc/identity_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: idKey(), p_em: m.em || null, p_ph: m.ph || null, p_fn: m.fn || null, p_ln: m.ln || null, p_ct: m.ct || null }), keepalive: true }).catch(() => {}) } catch (e) {} const pid = (S.meta_pixel_id || "").trim(); if (window.fbq && /^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } } catch (e) {} };
   document.addEventListener("change", e => midSave(e.target), true);
   document.addEventListener("focusout", e => midSave(e.target), true);
   function inject(code) { const s = document.createElement("script"); s.textContent = code; document.head.appendChild(s) }
   (function pixels() {
+    if (dntOn) return;
     const m = (S.meta_pixel_id || "").trim(), t = (S.tiktok_pixel_id || "").trim(), g = (S.ga_id || "").trim();
     const on = k => S[k] !== "0", gt = (S.gtm_id || "").trim();
     const cl = (S.clarity_id || "").trim();
@@ -57,7 +63,7 @@
     if (/^(G|AW)-[A-Za-z0-9-]{4,20}$/.test(g) && on("app_ga_on")) { const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + g; document.head.appendChild(s); inject("window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','" + g + "');") }
   })();
   const visitSrc = () => { try { let s = sessionStorage.getItem("vsrc"); if (s) return s; const q = new URLSearchParams(location.search), us = (q.get("utm_source") || "").toLowerCase(); let h = ""; try { h = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : "" } catch (e) {} if (h === location.hostname) h = ""; const x = us + " " + h; s = /instagram|(^|\s)ig(\s|$)/.test(x) ? "instagram" : (q.get("fbclid") || /facebook|(^|[.\s])fb([.\s]|$)|messenger/.test(x)) ? "facebook" : (q.get("ttclid") || /tiktok/.test(x)) ? "tiktok" : (q.get("gclid") || /google/.test(x)) ? "google" : /whatsapp|wa\.me/.test(x) ? "whatsapp" : (!us && !h) ? "direct" : "other"; sessionStorage.setItem("vsrc", s); return s } catch (e) { return "" } };
-  const logEv = k => { if (!sid || navigator.doNotTrack === "1") return; try { fetch("/api/lv", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: sid, p_kind: k, p_path: location.pathname, p_src: visitSrc() }), keepalive: true }).catch(() => {}) } catch (e) {} };
+  const logEv = k => { if (!sid || dntOn) return; try { fetch("/api/lv", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: sid, p_kind: k, p_path: location.pathname, p_src: visitSrc() }), keepalive: true }).catch(() => {}) } catch (e) {} };
   setTimeout(() => logEv("view"), 400);
   /* InitiateCheckout waits for the customer's phone (checkout form) so the event carries identity; fires once on phone entry, form submit, leaving the page or after 25s */
   let __icp = null, __ict = 0;
@@ -315,7 +321,7 @@
     let key = sessionStorage.getItem("ckey"); if (!key) { key = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)); sessionStorage.setItem("ckey", key) }
     const snapshot = cart.map(i => ({ id: i.id, name: i.name, price: unitOf(i), qty: i.qty }));
     try {
-      try { await Promise.race([fetch(window.SUPABASE_URL + "/rest/v1/rpc/capi_ident_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_key: key, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_sid: (function () { try { return localStorage.getItem("sid") || "" } catch (e) { return "" } })() }) }).catch(() => {}), new Promise(r => setTimeout(r, 1500))]) } catch (e) {}
+      try { if (!dntOn) await Promise.race([fetch(window.SUPABASE_URL + "/rest/v1/rpc/capi_ident_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_key: key, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_sid: (function () { try { return localStorage.getItem("sid") || "" } catch (e) { return "" } })() }) }).catch(() => {}), new Promise(r => setTimeout(r, 1500))]) } catch (e) {}
       const r = await fetch(window.SUPABASE_URL + "/rest/v1/rpc/place_order", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json", Authorization: "Bearer " + ((useWal && await window.MKAuth.token()) || window.SUPABASE_KEY) },
         body: JSON.stringify({ p_use_wallet: useWal, p_name: name, p_phone: phone, p_governorate: $("cg").value, p_address: addr, p_notes: $("cnote").value.trim(), p_items: cart.map(i => ({ product_id: i.id, qty: i.qty, variant_id: i.vid || null })), p_key: key, p_website: $("web").value, p_coupon: coupon ? coupon.code : null, p_voucher: voucher ? voucher.code : null, p_pay_method: methods().length && !walAll ? payId : null, p_pay_ref: ref, p_pay_proof: proof, p_email: email, p_phone2: phone2 }) });
       const j = await r.json().catch(() => ({}));
@@ -326,6 +332,8 @@
       $("dok").onclick = close;
       if (j.order_no && payKind() === "cod" && j.payment_status !== "paid" && Number(j.remaining != null ? j.remaining : j.total) > 0) payOnline(j.order_no, phone);
       if (j.order_no !== 0) track("Purchase", { value: Number(j.total), order_no: j.order_no, items: snapshot });
+      /* after an order the browser forgets who typed it, so a later visitor on this device starts clean */
+      if (j.order_no !== 0) { try { localStorage.removeItem("mid"); localStorage.removeItem("sid"); document.cookie = "sid=; Max-Age=0; path=/"; sessionStorage.removeItem("ssid"); } catch (x) {} }
     } catch (err) { fail("تعذر الاتصال، تحقق من الإنترنت أو اطلب عبر واتساب") }
   }
 
