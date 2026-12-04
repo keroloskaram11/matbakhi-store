@@ -4,6 +4,8 @@ export async function onRequestPost({ request }) {
   try {
     const b = await request.json();
     const cc = String((request.cf || {}).country || "");
+    const dnt = String(request.headers.get("dnt") || request.headers.get("sec-gpc") || "");
+    if (dnt === "1") return new Response("ok", { status: 200, headers: { "Cache-Control": "no-store" } });
     if (cc && cc !== "EG") return new Response("ok", { status: 200, headers: { "Cache-Control": "no-store" } });
     const ip = request.headers.get("cf-connecting-ip") || "";
     const data = b.p_data && typeof b.p_data === "object" ? b.p_data : {};
