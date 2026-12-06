@@ -82,13 +82,18 @@ export const onRequestPost = async ({ request, env }) => {
     method: "POST", headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ html, gotoOptions: { waitUntil: "networkidle0", timeout: 20000 }, pdfOptions: { format: "a4", printBackground: true, preferCSSPageSize: true } })
   });
-  if (!pr.ok) return new Response("pdf failed " + pr.status + " " + (await pr.text()).slice(0, 300), { status: 502 });
-  const pdf = await pr.arrayBuffer();
-  if (download || request.headers.get("x-preview") === "1") return new Response(pdf, { headers: { "content-type": "application/pdf" } });
+  let pdf, asHtml = false;
+  if (pr.ok) pdf = await pr.arrayBuffer();
+  else {
+    /* PDF service unavailable (token/quota): fall back to the same invoice as an HTML file so nothing is lost */
+    if (download || request.headers.get("x-preview") === "1") return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    asHtml = true; pdf = new TextEncoder().encode(html).buffer;
+  }
+  if (!asHtml && (download || request.headers.get("x-preview") === "1")) return new Response(pdf, { headers: { "content-type": "application/pdf" } });
   const fd = new FormData();
   fd.append("chat_id", env.TG_CHAT_ID);
-  fd.append("caption", `🧾 فاتورة الطلب #${o.order_no} جاهزة لإرسالها للعميل`);
-  fd.append("document", new Blob([pdf], { type: "application/pdf" }), `invoice-${o.order_no}.pdf`);
+  fd.append("caption", `🧾 فاتورة الطلب #${o.order_no} جاهزة لإرسالها للعميل` + (asHtml ? " (ملف HTML: افتحه في المتصفح واطبعه PDF)" : ""));
+  fd.append("document", new Blob([pdf], { type: asHtml ? "text/html" : "application/pdf" }), `invoice-${o.order_no}.${asHtml ? "html" : "pdf"}`);
   const tr = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendDocument`, { method: "POST", body: fd });
   return new Response(JSON.stringify({ ok: tr.ok, status: tr.status, bytes: pdf.byteLength }), { status: tr.ok ? 200 : 502, headers: { "content-type": "application/json" } });
 };
@@ -106,6 +111,6 @@ export const onRequestGet = async ({ request, env }) => {
     method: "POST", headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ html: invoiceHtml(r.order, r.items.slice(0, 30), st), gotoOptions: { waitUntil: "networkidle0", timeout: 20000 }, pdfOptions: { format: "a4", printBackground: true, preferCSSPageSize: true } })
   });
-  if (!pr.ok) return new Response("try again", { status: 502 });
+  if (!pr.ok) return new Response(invoiceHtml(r.order, r.items.slice(0, 30), st), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer" } });
   return new Response(await pr.arrayBuffer(), { headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="invoice-${r.order.order_no}.pdf"`, "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow, noarchive" } });
 };
