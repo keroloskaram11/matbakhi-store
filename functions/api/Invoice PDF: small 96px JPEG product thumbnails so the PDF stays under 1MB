@@ -5,6 +5,9 @@ const fmt = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })
 const safeUrl = u => (/^https:\/\//.test(u || "") ? u : "");
 function eq(a, b) { if (!a || !b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0 }
 
+const THUMB_BASE = "https://vezbhmmufmvgquoujylm.supabase.co/storage/v1/object/public/thumbs/";
+const thumbUrl = i => { const id = String((i && (i.product_id || i.id)) || ""); return (id.length === 36 && id.split("-").length === 5) ? THUMB_BASE + id + ".jpg" : ""; };
+const imgCell = i => { const th = thumbUrl(i); const im = safeUrl(i.image_url); const src = th || im; if (!src) return '<div class="noimg"></div>'; let oe = ''; if (th && im) oe = ' onerror="this.onerror=null;this.src=' + String.fromCharCode(39) + esc(im) + String.fromCharCode(39) + ''; return '<img src="' + esc(src) + '"' + oe + '>'; };
 function invoiceHtml(o, items, st) {
   const sub = items.reduce((a, i) => a + i.qty * i.unit_price, 0), ship = Math.max(0, Number(o.total) - sub);
   const date = new Date(o.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Cairo", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -45,7 +48,7 @@ td img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px soli
 <div class="full"><span>العنوان: </span><b>${esc([o.governorate, o.address].filter(Boolean).join(" - "))}</b></div>
 ${o.notes ? `<div class="full"><span>ملاحظات: </span>${esc(o.notes)}</div>` : ""}</div>
 <table><tr><th>الصورة</th><th>المنتج</th><th>سعر الوحدة</th><th>الكمية</th><th>الإجمالي</th></tr>
-${items.map(i => `<tr><td class="im">${safeUrl(i.image_url) ? `<img src="${esc(i.image_url)}">` : '<div class="noimg"></div>'}</td><td class="nm">${esc(i.product_name)}</td><td>${fmt(i.unit_price)} جنيه</td><td>${esc(i.qty)}</td><td><b>${fmt(i.qty * i.unit_price)} جنيه</b></td></tr>`).join("")}</table>
+${items.map(i => `<tr><td class="im">${imgCell(i)}</td><td class="nm">${esc(i.product_name)}</td><td>${fmt(i.unit_price)} جنيه</td><td>${esc(i.qty)}</td><td><b>${fmt(i.qty * i.unit_price)} جنيه</b></td></tr>`).join("")}</table>
 <div class="tot"><div><span>إجمالي المنتجات</span><b>${fmt(sub)} جنيه</b></div><div><span>الشحن</span><b>${ship > 0 ? fmt(ship) + " جنيه" : "مجاني"}</b></div><div class="g"><span>الإجمالي المطلوب</span><span>${fmt(o.total)} جنيه</span></div></div>
 <div class="pay">${esc(o.payment_status === "pending" ? `طريقة الدفع: ${o.payment_method || ""} - بانتظار تأكيد الدفع` : o.payment_status === "paid" ? `طريقة الدفع: ${o.payment_method || ""} - تم تأكيد الدفع` : "طريقة الدفع: الدفع عند الاستلام")}${o.payment_ref ? esc(" - رقم العملية: " + o.payment_ref) : ""}</div></div>
 <div class="ft"><div><b>شكراً لثقتك في ${esc(name)}</b><small>للطلب بالجملة وأي استفسار تواصل معنا على واتساب</small></div><div><b class="num">${esc(waShow)}</b>${st.site_url ? `<small class="num">${esc(String(st.site_url).replace(/^https?:\/\//, ""))}</small>` : ""}</div></div>
