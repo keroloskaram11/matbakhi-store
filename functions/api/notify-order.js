@@ -110,10 +110,17 @@ export const onRequestGet = async ({ request, env }) => {
   if (!r || !r.order || !(r.items || []).length) return new Response("not found", { status: 404 });
   const rows = await (await fetch(`${SB}/settings?select=key,value`, { headers: { apikey: KEY } })).json().catch(() => []);
   const st = Object.fromEntries((rows || []).map(x => [x.key, x.value]));
+  let items = r.items.slice(0, 30);
+  const need = items.filter(i => !i.product_id && i.image_url).map(i => i.image_url);
+  if (need.length) {
+    const ps = await Promise.all(need.map(u => fetch(`${SB}/products?select=id,image_url&image_url=eq.${encodeURIComponent(u)}`, { headers: { apikey: KEY } }).then(x => x.json()).catch(() => [])));
+    const m = {}; ps.flat().forEach(p => { if (p && p.image_url) m[p.image_url] = p.id; });
+    items = items.map(i => ({ ...i, product_id: i.product_id || m[i.image_url] }));
+  }
   const pr = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/browser-run/pdf`, {
     method: "POST", headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ html: invoiceHtml(r.order, r.items.slice(0, 30), st), gotoOptions: { waitUntil: "networkidle0", timeout: 20000 }, pdfOptions: { format: "a4", printBackground: true, preferCSSPageSize: true } })
+    body: JSON.stringify({ html: invoiceHtml(r.order, items, st), gotoOptions: { waitUntil: "networkidle0", timeout: 20000 }, pdfOptions: { format: "a4", printBackground: true, preferCSSPageSize: true } })
   });
-  if (!pr.ok) return new Response(invoiceHtml(r.order, r.items.slice(0, 30), st), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer" } });
+  if (!pr.ok) return new Response(invoiceHtml(r.order, items, st), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer" } });
   return new Response(await pr.arrayBuffer(), { headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="invoice-${r.order.order_no}.pdf"`, "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow, noarchive" } });
 };
