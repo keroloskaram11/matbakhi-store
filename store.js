@@ -15,6 +15,9 @@
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
   /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
   const dntOn = (() => { try { return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true } catch (e) { return false } })();
+  /* our own test visits: opening any page with ?nt=1 stops every pixel and server event from this browser */
+  try { if (/[?&]nt=1(&|$)/.test(location.search)) localStorage.setItem("nt", "1") } catch (e) {}
+  const noTrack = (() => { try { return localStorage.getItem("nt") === "1" } catch (e) { return false } })();
   /* the identity a visitor types is scoped to this browser session, so a second person on the same browser is never matched to the first one */
   const ssid = (() => { try { let v = sessionStorage.getItem("ssid"); if (!v || v.length < 16) { v = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2) + "-sess0000"; sessionStorage.setItem("ssid", v) } return v } catch (e) { return "" } })();
   const idKey = () => { try { const sv = localStorage.getItem("sid") || ""; return sv && ssid ? sv + "." + ssid : "" } catch (e) { return "" } };
@@ -23,7 +26,7 @@
   const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
   try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
-  const capi = (name, eid, data) => { try { if (dntOn || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
+  const capi = (name, eid, data) => { try { if (dntOn || noTrack || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
   window.__pvid = mkEid("pv");
   try { const ms = document.createElement("script"); ms.src = "/mkt.js?v=1"; ms.defer = true; document.head.appendChild(ms) } catch (e) {}
   /* extra standard events: Search, AddPaymentInfo, Contact. Browser pixel + server CAPI share one event_id. */
@@ -52,7 +55,7 @@
   document.addEventListener("focusout", e => midSave(e.target), true);
   function inject(code) { const s = document.createElement("script"); s.textContent = code; document.head.appendChild(s) }
   (function pixels() {
-    if (dntOn) return;
+    if (dntOn || noTrack) return;
     const m = (S.meta_pixel_id || "").trim(), t = (S.tiktok_pixel_id || "").trim(), g = (S.ga_id || "").trim();
     const on = k => S[k] !== "0", gt = (S.gtm_id || "").trim();
     const cl = (S.clarity_id || "").trim();
