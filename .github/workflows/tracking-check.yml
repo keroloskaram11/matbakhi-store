@@ -4,7 +4,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Cone-mode sparse checkout: repo root + tests/ + scripts/ only.
+      # The img2/ folder holds file names longer than the OS limit, which breaks a full checkout.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tests
+            scripts
       - uses: actions/setup-node@v4
         with:
           node-version: 20
