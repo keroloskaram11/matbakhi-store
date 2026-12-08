@@ -26,20 +26,22 @@ body{margin:0;font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;color:
 .bd{padding:9mm 14mm 0}
 .cust{border:1.5px solid #ead9c6;background:#faf5ee;border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
 .cust h3{grid-column:1/3;margin:0 0 2px;color:${brand};font-size:14px}.cust div span{color:#8a7766}.cust .full{grid-column:1/3}
-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:9mm;font-size:12px}
-th{background:${brand};color:#fff;padding:8px;font-weight:600;text-align:center}
-th:first-child{border-radius:0 10px 0 0}th:last-child{border-radius:10px 0 0 0}
-td{padding:8px;border-bottom:1px solid #eee3d6;text-align:center;vertical-align:middle}
-td.nm{text-align:right;width:44%}td.im{width:64px}
-td img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ead9c6;display:block}
-.noimg{width:56px;height:56px;border-radius:8px;background:#f1e8dc}
-.tot{margin:8mm 0 0 0;width:64%;margin-right:auto;border:1.5px solid #ead9c6;border-radius:12px;overflow:hidden}
+.tbl{display:grid;grid-template-columns:1fr 92px 54px 100px;margin-top:9mm;font-size:12px}.tr{display:contents}
+.hd>div{background:${brand};color:#fff;padding:8px;font-weight:600;text-align:right}
+.hd>div:first-child{border-radius:0 10px 0 0}.hd>div:last-child{border-radius:10px 0 0 0}
+.tr>div{padding:5px 8px;border-bottom:1px solid #eee3d6}
+.pc{display:flex;align-items:center;gap:8px}.pn{flex:1;line-height:1.5}.num{display:flex;align-items:center;justify-content:flex-start;text-align:right}.nm{text-align:right}
+.pc img{width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid #ead9c6;display:block;flex:none}
+.pc .noimg{width:80px;height:80px;border-radius:8px;background:#f1e8dc;flex:none}
+.tot{break-inside:avoid;page-break-inside:avoid;margin:6mm 0 0 0;width:64%;margin-right:auto;border:1.5px solid #ead9c6;border-radius:12px;overflow:hidden}
 .tot div{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #f0e6da}
 .tot .g{background:${brand};color:#fff;font-size:16px;font-weight:800;border:0}
 .pay{margin-top:7mm;padding:9px 14px;border-radius:10px;background:#f4ebdf;color:#5c3419;font-weight:600}
 .ft{position:absolute;bottom:0;left:0;right:0;background:#4f2410;color:#fff;padding:7mm 14mm;display:flex;justify-content:space-between;align-items:center}
 .ft b{font-size:14px}.ft small{opacity:.85;display:block}.num{direction:ltr;unicode-bidi:embed;display:inline-block}
-</style></head><body><div class="pg">
+
+td{padding:5px 8px;border-bottom:1px solid #eee3d6;text-align:right;vertical-align:middle}
+td img{width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #ead9c6;display:block;flex:none}</style></head><body><div class="pg">
 <div class="hd">${logo ? `<img src="${esc(logo)}">` : ""}<div><h1>${esc(name)}</h1><p>${esc(st.tagline || "")}</p></div>
 <div class="no"><b>فاتورة طلب رقم ${esc(o.order_no)}</b><span>${esc(date)}</span></div></div><div class="bar"></div>
 <div class="bd">
@@ -47,8 +49,8 @@ td img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px soli
 <div><span>الاسم: </span><b>${esc(o.customer_name)}</b></div><div><span>الموبايل: </span><b class="num">${esc(o.phone)}</b></div>
 <div class="full"><span>العنوان: </span><b>${esc([o.governorate, o.address].filter(Boolean).join(" - "))}</b></div>
 ${o.notes ? `<div class="full"><span>ملاحظات: </span>${esc(o.notes)}</div>` : ""}</div>
-<table><tr><th>الصورة</th><th>المنتج</th><th>سعر الوحدة</th><th>الكمية</th><th>الإجمالي</th></tr>
-${items.map(i => `<tr><td class="im">${imgCell(i)}</td><td class="nm">${esc(i.product_name)}</td><td>${fmt(i.unit_price)} جنيه</td><td>${esc(i.qty)}</td><td><b>${fmt(i.qty * i.unit_price)} جنيه</b></td></tr>`).join("")}</table>
+<table style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin-top:6mm;font-size:12px"><tr><th style="background:${brand};color:#fff;padding:8px;font-weight:600;text-align:right;border-radius:0 10px 0 0">المنتج</th><th style="width:92px;background:${brand};color:#fff;padding:8px;font-weight:600;text-align:right;">سعر فردي</th><th style="width:54px;background:${brand};color:#fff;padding:8px;font-weight:600;text-align:right;">الكمية</th><th style="width:108px;background:${brand};color:#fff;padding:8px;font-weight:600;text-align:right;border-radius:10px 0 0 0">الإجمالي</th></tr>
+${items.map(i => `<tr><td style="text-align:right;padding:5px 8px;border-bottom:1px solid #eee3d6;"><div style="display:flex;align-items:center;gap:8px">${imgCell(i)}<span style="flex:1;line-height:1.5">${esc(i.product_name)}</span></div></td><td style="width:92px;white-space:nowrap;text-align:right;padding:5px 8px;border-bottom:1px solid #eee3d6;">${fmt(i.unit_price)} جنيه</td><td style="width:54px;white-space:nowrap;text-align:right;padding:5px 8px;border-bottom:1px solid #eee3d6;">${esc(i.qty)}</td><td style="width:108px;white-space:nowrap;text-align:right;padding:5px 8px;border-bottom:1px solid #eee3d6;"><b>${fmt(i.qty * i.unit_price)} جنيه</b></td></tr>`).join("")}</table>
 <div class="tot"><div><span>إجمالي المنتجات</span><b>${fmt(sub)} جنيه</b></div><div><span>الشحن</span><b>${ship > 0 ? fmt(ship) + " جنيه" : "مجاني"}</b></div><div class="g"><span>الإجمالي المطلوب</span><span>${fmt(o.total)} جنيه</span></div></div>
 <div class="pay">${esc(o.payment_status === "pending" ? `طريقة الدفع: ${o.payment_method || ""} - بانتظار تأكيد الدفع` : o.payment_status === "paid" ? `طريقة الدفع: ${o.payment_method || ""} - تم تأكيد الدفع` : "طريقة الدفع: الدفع عند الاستلام")}${o.payment_ref ? esc(" - رقم العملية: " + o.payment_ref) : ""}</div></div>
 <div class="ft"><div><b>شكراً لثقتك في ${esc(name)}</b><small>للطلب بالجملة وأي استفسار تواصل معنا على واتساب</small></div><div><b class="num">${esc(waShow)}</b>${st.site_url ? `<small class="num">${esc(String(st.site_url).replace(/^https?:\/\//, ""))}</small>` : ""}</div></div>
@@ -124,3 +126,4 @@ export const onRequestGet = async ({ request, env }) => {
   if (!pr.ok) return new Response(invoiceHtml(r.order, items, st), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer" } });
   return new Response(await pr.arrayBuffer(), { headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="invoice-${r.order.order_no}.pdf"`, "cache-control": "no-store, private", "pragma": "no-cache", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow, noarchive" } });
 };
+
