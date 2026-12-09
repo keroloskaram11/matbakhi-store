@@ -23,7 +23,7 @@
   const idKey = () => { try { const sv = localStorage.getItem("sid") || ""; return sv && ssid ? sv + "." + ssid : "" } catch (e) { return "" } };
   /* server-side Conversions API (same event_id as the browser pixel so Meta de-duplicates). Runs only when app_meta_capi_on=1 and a token is saved in the vault. */
   /* identity fields for better Meta match quality: anonymous visitor id always; name/phone/email only if the visitor already typed them in the checkout form (hashed server-side). */
-  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
+  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; const stv = stOf(gv) || stOf((midGet() || {}).ct); if (stv && !o.st) o.st = stv; const zpv = g("cz"); if (zpv && !o.zp) o.zp = zpv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
   try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
   const capi = (name, eid, data) => { try { if (dntOn || noTrack || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
@@ -41,7 +41,10 @@
   /* remembered contact details (this browser only): filled when the visitor types them anywhere (checkout, login, wholesale form). Sent hashed to Meta on later events for better matching. */
   const midGet = () => { try { return JSON.parse(localStorage.getItem("mid") || "{}") || {} } catch (e) { return {} } };
   const mdig = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  const midUd = () => { const m = midGet(), o = {}; if (sid) o.external_id = sid; if (m.em) o.em = m.em; if (m.ph) o.ph = m.ph; if (m.fn) o.fn = m.fn; if (m.ln) o.ln = m.ln; if (m.ct) o.ct = m.ct; o.country = "eg"; return o };
+  /* governorate (as typed in the checkout) -> ISO 3166-2:EG state code, so Meta gets st on every event */
+  const govSt = {"القاهرة":"EG-C","الجيزة":"EG-GZ","الإسكندرية":"EG-ALX","القليوبية":"EG-KB","الشرقية":"EG-SHR","الدقهلية":"EG-DK","الغربية":"EG-GH","المنوفية":"EG-MNF","البحيرة":"EG-BH","كفرالشيخ":"EG-KFS","دمياط":"EG-DT","بورسعيد":"EG-PTS","الإسماعيلية":"EG-IS","السويس":"EG-SUZ","الفيوم":"EG-FYM","بنيسويف":"EG-BNS","المنيا":"EG-MN","أسيوط":"EG-AST","سوهاج":"EG-SHG","قنا":"EG-KN","الأقصر":"EG-LX","أسوان":"EG-ASN","البحرالأحمر":"EG-BA","الواديالجديد":"EG-WAD","مطروح":"EG-MT","شمالسيناء":"EG-SIN","جنوبسيناء":"EG-JS"};
+  const stOf = v => { const k = String(v || "").replace(/\s/g, ""); return govSt[k] || "" };
+  const midUd = () => { const m = midGet(), o = {}; if (sid) o.external_id = sid; if (m.em) o.em = m.em; if (m.ph) o.ph = m.ph; if (m.fn) o.fn = m.fn; if (m.ln) o.ln = m.ln; if (m.ct) o.ct = m.ct; try { const cg = document.getElementById("cg"), gv = cg && cg.value ? String(cg.value) : ""; const stv = stOf(gv) || stOf(m.ct); if (stv) o.st = stv; const zp = document.getElementById("cz"); if (zp && zp.value) o.zp = String(zp.value).trim(); if (!o.zp && m.zp) o.zp = m.zp } catch (e) {} o.country = "eg"; return o };
   const midSave = el => { try {
     if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return; const v = String(el.value || "").trim(); if (!v) return;
     const ac = (el.getAttribute("autocomplete") || "").toLowerCase(), id = el.id || "", ty = (el.type || "").toLowerCase(), m = midGet(); let ch = false;
@@ -81,6 +84,8 @@
     d = d || {}; const items = d.items || []; if (ev === "AddToCart") logEv("cart"); else if (ev === "InitiateCheckout") logEv("checkout");
     const ids = items.map(i => String(i.id)), cur = "EGP", eid = ev === "Purchase" && d.order_no ? "p" + d.order_no : mkEid(ev);
     try { if (window.fbq) {
+      /* re-init before every event so city/governorate/fbc ride along with all events, not just PageView */
+      try { const pid = (S.meta_pixel_id || "").trim(); if (/^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } catch (e) {}
       const p = { value: d.value, currency: cur };
       if (ev !== "Lead") { p.content_ids = ids; p.content_type = "product"; p.contents = items.map(i => ({ id: String(i.id), quantity: i.qty })); p.num_items = items.reduce((a, i) => a + i.qty, 0) }
       else p.content_name = d.name;
@@ -335,8 +340,7 @@
       $("dok").onclick = close;
       if (j.order_no && payKind() === "cod" && j.payment_status !== "paid" && Number(j.remaining != null ? j.remaining : j.total) > 0) payOnline(j.order_no, phone);
       if (j.order_no !== 0) track("Purchase", { value: Number(j.total), order_no: j.order_no, items: snapshot });
-      /* after an order the browser forgets who typed it, so a later visitor on this device starts clean */
-      if (j.order_no !== 0) { try { localStorage.removeItem("mid"); localStorage.removeItem("sid"); document.cookie = "sid=; Max-Age=0; path=/"; sessionStorage.removeItem("ssid"); } catch (x) {} }
+      /* the identity stays in this browser after an order, so a returning customer's events still carry email/phone for matching */
     } catch (err) { fail("تعذر الاتصال، تحقق من الإنترنت أو اطلب عبر واتساب") }
   }
 
