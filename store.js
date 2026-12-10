@@ -12,6 +12,16 @@
   /* ---------- pixels ---------- */
   const mkEid = n => n + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   /* one stable event_id per logical event: the browser pixel and the server copy always share it, and a repeated path reuses it instead of minting a new one */
+  const eidKey = (ev, d) => ev + "|" + location.pathname + "|" + (d && d.order_no ? "o" + d.order_no : (d && d.items ? d.items.map(i => String(i.id)).join(",") : ""));
+  const eidFor = (ev, d) => {
+    try {
+      const k = eidKey(ev, d), c = JSON.parse(sessionStorage.getItem("eids") || "{}") || {};
+      if (c[k]) return c[k];
+      const v = ev === "Purchase" && d && d.order_no ? "p" + d.order_no : mkEid(ev);
+      c[k] = v; sessionStorage.setItem("eids", JSON.stringify(c));
+      return v
+    } catch (e) { return ev === "Purchase" && d && d.order_no ? "p" + d.order_no : mkEid(ev) }
+  };
   const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
   /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
