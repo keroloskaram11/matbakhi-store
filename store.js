@@ -11,18 +11,8 @@
 
   /* ---------- pixels ---------- */
   const mkEid = n => n + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  /* one stable event_id per logical event: the browser pixel and the server copy always share it, and a repeated path reuses it instead of minting a new one */
-  const eidKey = (ev, d) => ev + "|" + location.pathname + "|" + (d && d.order_no ? "o" + d.order_no : (d && d.items ? d.items.map(i => String(i.id)).join(",") : ""));
-  const eidFor = (ev, d) => {
-    try {
-      const k = eidKey(ev, d), c = JSON.parse(sessionStorage.getItem("eids") || "{}") || {};
-      if (c[k]) return c[k];
-      const v = ev === "Purchase" && d && d.order_no ? "p" + d.order_no : mkEid(ev);
-      c[k] = v; sessionStorage.setItem("eids", JSON.stringify(c));
-      return v
-    } catch (e) { return ev === "Purchase" && d && d.order_no ? "p" + d.order_no : mkEid(ev) }
-  };
-  const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
+  /* one event_id per action instance: the pixel, the server copy and a retry of the same instance share it; every new action gets a new id, and Purchase stays tied to the order number */
+  const eidFor = (ev, d) => (ev === "Purchase" && d && d.order_no) ? "p" + d.order_no : mkEid(ev);  const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
   /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
   const dntOn = (() => { try { return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true } catch (e) { return false } })();
@@ -37,7 +27,12 @@
   const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; const stv = stOf(gv) || stOf((midGet() || {}).ct); if (stv && !o.st) o.st = stv; const zpv = g("cz"); if (zpv && !o.zp) o.zp = zpv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
   try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
-  const capi = (name, eid, data) => { try { if (dntOn || noTrack || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return; fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) }), keepalive: true }).catch(() => {}) } catch (e) {} };
+  const capi = (name, eid, data) => { try {
+    if (dntOn || noTrack || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return;
+    const cbody = JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) });
+    const send = n => fetch("/api/capi", { method: "POST", headers: { "Content-Type": "application/json" }, body: cbody, keepalive: true }).catch(() => { if (n > 0) setTimeout(() => send(n - 1), 1500) });
+    send(1)
+  } catch (e) {} };
   window.__pvid = mkEid("pv");
   try { const ms = document.createElement("script"); ms.src = "/mkt.js?v=1"; ms.defer = true; document.head.appendChild(ms) } catch (e) {}
   /* extra standard events: Search, AddPaymentInfo, Contact. Browser pixel + server CAPI share one event_id. */
