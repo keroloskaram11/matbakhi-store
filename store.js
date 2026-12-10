@@ -12,7 +12,8 @@
   /* ---------- pixels ---------- */
   const mkEid = n => n + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   /* one event_id per action instance: the pixel, the server copy and a retry of the same instance share it; every new action gets a new id, and Purchase stays tied to the order number */
-  const eidFor = (ev, d) => (ev === "Purchase" && d && d.order_no) ? "p" + d.order_no : mkEid(ev);  const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
+  const eidFor = (ev, d) => (ev === "Purchase" && d && d.order_no) ? "p" + d.order_no : mkEid(ev);
+  const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
   /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
   const dntOn = (() => { try { return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true } catch (e) { return false } })();
