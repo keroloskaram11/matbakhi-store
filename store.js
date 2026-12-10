@@ -11,6 +11,7 @@
 
   /* ---------- pixels ---------- */
   const mkEid = n => n + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  /* one stable event_id per logical event: the browser pixel and the server copy always share it, and a repeated path reuses it instead of minting a new one */
   const ckv = n => { const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : "" };
   const fbcv = () => { let c = ckv("_fbc"); try { if (!c) { const q = new URLSearchParams(location.search).get("fbclid"); if (q) { c = "fb.1." + Date.now() + "." + q; localStorage.setItem("fbc", c); try { document.cookie = "_fbc=" + c + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {} } else c = localStorage.getItem("fbc") || "" } } catch (e) {} return c };
   /* privacy: honour the visitor's own opt-out (Do Not Track / Global Privacy Control) for every tracker and for server-side events */
@@ -72,18 +73,18 @@
   const logEv = k => { if (!sid || dntOn) return; try { fetch("/api/lv", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: sid, p_kind: k, p_path: location.pathname, p_src: visitSrc() }), keepalive: true }).catch(() => {}) } catch (e) {} };
   setTimeout(() => logEv("view"), 400);
   /* InitiateCheckout waits for the customer's phone (checkout form) so the event carries identity; fires once on phone entry, form submit, leaving the page or after 25s */
-  let __icp = null, __ict = 0;
-  function icFlush() { if (!__icp) return; const d = __icp; __icp = null; clearTimeout(__ict); track("InitiateCheckout", d) }
-  function deferIC(d) { icFlush(); __icp = d; __ict = setTimeout(icFlush, 25000) }
-  document.addEventListener("focusout", e => { try { const t = e.target; if (__icp && t && (t.type === "tel" || t.id === "cp")) setTimeout(icFlush, 250) } catch (x) {} }, true);
+  let __icp = null, __ict = 0, __ict0 = 0;
+  function icFlush() { if (!__icp) return; try { const g = i => { const el = document.getElementById(i); return el && el.value ? String(el.value).trim() : "" }; if (!g("cem") && !g("cp") && Date.now() - __ict0 < 60000) { __ict = setTimeout(icFlush, 2000); return } } catch (e) {} const d = __icp; __icp = null; clearTimeout(__ict); track("InitiateCheckout", d) }
+  function deferIC(d) { icFlush(); __icp = d; __ict0 = Date.now(); __ict = setTimeout(icFlush, 25000) }
+  document.addEventListener("input", e => { try { if (__icp && e.target && (e.target.id === "cem" || e.target.id === "cp")) setTimeout(icFlush, 1200) } catch (x) {} }, true);  document.addEventListener("focusout", e => { try { const t = e.target; if (__icp && t && (t.type === "tel" || t.id === "cp")) setTimeout(icFlush, 250) } catch (x) {} }, true);
   document.addEventListener("submit", () => { try { icFlush() } catch (x) {} }, true);
   window.addEventListener("pagehide", () => { try { icFlush() } catch (x) {} });
   document.addEventListener("visibilitychange", () => { try { if (document.visibilityState === "hidden") icFlush() } catch (x) {} });
   // ev: AddToCart | InitiateCheckout | Purchase | Lead ; d: {value, items:[{id,name,price,qty}], order_no}
   function track(ev, d) {
     d = d || {}; const items = d.items || []; if (ev === "AddToCart") logEv("cart"); else if (ev === "InitiateCheckout") logEv("checkout");
-    const ids = items.map(i => String(i.id)), cur = "EGP", eid = ev === "Purchase" && d.order_no ? "p" + d.order_no : mkEid(ev);
-    try { if (window.fbq) {
+    const ids = items.map(i => String(i.id)), cur = "EGP", eid = eidFor(ev, d);
+    try { if (!dntOn && !noTrack && window.fbq) {
       /* re-init before every event so city/governorate/fbc ride along with all events, not just PageView */
       try { const pid = (S.meta_pixel_id || "").trim(); if (/^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } catch (e) {}
       const p = { value: d.value, currency: cur };
