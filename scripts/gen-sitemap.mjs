@@ -100,6 +100,9 @@ async function main() {
   ].join("\n");
   writeFileSync("sitemap.xml", idx, "utf8");
 
+  // Static index at a stable new name, so Google has a plain file (no per-request function) to fetch.
+  writeFileSync("sitemap-index.xml", idx, "utf8");
+
   console.log(`ok: ${chunks.length} sitemap files, ${items.length} urls, ${prods.length} products, ${catsOk.length} categories`);
 }
 
@@ -107,3 +110,4 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
