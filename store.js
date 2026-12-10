@@ -39,7 +39,7 @@
     try { const a = e.target.closest && e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href") || ""; if (/^(tel:|https?:\/\/(wa\.me|api\.whatsapp\.com|m\.me|www\.messenger\.com))/i.test(h) && Date.now() - __cl > 1500) { __cl = Date.now(); std("Contact", {}, {}) } } catch (x) {} }, true);
   const sid = (() => { try { let v = localStorage.getItem("sid"); if (!v || v.length < 16) { const ck = (document.cookie.match(/(?:^|; )sid=([A-Za-z0-9-]{16,64})/) || [])[1]; v = ck || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2) + "-anon0000"); localStorage.setItem("sid", v) } return v } catch (e) { return "" } })();
   /* remembered contact details (this browser only): filled when the visitor types them anywhere (checkout, login, wholesale form). Sent hashed to Meta on later events for better matching. */
-  const midGet = () => { try { return JSON.parse(localStorage.getItem("mid") || "{}") || {} } catch (e) { return {} } };
+  const midGet = () => { try { return JSON.parse(sessionStorage.getItem("mid") || "{}") || {} } catch (e) { return {} } }; try { localStorage.removeItem("mid") } catch (e) {}
   const mdig = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   /* governorate (as typed in the checkout) -> ISO 3166-2:EG state code, so Meta gets st on every event */
   const govSt = {"القاهرة":"EG-C","الجيزة":"EG-GZ","الإسكندرية":"EG-ALX","القليوبية":"EG-KB","الشرقية":"EG-SHR","الدقهلية":"EG-DK","الغربية":"EG-GH","المنوفية":"EG-MNF","البحيرة":"EG-BH","كفرالشيخ":"EG-KFS","دمياط":"EG-DT","بورسعيد":"EG-PTS","الإسماعيلية":"EG-IS","السويس":"EG-SUZ","الفيوم":"EG-FYM","بنيسويف":"EG-BNS","المنيا":"EG-MN","أسيوط":"EG-AST","سوهاج":"EG-SHG","قنا":"EG-KN","الأقصر":"EG-LX","أسوان":"EG-ASN","البحرالأحمر":"EG-BA","الواديالجديد":"EG-WAD","مطروح":"EG-MT","شمالسيناء":"EG-SIN","جنوبسيناء":"EG-JS"};
@@ -53,7 +53,7 @@
     else if (id === "cn" || ac === "given-name") { const f = v.split(/\s+/)[0].toLowerCase(); if (f && m.fn !== f) { m.fn = f; ch = true } }
     else if (ac === "family-name") { const l = v.split(/\s+/).pop().toLowerCase(); if (l && m.ln !== l) { m.ln = l; ch = true } }
     else if (id === "cg") { const c = v.replace(/\s/g, "").toLowerCase(); if (m.ct !== c) { m.ct = c; ch = true } }
-    if (ch) { if (!dntOn) localStorage.setItem("mid", JSON.stringify(m)); try { if (!dntOn && window.SUPABASE_URL && sid && (m.em || m.ph)) fetch(window.SUPABASE_URL + "/rest/v1/rpc/identity_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: idKey(), p_em: m.em || null, p_ph: m.ph || null, p_fn: m.fn || null, p_ln: m.ln || null, p_ct: m.ct || null }), keepalive: true }).catch(() => {}) } catch (e) {} const pid = (S.meta_pixel_id || "").trim(); if (window.fbq && /^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } } catch (e) {} };
+    if (ch) { if (!dntOn) sessionStorage.setItem("mid", JSON.stringify(m)); try { if (!dntOn && window.SUPABASE_URL && sid && (m.em || m.ph)) fetch(window.SUPABASE_URL + "/rest/v1/rpc/identity_save", { method: "POST", headers: { apikey: window.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_sid: idKey(), p_em: m.em || null, p_ph: m.ph || null, p_fn: m.fn || null, p_ln: m.ln || null, p_ct: m.ct || null }), keepalive: true }).catch(() => {}) } catch (e) {} const pid = (S.meta_pixel_id || "").trim(); if (window.fbq && /^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } } catch (e) {} };
   document.addEventListener("change", e => midSave(e.target), true);
   document.addEventListener("focusout", e => midSave(e.target), true);
   function inject(code) { const s = document.createElement("script"); s.textContent = code; document.head.appendChild(s) }
@@ -340,7 +340,7 @@
       $("dok").onclick = close;
       if (j.order_no && payKind() === "cod" && j.payment_status !== "paid" && Number(j.remaining != null ? j.remaining : j.total) > 0) payOnline(j.order_no, phone);
       if (j.order_no !== 0) track("Purchase", { value: Number(j.total), order_no: j.order_no, items: snapshot });
-      /* the identity stays in this browser after an order, so a returning customer's events still carry email/phone for matching */
+      try { sessionStorage.removeItem("mid") } catch (e) {} /* identity is session-only and cleared after the order */
     } catch (err) { fail("تعذر الاتصال، تحقق من الإنترنت أو اطلب عبر واتساب") }
   }
 
