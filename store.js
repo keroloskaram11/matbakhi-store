@@ -46,7 +46,7 @@
     try { const a = e.target.closest && e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href") || ""; if (/^(tel:|https?:\/\/(wa\.me|api\.whatsapp\.com|m\.me|www\.messenger\.com))/i.test(h) && Date.now() - __cl > 1500) { __cl = Date.now(); std("Contact", {}, {}) } } catch (x) {} }, true);
   const sid = (() => { try { let v = localStorage.getItem("sid"); if (!v || v.length < 16) { const ck = (document.cookie.match(/(?:^|; )sid=([A-Za-z0-9-]{16,64})/) || [])[1]; v = ck || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2) + "-anon0000"); localStorage.setItem("sid", v) } return v } catch (e) { return "" } })();
   /* remembered contact details (this browser only): filled when the visitor types them anywhere (checkout, login, wholesale form). Sent hashed to Meta on later events for better matching. */
-  const midGet = () => { try { return JSON.parse(sessionStorage.getItem("mid") || "{}") || {} } catch (e) { return {} } }; try { localStorage.removeItem("mid"); localStorage.removeItem("idc") } catch (e) {}
+  const midGet = () => { try { return JSON.parse(sessionStorage.getItem("mid") || "{}") || {} } catch (e) { return {} } }; try { localStorage.removeItem("tph"); localStorage.removeItem("mid"); localStorage.removeItem("idc") } catch (e) {}
   const mdig = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   /* governorate (as typed in the checkout) -> ISO 3166-2:EG state code, so Meta gets st on every event */
   const govSt = {"القاهرة":"EG-C","الجيزة":"EG-GZ","الإسكندرية":"EG-ALX","القليوبية":"EG-KB","الشرقية":"EG-SHR","الدقهلية":"EG-DK","الغربية":"EG-GH","المنوفية":"EG-MNF","البحيرة":"EG-BH","كفرالشيخ":"EG-KFS","دمياط":"EG-DT","بورسعيد":"EG-PTS","الإسماعيلية":"EG-IS","السويس":"EG-SUZ","الفيوم":"EG-FYM","بنيسويف":"EG-BNS","المنيا":"EG-MN","أسيوط":"EG-AST","سوهاج":"EG-SHG","قنا":"EG-KN","الأقصر":"EG-LX","أسوان":"EG-ASN","البحرالأحمر":"EG-BA","الواديالجديد":"EG-WAD","مطروح":"EG-MT","شمالسيناء":"EG-SIN","جنوبسيناء":"EG-JS"};
@@ -159,7 +159,7 @@
     const E = x => String(x).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
     const PAY = { pending: "بانتظار تأكيد الدفع", paid: "تم تأكيد الدفع", cod: "الدفع عند الاستلام" };
     const dmy = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() };
-    let last = ""; try { last = localStorage.getItem("tph") || "" } catch (x) {}
+    let last = ""; try { last = sessionStorage.getItem("tph") || "" } catch (x) {}
     root.innerHTML = '<p class="lead">اكتب رقم الموبايل اللي سجلت بيه الطلب وهتشوف طلباتك وحالة كل طلب.</p><form class="trkf" novalidate><input type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="' + E(last) + '"><button class="btn" type="submit">عرض طلباتي</button></form><p class="msg trke"></p><div class="trkres"></div>';
     const f = root.querySelector("form"), inp = f.querySelector("input"), err = root.querySelector(".trke"), res = root.querySelector(".trkres"), btn = f.querySelector("button");
     const card = (o, steps) => {
@@ -176,7 +176,7 @@
         .then(r => r.json()).then(j => {
           btn.disabled = false; btn.textContent = "عرض طلباتي";
           if (!j || !j.ok) { err.textContent = j && j.message && /[\u0600-\u06FF]/.test(j.message) ? j.message : "تعذر عرض الطلبات، حاول تاني"; return }
-          try { localStorage.setItem("tph", ph) } catch (x) {}
+          try { sessionStorage.setItem("tph", ph) } catch (x) {}
           res.innerHTML = j.orders.map(o => card(o, j.steps || [])).join("");
           const d = res.querySelector("details"); if (d && j.orders.length === 1) d.open = true;
         }).catch(() => { btn.disabled = false; btn.textContent = "عرض طلباتي"; err.textContent = "تعذر الاتصال، حاول تاني" });
@@ -184,7 +184,7 @@
     f.onsubmit = e => { e.preventDefault(); run() };
     if (auto) run();
   }
-  if ($("trkpage")) { let a = ""; try { a = sessionStorage.getItem("trk") || ""; sessionStorage.removeItem("trk"); if (a) localStorage.setItem("tph", a) } catch (x) {} trkUI($("trkpage"), !!a) }
+  if ($("trkpage")) { let a = ""; try { a = sessionStorage.getItem("trk") || ""; sessionStorage.removeItem("trk"); if (a) sessionStorage.setItem("tph", a) } catch (x) {} trkUI($("trkpage"), !!a) }
   if ($("trkfab")) $("trkfab").onclick = () => {
     if (location.pathname === "/track") { scrollTo(0, 0); return }
     let m = $("trkm");
