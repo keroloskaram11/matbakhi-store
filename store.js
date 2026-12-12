@@ -25,9 +25,9 @@
   const idKey = () => { try { const sv = localStorage.getItem("sid") || ""; return sv && ssid ? sv + "." + ssid : "" } catch (e) { return "" } };
   /* server-side Conversions API (same event_id as the browser pixel so Meta de-duplicates). Runs only when app_meta_capi_on=1 and a token is saved in the vault. */
   /* identity fields for better Meta match quality: anonymous visitor id always; name/phone/email only if the visitor already typed them in the checkout form (hashed server-side). */
-  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; const stv = stOf(gv) || stOf((midGet() || {}).ct); if (stv && !o.st) o.st = stv; const zpv = g("cz"); if (zpv && !o.zp) o.zp = zpv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
+  const capiIdent = d => { const o = Object.assign({}, d || {}); try { const mm = midGet(); ["em:email", "ph:phone", "fn:fn", "ln:ln", "ct:ct"].forEach(p => { const [a, b] = p.split(":"); if (mm[a] && !o[b]) o[b] = mm[a] }) } catch (e) {} try { const ik = idKey(); if (ik.length >= 8) o.sid = ik; if (sid) o.ext = sid } catch (e) {} try { const g = id => { const el = document.getElementById(id); return el && el.value ? String(el.value).trim() : "" }; const em = g("cem"), ph = g("cp"), nm = g("cn"); if (em && !o.email) o.email = em; if (ph && !o.phone) o.phone = ph; const gv = g("cg"); if (gv && !o.ct) o.ct = gv; const stv = stOf(gv) || stOf((midGet() || {}).ct); if (stv && !o.st) o.st = stv; const zpv = g("cz") || (mm && mm.zp) || ""; if (zpv && !o.zp) o.zp = zpv; if (nm && !o.fn) { const pr = nm.split(/\s+/); o.fn = pr[0]; if (pr.length > 1) o.ln = pr[pr.length - 1] } } catch (e) {} return o };
   /* make sure the _fbp browser id exists before the pixel loads, so browser and server events carry the same one */
-  try { if (!ckv("_fbp")) document.cookie = "_fbp=fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10) + "; max-age=7776000; path=/; SameSite=Lax" } catch (e) {}
+  /* never fabricate identifiers: _fbp/_fbc come only from Meta cookies or a real fbclid */
   const capi = (name, eid, data) => { try {
     if (dntOn || noTrack || window.__bot || S.app_meta_capi_on !== "1" || !window.SUPABASE_URL) return;
     const cbody = JSON.stringify({ p_name: name, p_event_id: eid, p_url: location.href, p_fbp: ckv("_fbp"), p_fbc: fbcv(), p_data: capiIdent(data) });
@@ -55,14 +55,16 @@
   const midSave = el => { try {
     if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return; const v = String(el.value || "").trim(); if (!v) return;
     const ac = (el.getAttribute("autocomplete") || "").toLowerCase(), id = el.id || "", ty = (el.type || "").toLowerCase(), m = midGet(); let ch = false;
-    if (ty === "email" || ac === "email") { if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && m.em !== v.toLowerCase()) { m.em = v.toLowerCase(); ch = true } }
-    else if (ty === "tel" || ac === "tel") { let p = mdig(v).replace(/\D/g, ""); if (/^01[0125]\d{8}$/.test(p)) p = "2" + p; else if (!/^201[0125]\d{8}$/.test(p)) p = ""; if (p && m.ph !== p) { m.ph = p; ch = true } }
+    if (ty === "email" || ac === "email" || /e-?mail/i.test(el.name || "")) { if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && m.em !== v.toLowerCase()) { m.em = v.toLowerCase(); ch = true } }
+    else if (ty === "tel" || ac === "tel" || /phone|mobile|tel/i.test(el.name || "")) { let p = mdig(v).replace(/\D/g, ""); if (/^01[0125]\d{8}$/.test(p)) p = "2" + p; else if (!/^201[0125]\d{8}$/.test(p)) p = ""; if (p && m.ph !== p) { m.ph = p; ch = true } }
     else if (id === "cn" || ac === "given-name") { const f = v.split(/\s+/)[0].toLowerCase(); if (f && m.fn !== f) { m.fn = f; ch = true } }
     else if (ac === "family-name") { const l = v.split(/\s+/).pop().toLowerCase(); if (l && m.ln !== l) { m.ln = l; ch = true } }
-    else if (id === "cg") { const c = v.replace(/\s/g, "").toLowerCase(); if (m.ct !== c) { m.ct = c; ch = true } }
+    else if (id === "cg" || ac === "address-level1") { const c = v.replace(/\s/g, "").toLowerCase(); if (m.ct !== c) { m.ct = c; ch = true } }
+    else if (id === "cz" || ac === "postal-code") { const z = v.replace(/\s/g, ""); if (z && m.zp !== z) { m.zp = z; ch = true } }
     if (ch) { if (!dntOn) sessionStorage.setItem("mid", JSON.stringify(m)); const pid = (S.meta_pixel_id || "").trim(); if (window.fbq && /^\d{5,20}$/.test(pid) && S.app_meta_on !== "0") fbq("init", pid, midUd()) } } catch (e) {} };
   document.addEventListener("change", e => midSave(e.target), true);
   document.addEventListener("focusout", e => midSave(e.target), true);
+  let __msT = 0; document.addEventListener("input", e => { const t = e.target; if (!t || (t.tagName !== "INPUT" && t.tagName !== "SELECT")) return; clearTimeout(__msT); __msT = setTimeout(() => midSave(t), 600) }, true);
   function inject(code) { const s = document.createElement("script"); s.textContent = code; document.head.appendChild(s) }
   (function pixels() {
     if (dntOn || noTrack) return;
@@ -107,7 +109,7 @@
   }
   try { if (/^GTM-/.test((S.gtm_id || "").trim()) && S.app_gtm_on !== "0") { const gm = { ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" }, _t = track; window.StoreTrack = (ev, d) => { _t(ev, d); d = d || {}; if (gm[ev]) { window.dataLayer = window.dataLayer || []; dataLayer.push({ ecommerce: null }); dataLayer.push({ event: gm[ev], ecommerce: { currency: "EGP", value: d.value, ...(d.order_no ? { transaction_id: String(d.order_no) } : {}), items: (d.items || []).map(i => ({ item_id: String(i.id), item_name: i.name, price: i.price, quantity: i.qty })) } }) } }; track = window.StoreTrack } } catch (e) {}
   window.StoreTrack = window.StoreTrack || track;
-  try { const pa = document.querySelector(".pinfo [data-add],.stick [data-add]"); if (pa && window.StoreTrack) { const vc = { value: Number(pa.dataset.price), items: [{ id: pa.dataset.id, name: pa.dataset.name, price: Number(pa.dataset.price), qty: 1 }] }; const fire = () => { try { window.StoreTrack("ViewContent", vc) } catch (e) {} }; setTimeout(fire, 800) } } catch (e) {}
+  try { const pa = document.querySelector(".pinfo [data-add],.stick [data-add]"); if (pa && window.StoreTrack) { const vc = { value: Number(pa.dataset.price), items: [{ id: pa.dataset.id, name: pa.dataset.name, price: Number(pa.dataset.price), qty: 1 }] }; const fire = () => { try { window.StoreTrack("ViewContent", vc) } catch (e) {} }; let __vt = 0; const tryFire = () => { if (!window.fbq && __vt++ < 8) { setTimeout(tryFire, 500); return } fire() }; setTimeout(tryFire, 800) } } catch (e) {}
 
   /* ---------- cart (prices shown here are for display; the server re-prices everything) ---------- */
   let cart = [], waMode = false, coupon = null, voucher = null, couponOn = null, payId = "cod", proofPath = null;
