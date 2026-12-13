@@ -21,15 +21,11 @@ export default async (req, context) => {
     }
     let cs = []; try { cs = JSON.parse(S.home_cat_sections || "[]") } catch (e) {}
     cs = (Array.isArray(cs) ? cs : []).filter(x => x && x.on !== false).map(x => ({ c: cats.find(c => c.slug === x.slug), n: Math.min(12, Math.max(2, Number(x.n) || 8)) })).filter(x => x.c).slice(0, 10);
+    const csData = await Promise.all(cs.map(x => L.rest(`products?select=${L.PCOLS}&listed=eq.true&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category", v: x.c.id }]))}&order=featured.desc.nullslast,created_at.desc&price_est=not.is.true&limit=${x.n}`).catch(() => [])));
     const bgOf = v => /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "";
     const lnkOk = v => /^(\/(?!\/)|https:\/\/)/.test(String(v || ""));
     const cust = layoutCfg.filter(x => x.k === "cat" && x.on && x.slug).map(x => ({ x, c: cats.find(c => c.slug === x.slug), n: Math.min(24, Math.max(2, Number(x.n) || 8)) })).filter(y => y.c).slice(0, 12);
-    const wantIds = [...new Set([...cs.map(x => x.c.id), ...cust.map(y => y.c.id)])];
-    let catPool = [];
-    if (wantIds.length) catPool = await L.rest(`products?select=id,name,slug,price,sale_price,image_url,in_stock,stock_public,min_order_qty,attributes&listed=eq.true&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category" }]))}&order=featured.desc.nullslast,created_at.desc&price_est=not.is.true&limit=400`).catch(() => []);
-    const byCat = {}; catPool.forEach(p => { const arr = Array.isArray(p.attributes) ? p.attributes : []; arr.forEach(e => { if (e && typeof e === "object" && e.k === "extra_category" && e.v) (byCat[e.v] = byCat[e.v] || []).push(p) }) });
-    const csData = cs.map(x => (byCat[x.c.id] || []).slice(0, x.n));
-    const custData = cust.map(y => (byCat[y.c.id] || []).slice(0, y.n));
+    const custData = await Promise.all(cust.map(y => L.rest(`products?select=${L.PCOLS}&listed=eq.true&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category", v: y.c.id }]))}&order=featured.desc.nullslast,created_at.desc&price_est=not.is.true&limit=${y.n}`).catch(() => [])));
     const sec = {
       cat: x => { const i = cust.findIndex(y => y.x === x); if (i < 0 || !custData[i].length) return ""; const y = cust[i], bg = bgOf(x.bg), cols = [1, 2, 3].includes(+x.cols) ? +x.cols : 2, cards = L.cardsHtml(custData[i], tm);
         return `<section class="csec${bg ? " cbg" : ""}"${bg ? ` style="background:${bg}"` : ""}><div class="csec-h"><h2 class="sec">${L.esc(String(x.title || "").trim().slice(0, 60) || y.c.name)}</h2>${x.more === false ? "" : `<a class="csec-m" href="/c/${L.esc(encodeURIComponent(y.c.slug))}">عرض الكل</a>`}</div>${x.layout === "scroll" ? `<div class="hscroll gc${cols}">${cards}</div>` : `<div class="grid gc${cols}">${cards}</div>`}</section>` },
