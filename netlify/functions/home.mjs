@@ -2,6 +2,17 @@ import * as L from "../lib/lib.mjs";
 const DEFAULT = [{ k: "intro", on: true }, { k: "reviews", on: true }, { k: "categories", on: true }, { k: "catsecs", on: true }, { k: "trust", on: true }, { k: "featured", on: false }, { k: "latest", on: false }, { k: "about", on: true }];
 export default async (req, context) => {
   try {
+    const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+    let ckey = null;
+    if (cache) {
+      try {
+        const v = await L.rest("rpc/site_version");
+        const vh = (req.headers.get("host") || "") + "|" + (typeof v === "string" ? v : JSON.stringify(v));
+        ckey = new Request("https://matbakhi-store.pages.dev/__home_v1/" + encodeURIComponent(vh), { method: "GET" });
+        const hit = await cache.match(ckey);
+        if (hit) return new Response(hit.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=15", "x-home": "HIT" } });
+      } catch (e) { ckey = null; }
+    }
     const [S, cats, Z, latest, featured, tm] = await Promise.all([L.settings(), L.categories(), L.zones(), L.allTiers(),
       L.rest(`products?select=${L.PCOLS}&listed=eq.true&price_est=not.is.true&order=created_at.desc&limit=24`),
       L.rest(`products?select=${L.PCOLS}&listed=eq.true&featured=eq.true&price_est=not.is.true&order=created_at.desc&limit=12`)]);
@@ -61,11 +72,13 @@ export default async (req, context) => {
     };
     const main = `<div id="secs">${layoutCfg.filter(x => x.on && sec[x.k]).map(x => sec[x.k](x)).join("")}</div>
 <section id="res" hidden><h2 class="sec" id="gt"></h2><div id="grid" class="grid"></div></section>`;
-    return L.send(L.layout({
+    const html = L.layout({
       req, S, cats, zonesList: Z, title, desc, path: "/", currentCat: null,
       ld: [L.orgLd(b, S), { "@context": "https://schema.org", "@type": "WebSite", name, alternateName: ["مطبخي بالجملة", "مطبخي", "Matbakhi Bel Gomla", "matbakhi-store.pages.dev"], url: b, inLanguage: "ar-EG", potentialAction: { "@type": "SearchAction", target: b + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }],
       body: { hero, main }
-    }));
+    });
+    if (cache && ckey) { try { await cache.put(ckey, new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, s-maxage=15" } })); } catch (e) {} }
+    return L.send(html);
   } catch (e) { return L.fail(e) }
 };
 export const config = { path: ["/"] };
