@@ -2,10 +2,9 @@ import * as L from "../lib/lib.mjs";
 const DEFAULT = [{ k: "intro", on: true }, { k: "reviews", on: true }, { k: "categories", on: true }, { k: "catsecs", on: true }, { k: "trust", on: true }, { k: "featured", on: false }, { k: "latest", on: false }, { k: "about", on: true }];
 export default async (req, context) => {
   try {
-    const [S, cats, Z, latest, featured] = await Promise.all([L.settings(), L.categories(), L.zones(),
+    const [S, cats, Z, latest, featured, tm] = await Promise.all([L.settings(), L.categories(), L.zones(), L.allTiers(),
       L.rest(`products?select=${L.PCOLS}&listed=eq.true&price_est=not.is.true&order=created_at.desc&limit=24`),
       L.rest(`products?select=${L.PCOLS}&listed=eq.true&featured=eq.true&price_est=not.is.true&order=created_at.desc&limit=12`)]);
-    const tm = await L.tiersFor([...latest, ...featured].filter((p, i, a) => a.findIndex(x => x.id === p.id) === i));
     const homeCats = cats.filter(c => c.show_home !== false);
     const b = L.baseUrl(req, S), name = S.store_name || "المتجر";
     const title = name + (S.tagline ? " | " + S.tagline : "");
@@ -22,7 +21,6 @@ export default async (req, context) => {
     }
     let cs = []; try { cs = JSON.parse(S.home_cat_sections || "[]") } catch (e) {}
     cs = (Array.isArray(cs) ? cs : []).filter(x => x && x.on !== false).map(x => ({ c: cats.find(c => c.slug === x.slug), n: Math.min(12, Math.max(2, Number(x.n) || 8)) })).filter(x => x.c).slice(0, 10);
-    const csTm = await L.tiersFor(csData.flat().filter((p, i, a) => a.findIndex(y => y.id === p.id) === i));
     const bgOf = v => /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "";
     const lnkOk = v => /^(\/(?!\/)|https:\/\/)/.test(String(v || ""));
     const cust = layoutCfg.filter(x => x.k === "cat" && x.on && x.slug).map(x => ({ x, c: cats.find(c => c.slug === x.slug), n: Math.min(24, Math.max(2, Number(x.n) || 8)) })).filter(y => y.c).slice(0, 12);
@@ -32,9 +30,8 @@ export default async (req, context) => {
     const byCat = {}; catPool.forEach(p => { const arr = (p.attributes && p.attributes.cs) || []; (Array.isArray(arr) ? arr : []).forEach(e => { if (e && typeof e === "object" && e.k === "extra_category" && e.v) (byCat[e.v] = byCat[e.v] || []).push(p) }) });
     const csData = cs.map(x => (byCat[x.c.id] || []).slice(0, x.n));
     const custData = cust.map(y => (byCat[y.c.id] || []).slice(0, y.n));
-    const custTm = await L.tiersFor(custData.flat().filter((p, i, a) => a.findIndex(y => y.id === p.id) === i));
     const sec = {
-      cat: x => { const i = cust.findIndex(y => y.x === x); if (i < 0 || !custData[i].length) return ""; const y = cust[i], bg = bgOf(x.bg), cols = [1, 2, 3].includes(+x.cols) ? +x.cols : 2, cards = L.cardsHtml(custData[i], custTm);
+      cat: x => { const i = cust.findIndex(y => y.x === x); if (i < 0 || !custData[i].length) return ""; const y = cust[i], bg = bgOf(x.bg), cols = [1, 2, 3].includes(+x.cols) ? +x.cols : 2, cards = L.cardsHtml(custData[i], tm);
         return `<section class="csec${bg ? " cbg" : ""}"${bg ? ` style="background:${bg}"` : ""}><div class="csec-h"><h2 class="sec">${L.esc(String(x.title || "").trim().slice(0, 60) || y.c.name)}</h2>${x.more === false ? "" : `<a class="csec-m" href="/c/${L.esc(encodeURIComponent(y.c.slug))}">عرض الكل</a>`}</div>${x.layout === "scroll" ? `<div class="hscroll gc${cols}">${cards}</div>` : `<div class="grid gc${cols}">${cards}</div>`}</section>` },
       catrow: x => { const n = Math.min(4, Math.max(1, Number(x.cols) || (x.items || []).length || 2)); const its = (Array.isArray(x.items) ? x.items : []).slice(0, n).map(i => ({ c: cats.find(c => c.slug === (i && i.slug)), t: String((i && i.t) || "").slice(0, 160) })).filter(i => i.c); if (!its.length) return "";
         const t = String(x.title || "").trim().slice(0, 60);
@@ -49,7 +46,7 @@ export default async (req, context) => {
       intro: () => L.introHtml(S),
       reviews: () => L.reviewsHtml(S),
       chats: () => L.chatsHtml(S),
-      catsecs: () => cs.map((x, i) => csData[i].length ? `<section class="csec"><div class="csec-h"><h2 class="sec">${L.esc(x.c.name)}</h2><a class="csec-m" href="/c/${L.esc(encodeURIComponent(x.c.slug))}">عرض الكل</a></div><div class="grid">${L.cardsHtml(csData[i], csTm)}</div></section>` : "").join(""),
+      catsecs: () => cs.map((x, i) => csData[i].length ? `<section class="csec"><div class="csec-h"><h2 class="sec">${L.esc(x.c.name)}</h2><a class="csec-m" href="/c/${L.esc(encodeURIComponent(x.c.slug))}">عرض الكل</a></div><div class="grid">${L.cardsHtml(csData[i], tm)}</div></section>` : "").join(""),
       trust: () => L.trustHtml(S),
       track: () => "",
       categories: () => {
