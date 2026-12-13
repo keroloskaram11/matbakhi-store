@@ -31,7 +31,7 @@ function call(o){var c=window.AbortController?new AbortController():null,tm=c?se
 function run(q,o){o=o||{};if(o.reset){ctx={q:q,budget:null,sort:"fit",shown:[],last:[],small:false}}
  $("aib").innerHTML='<p class="aiw">بدور لك...</p>';
  call({p_q:ctx.q,p_budget:ctx.budget,p_sort:(ctx.sort==="fit"&&!ctx.budget?null:ctx.sort),p_limit:18,p_exclude:ctx.shown,p_small:ctx.small}).then(function(r){
-  if(!r||!r.ok){$("aib").innerHTML='<p class="aiw">حصلت مشكلة في البحث. جرب البحث العادي.</p>';return}
+  if(!r||!r.ok){var e=r&&r.error;var msg=(e==="gemini"||e==="quota")?"البحث الذكي مش متاح دلوقتي، جرب تاني بعد شوية.":"حصلت مشكلة في البحث. جرب البحث العادي.";$("aib").innerHTML='<p class="aiw">'+msg+"</p>";return}
   if(r.parsed&&r.parsed.budget&&!ctx.budget)ctx.budget=r.parsed.budget;
   var it=r.items||[];
   if(!it.length){$("aib").innerHTML='<p class="aiw">ملقيتش حاجة مناسبة بالظبط. جرب توصف بشكل تاني أو ابحث بالبحث العادي.</p>'+chips();return}
