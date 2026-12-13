@@ -27,7 +27,7 @@ function init(){
  $("aib").addEventListener("click",function(e){var c=e.target.closest("[data-aq]");if(c){e.preventDefault();var v=c.getAttribute("data-aq");$("aiq").value=v;run(v,{reset:true});return}
   var a=e.target.closest("[data-af]");if(a){e.preventDefault();follow(a.getAttribute("data-af"))}})}
 function home(){$("aib").innerHTML='<p class="aiw">'+esc(cfg.welcome)+'</p><div class="aich">'+cfg.ex.map(function(x){return'<button type="button" data-aq="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>'}
-function call(o){var c=window.AbortController?new AbortController():null,tm=c?setTimeout(function(){try{c.abort()}catch(e){}},8000):null;return fetch(U+"/rest/v1/rpc/ai_search_smart",{method:"POST",headers:H,body:JSON.stringify(o),signal:c?c.signal:undefined}).then(function(r){if(tm)clearTimeout(tm);return r.json()},function(e){if(tm)clearTimeout(tm);try{e.slow=1}catch(x){}throw e})}
+function call(o){var c=window.AbortController?new AbortController():null,tm=c?setTimeout(function(){try{c.abort()}catch(e){}},20000):null;return fetch(U+"/rest/v1/rpc/ai_search_smart",{method:"POST",headers:H,body:JSON.stringify(o),signal:c?c.signal:undefined}).then(function(r){if(tm)clearTimeout(tm);return r.json()},function(e){if(tm)clearTimeout(tm);try{e.slow=1}catch(x){}throw e})}
 function run(q,o){o=o||{};if(o.reset){ctx={q:q,budget:null,sort:"fit",shown:[],last:[],small:false}}
  $("aib").innerHTML='<p class="aiw">بدور لك...</p>';
  call({p_q:ctx.q,p_budget:ctx.budget,p_sort:(ctx.sort==="fit"&&!ctx.budget?null:ctx.sort),p_limit:18,p_exclude:ctx.shown,p_small:ctx.small}).then(function(r){
