@@ -38,6 +38,10 @@ async function tiersFor(prods) {
   const rows = await rest("product_price_tiers?select=product_id,min_qty,unit_price,label&order=min_qty.asc&product_id=in.(" + ids.map(i => encodeURIComponent('"' + i + '"')).join(",") + ")");
   const m = {}; rows.forEach(r => (m[r.product_id] = m[r.product_id] || []).push(r)); return m;
 }
+async function allTiers() {
+  const rows = await rest("product_price_tiers?select=product_id,min_qty,unit_price,label&order=min_qty.asc&limit=5000");
+  const m = {}; rows.forEach(r => (m[r.product_id] = m[r.product_id] || []).push(r)); return m;
+}
 const categories = () => rest("categories?select=id,name,slug,image_url,description,sort_order,show_home,show_menu,show_footer&active=eq.true&order=sort_order.asc,name.asc");
 const PCOLS = "id,name,slug,description,price,sale_price,image_url,category_id,updated_at,created_at,in_stock,featured,min_order_qty,images,attributes,listed,stock_public";
 
@@ -212,4 +216,4 @@ function fail(e) { console.error(e); return send(`<!DOCTYPE html><html lang="ar"
 function notFound(req, S, cats, what) {
   return send( layout({ req, S, cats, title: "الصفحة غير موجودة | " + (S.store_name || ""), desc: "الصفحة غير موجودة", path: new URL(req.url).pathname, robots: "noindex", body: { main: `<div class="empty"><h1>${esc(what)} غير موجود</h1><p><a class="btn" href="/">الرجوع للرئيسية</a></p></div>` } }), "public, s-maxage=60", null, 404);
 }
-export { introHtml, reviewsHtml, chatsHtml, heroSliderHtml, tickerHtml, imagesOf, descHtml, toText, socialHtml, params, zones, tiersFor, cardsHtml, trustHtml, rest, settings, categories, PCOLS, esc, fmt, safeUrl, baseUrl, pUrl, cUrl, price, isSale, card, layout, send, orgLd, crumbLd, crumbHtml, cut, fail, notFound, dec, jsonLd, SUPABASE_URL };
+export { introHtml, reviewsHtml, chatsHtml, heroSliderHtml, tickerHtml, imagesOf, descHtml, toText, socialHtml, params, zones, tiersFor, allTiers, cardsHtml, trustHtml, rest, settings, categories, PCOLS, esc, fmt, safeUrl, baseUrl, pUrl, cUrl, price, isSale, card, layout, send, orgLd, crumbLd, crumbHtml, cut, fail, notFound, dec, jsonLd, SUPABASE_URL };
