@@ -27,7 +27,7 @@ export default async (req, context) => {
     const wantIds = [...new Set([...cs.map(x => x.c.id), ...cust.map(y => y.c.id)])];
     let catPool = [];
     if (wantIds.length) catPool = await L.rest(`products?select=id,name,slug,price,sale_price,image_url,in_stock,stock_public,min_order_qty,attributes&listed=eq.true&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category" }]))}&order=featured.desc.nullslast,created_at.desc&price_est=not.is.true&limit=400`).catch(() => []);
-    const byCat = {}; catPool.forEach(p => { const arr = (p.attributes && p.attributes.cs) || []; (Array.isArray(arr) ? arr : []).forEach(e => { if (e && typeof e === "object" && e.k === "extra_category" && e.v) (byCat[e.v] = byCat[e.v] || []).push(p) }) });
+    const byCat = {}; catPool.forEach(p => { const arr = Array.isArray(p.attributes) ? p.attributes : []; arr.forEach(e => { if (e && typeof e === "object" && e.k === "extra_category" && e.v) (byCat[e.v] = byCat[e.v] || []).push(p) }) });
     const csData = cs.map(x => (byCat[x.c.id] || []).slice(0, x.n));
     const custData = cust.map(y => (byCat[y.c.id] || []).slice(0, y.n));
     const sec = {
