@@ -371,3 +371,10 @@ body.adm table.otbl tbody td:nth-child(1){color:#94A3B8;font-size:11px}
 body.adm table.otbl tbody td:last-child,
 body.adm table.otbl thead th:last-child{width:56px;min-width:56px;max-width:56px}
 body.adm table.otbl tbody td:last-child button{padding:4px 9px;font-size:11px}
+
+/* v8: remove last 20px of table overflow */
+body.adm table.otbl thead th{padding:8px 4px}
+body.adm table.otbl tbody td{padding:9px 4px}
+body.adm table.otbl tbody td:nth-child(2){max-width:112px}
+body.adm table.otbl tbody td:last-child,
+body.adm table.otbl thead th:last-child{width:50px;min-width:50px;max-width:50px}
