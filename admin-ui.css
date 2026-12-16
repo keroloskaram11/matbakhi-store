@@ -526,3 +526,30 @@ body.adm #view .alert-row>span>button{flex:0 0 auto;white-space:nowrap}
   body.adm #view .alert-row{padding:10px 14px}
   body.adm #view .alert-row>span{flex-wrap:wrap;gap:8px}
 }
+
+/* ===== v17 dialogs + toasts ===== */
+body.adm .ui-ov{position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;opacity:0;transition:opacity .16s ease}
+body.adm .ui-ov.on{opacity:1}
+body.adm .ui-dlg{background:#fff;border:1px solid #E8EDF3;border-radius:16px;width:min(420px,100%);box-shadow:0 24px 60px rgba(15,23,42,.22);padding:20px 20px 18px;transform:translateY(8px) scale(.985);transition:transform .18s ease}
+body.adm .ui-ov.on .ui-dlg{transform:none}
+body.adm .ui-dlg h4{margin:0 0 8px;font-size:15px;font-weight:600;color:#172033}
+body.adm .ui-dlg p{margin:0;font-size:13px;line-height:1.75;color:#64748B;white-space:pre-line;word-break:break-word}
+body.adm .ui-dlg .acts{display:flex;gap:10px;margin-top:18px}
+body.adm .ui-dlg .acts button{flex:1 1 0;height:40px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #E8EDF3;background:#fff;color:#172033;transition:background .14s,border-color .14s}
+body.adm .ui-dlg .acts button.no:hover{background:#F6F8FB;border-color:#DCE4EE}
+body.adm .ui-dlg .acts button.ok{background:#D97706;border-color:#D97706;color:#fff}
+body.adm .ui-dlg .acts button.ok:hover{background:#B45309;border-color:#B45309}
+body.adm .ui-tw{position:fixed;inset-block-end:22px;inset-inline-start:22px;display:flex;flex-direction:column;gap:8px;z-index:10000;pointer-events:none;max-width:min(360px,calc(100vw - 32px))}
+body.adm .ui-toast{display:flex;align-items:flex-start;gap:9px;background:#172033;color:#fff;font-size:13px;line-height:1.6;padding:11px 14px;border-radius:11px;box-shadow:0 14px 34px rgba(15,23,42,.28);opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}
+body.adm .ui-toast.on{opacity:1;transform:none}
+body.adm .ui-toast.ok{background:#065F46}
+body.adm .ui-toast.err{background:#9F1239}
+body.adm .ui-toast .ui-ico{flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+body.adm .ui-toast .ui-tx{min-width:0;word-break:break-word}
+@media(max-width:768px){
+  body.adm .ui-dlg{width:100%;border-radius:14px;padding:18px 16px 16px}
+  body.adm .ui-dlg .acts{flex-direction:column-reverse}
+  body.adm .ui-dlg .acts button{height:44px}
+  body.adm .ui-tw{inset-inline:12px;inset-block-end:12px;max-width:none}
+  body.adm .ui-toast{font-size:12.5px;padding:12px 14px}
+}
