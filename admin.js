@@ -1,7 +1,7 @@
 /* ===== v17 design-system dialogs + toasts ===== */
 (()=>{
 const wrap=()=>{let w=document.querySelector(".ui-tw");if(!w){w=document.createElement("div");w.className="ui-tw";document.body.appendChild(w)}return w};
-window.uiToast=(t,ok)=>{try{const w=wrap();const e=document.createElement("div");const bad=ok===false||(ok===undefined&&/خطأ|فشل|error|مش قادر|غير متاح|لازم/i.test(String(t)));e.className="ui-toast "+(ok===true?"ok":bad?"err":"n");const i=document.createElement("span");i.className="ui-ico";i.textContent=ok===true?"\u2713":bad?"!":"\u2022";const s=document.createElement("span");s.className="ui-tx";s.textContent=t;e.append(i,s);w.appendChild(e);requestAnimationFrame(()=>e.classList.add("on"));setTimeout(()=>{e.classList.remove("on");setTimeout(()=>e.remove(),220)},bad?5200:3000)}catch(_){}};
+window.uiToast=(t,ok)=>{try{const _s=String(t==null?"":t);if(!_s.trim())return;if(/^(جاري|بيتم|جارٍ)/.test(_s))return;const w=wrap();const e=document.createElement("div");const bad=ok===false||(ok===undefined&&/خطأ|فشل|error|مش قادر|غير متاح|لازم/i.test(String(t)));e.className="ui-toast "+(ok===true?"ok":bad?"err":"n");const i=document.createElement("span");i.className="ui-ico";i.textContent=ok===true?"\u2713":bad?"!":"\u2022";const s=document.createElement("span");s.className="ui-tx";s.textContent=t;e.append(i,s);w.appendChild(e);requestAnimationFrame(()=>e.classList.add("on"));setTimeout(()=>{e.classList.remove("on");setTimeout(()=>e.remove(),220)},bad?5200:3000)}catch(_){}};
 window.uiConfirm=(msg,o)=>{o=o||{};return new Promise(res=>{
  const ov=document.createElement("div");ov.className="ui-ov";
  const dg=document.createElement("div");dg.className="ui-dlg";dg.setAttribute("role","dialog");dg.setAttribute("aria-modal","true");

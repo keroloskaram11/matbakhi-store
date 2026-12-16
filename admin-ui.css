@@ -553,3 +553,11 @@ body.adm .ui-toast .ui-tx{min-width:0;word-break:break-word}
   body.adm .ui-tw{inset-inline:12px;inset-block-end:12px;max-width:none}
   body.adm .ui-toast{font-size:12.5px;padding:12px 14px}
 }
+
+/* ===== v18 toasts: top-center stack, one result per action ===== */
+body.adm .ui-tw{inset-block-start:16px;inset-block-end:auto;inset-inline-start:50%;inset-inline-end:auto;transform:translateX(-50%);align-items:center;gap:9px;max-width:min(440px,calc(100vw - 32px));z-index:10001}
+body.adm .ui-toast{transform:translateY(-10px);box-shadow:0 16px 40px rgba(15,23,42,.30);border:1px solid rgba(255,255,255,.08)}
+body.adm .ui-toast.on{transform:none}
+@media(max-width:768px){
+  body.adm .ui-tw{inset-inline:10px;inset-block-start:10px;transform:none;max-width:none;align-items:stretch}
+}
