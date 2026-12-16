@@ -335,3 +335,27 @@ body.adm #view .box > .row:has(> select):has(> input) > div{display:flex;align-i
     grid-auto-flow:row;grid-template-columns:1fr 1fr;
   }
 }
+
+/* v6: orders table */
+body.adm table.otbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+body.adm table.otbl thead th{
+  position:sticky;top:0;z-index:1;background:#F8FAFC;color:#64748B;font-weight:600;
+  font-size:11.5px;letter-spacing:.2px;text-align:right;padding:9px 8px;
+  border-bottom:1px solid #E8EDF3;white-space:nowrap;
+}
+body.adm table.otbl tbody td{
+  padding:10px 8px;border-bottom:1px solid #EEF2F7;vertical-align:middle;
+  white-space:nowrap;color:#172033;
+}
+body.adm table.otbl tbody tr:hover{background:#F9FBFD}
+body.adm table.otbl tbody tr:last-child td{border-bottom:0}
+body.adm table.otbl tbody td:nth-child(2){
+  white-space:normal;min-width:96px;max-width:150px;font-weight:600;line-height:1.35;
+}
+body.adm table.otbl tbody td:nth-child(3){color:#64748B;font-size:11.5px}
+body.adm table.otbl tbody td:last-child{text-align:left;padding-left:4px}
+body.adm table.otbl tbody td:last-child button{
+  padding:5px 12px;font-size:11.5px;border-radius:8px;background:#F1F5F9;color:#172033;
+  border:1px solid #E8EDF3;cursor:pointer;
+}
+body.adm table.otbl tbody td:last-child button:hover{background:#D97706;color:#fff;border-color:#D97706}
