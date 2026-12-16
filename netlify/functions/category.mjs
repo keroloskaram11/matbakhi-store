@@ -14,7 +14,7 @@ export default async (req, context) => {
     const sort = ["price_asc", "price_desc"].includes(u.searchParams.get("sort")) ? u.searchParams.get("sort") : "new";
     const filtered = mn !== null || mx !== null || stock || sort !== "new";
     const filter = (cat ? `&category_id=eq.${encodeURIComponent(cat.id)}` : "") + (mn !== null ? `&price=gte.${mn}` : "") + (mx !== null ? `&price=lte.${mx}` : "") + (stock ? "&in_stock=eq.true" : "");
-    const order = sort === "price_asc" ? "price.asc" : sort === "price_desc" ? "price.desc" : "created_at.desc";
+    const order = sort === "price_asc" ? "price.asc" : sort === "price_desc" ? "price.desc" : (cat ? "cat_sort.asc.nullslast,created_at.desc" : "created_at.desc");
     const fq = [mn !== null ? "min=" + mn : "", mx !== null ? "max=" + mx : "", stock ? "stock=1" : "", sort !== "new" ? "sort=" + sort : ""].filter(Boolean);
     const grouped = !cat && !filtered;
     let prods, total;
