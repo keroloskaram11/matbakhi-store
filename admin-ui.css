@@ -514,3 +514,15 @@ body.adm #view .alert-row button:hover{background:#D97706;color:#fff;border-colo
   body.adm #view .alert-row button{width:100%}
   body.adm #view .alerts-h{padding:12px 14px}
 }
+
+/* ---- v16: compact alert rows + odd stat card fills the row ---- */
+body.adm #view .alert-row{padding:9px 18px;min-height:44px;gap:14px;line-height:1.45}
+body.adm #view .alert-row>span{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0}
+body.adm #view .alert-row>span>button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:860px){
+  body.adm .stat>div:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:768px){
+  body.adm #view .alert-row{padding:10px 14px}
+  body.adm #view .alert-row>span{flex-wrap:wrap;gap:8px}
+}
