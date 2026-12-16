@@ -285,3 +285,21 @@ body.adm .stat>div::after{inset-inline-start:auto;right:0;left:auto;top:12px;bot
 body.adm #nav button.on::after{right:0;top:8px;bottom:8px;border-radius:0 3px 3px 0}
 body.adm #nav button{background:transparent}
 body.adm #nav button.on{background:rgba(217,119,6,.16)}
+
+/* ---- v1.2 orders page + form rows ---- */
+body.adm .ostc{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px;margin:0 0 12px}
+body.adm .ostcard{
+  height:auto;min-height:66px;padding:9px 6px;background:#fff;border:1px solid var(--line);
+  border-top-width:3px;border-radius:12px;box-shadow:var(--sh-1);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+  transition:box-shadow .15s,border-color .15s,transform .12s;
+}
+body.adm .ostcard:hover{box-shadow:var(--sh-2);transform:translateY(-1px)}
+body.adm .ostcard b{font-size:19px;font-weight:700;line-height:1}
+body.adm .ostcard span{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+body.adm .ostcard.on{background:#FFF7ED;border-color:#FCD9B0;border-top-width:3px}
+body.adm .row>select{width:auto;min-width:148px}
+body.adm .row>input{flex:1 1 200px;min-width:160px;width:auto}
+body.adm .row>div{display:flex;align-items:center;gap:8px}
+body.adm .row>div>input{width:148px}
+body.adm .sub{align-items:center;justify-content:flex-start}
