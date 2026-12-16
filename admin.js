@@ -280,7 +280,7 @@ V.products=()=>{
  const find=id=>D.products.find(x=>String(x.id)===id);
  document.querySelectorAll("#view .prow").forEach(b=>b.onclick=ev=>{if(ev.target.closest("[data-d],[data-c],[data-cs],[data-sel]"))return;editP=find(b.dataset.e);gal=galOf(editP);pPage=true;V.products();scrollTo(0,0)});
  $("pnew").onclick=()=>{editP=null;gal=[];pPage=true;V.products();scrollTo(0,0)};$("impopen2").onclick=()=>{impMode=true;V.import()};$("pback").onclick=()=>{editP=null;gal=[];pPage=false;V.products()};
- document.querySelectorAll("#view [data-pt]").forEach(b=>b.onclick=()=>{pTab=b.dataset.pt;pNo=1;V.products()});
+ document.querySelectorAll("#view [data-pt]").forEach(b=>b.onclick=()=>{pTab=b.dataset.pt;pNoCost=false;pNo=1;V.products()});
  document.querySelectorAll("#view [data-nc]").forEach(b=>b.onclick=()=>{pNoCost=!pNoCost;pNo=1;V.products()});
  document.querySelectorAll("#view .pcw").forEach(w=>{const inp=w.querySelector(".pcin"),btn=w.querySelector(".pcs"),pid=inp.dataset.c;
   const stop=ev=>ev.stopPropagation();["click","pointerdown"].forEach(t=>w.addEventListener(t,stop));

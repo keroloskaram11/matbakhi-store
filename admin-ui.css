@@ -429,3 +429,19 @@ body.adm table.ptbl th.c-name,body.adm table.ptbl td.c-name{width:auto}
 body.adm table.ptbl th.c-price,body.adm table.ptbl td.c-price{width:110px}
 body.adm table.ptbl th.c-cost,body.adm table.ptbl td.c-cost{width:200px}
 body.adm table.ptbl th.c-act,body.adm table.ptbl td.c-act{width:52px}
+
+/* v13: products table direction, column widths, chips row, icon actions */
+body.adm #view .ptabs{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+body.adm table.ptbl{direction:rtl;table-layout:fixed;width:100%}
+body.adm table.ptbl thead,body.adm table.ptbl tbody,body.adm table.ptbl tr,body.adm table.ptbl th,body.adm table.ptbl td{direction:rtl;text-align:right}
+body.adm table.ptbl th.c-sel,body.adm table.ptbl td.c-sel{width:44px;padding-right:12px}
+body.adm table.ptbl th.c-img,body.adm table.ptbl td.c-img{width:58px}
+body.adm table.ptbl th.c-name,body.adm table.ptbl td.c-name{width:auto}
+body.adm table.ptbl th.c-price,body.adm table.ptbl td.c-price{width:112px}
+body.adm table.ptbl th.c-cost,body.adm table.ptbl td.c-cost{width:200px}
+body.adm table.ptbl th.c-act,body.adm table.ptbl td.c-act{width:64px;text-align:left;padding-left:12px}
+body.adm table.ptbl td.c-act button.sm.red{
+  width:30px;height:30px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  background:#FEF2F2;color:#DC2626;border:1px solid #FEE2E2;font-size:13px;line-height:1;
+}
+body.adm table.ptbl td.c-act button.sm.red:hover{background:#DC2626;color:#fff;border-color:#DC2626}
