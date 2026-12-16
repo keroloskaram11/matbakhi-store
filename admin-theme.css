@@ -164,3 +164,25 @@ body.adm #nav button .bd{margin-inline-start:6px;min-width:22px;text-align:cente
   body.adm #view .pcw .pcin::placeholder{font-size:10px}
   body.adm #view .pcw .pcl{font-size:10.5px}
 }
+
+/* ============================================================
+   Stage 3c: fix component regressions from the button restyle.
+   Nothing here changes markup or behaviour — only sizing/colour.
+   ============================================================ */
+
+/* action buttons must stay compact and inline (no stretching, no stacking) */
+body.adm .row>button,body.adm td button,body.adm .prow button,
+body.adm .box>button,body.adm p>button{flex:0 0 auto;width:auto;display:inline-block}
+body.adm td button{padding:5px 10px;font-size:12.5px;margin:1px 2px}
+body.adm td:last-child{white-space:nowrap}
+body.adm p>button{margin:2px 3px}
+
+/* orders status tiles keep their card look, not the primary fill */
+body.adm button.ostcard{background:#fff;color:var(--ink);border:1px solid var(--line);
+  box-shadow:var(--shadow-1);padding:8px 10px;min-width:92px;font-weight:600}
+body.adm button.ostcard:hover{background:#F8FAFC;border-color:var(--line-strong)}
+body.adm button.ostcard.on{background:#FFF7ED;border-color:var(--primary);color:#9A3412;outline:none}
+body.adm button.ostcard b{font-size:20px;color:var(--ink)}
+
+/* filter pills / secondary toggles stay neutral */
+body.adm .row>button.gray,body.adm .osum button{box-shadow:none}
