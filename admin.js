@@ -212,7 +212,7 @@ V.home=()=>{
 };
 
 /* ---------- products ---------- */
-let editP=null,lim=100,gal=[],pPage=false,pTab="",pNoCost=false;
+let editP=null,lim=100,gal=[],pPage=false,pTab="",pNoCost=false,catOpenId=null,catQ="",catAdd=false,catAddQ="";
 const galOf=p=>{const a=Array.isArray(p.images)?p.images.filter(Boolean):[];return a.length?a.slice():(p.image_url?[p.image_url]:[])};
 async function shrink(file){ // resize big photos in the browser (max 1400px, JPEG) so the store loads fast and storage lasts
  try{if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;const bm=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bm.width,bm.height));if(k===1&&file.size<400000)return file;
@@ -563,6 +563,7 @@ V.devtool=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>'
 /* ---------- categories ---------- */
 let editC=null;
 V.cats=()=>{
+ if(catOpenId){catDetail();return}
  const c=editC||{};
  $("view").innerHTML=`<div class="box"><h3>${editC?"تعديل قسم":"قسم جديد"} (مثال: منظفات، أجهزة كهربائية، أدوات مطبخ)</h3>
  <label>الاسم</label><input id="cn" value="${esc(c.name)}"><label>وصف القسم (يظهر في صفحة القسم ويفيد محركات البحث)</label><textarea id="cd">${esc(c.description)}</textarea>
@@ -571,7 +572,7 @@ V.cats=()=>{
  <p class="hint">أماكن ظهور القسم:</p><div class="row"><label><input type="checkbox" id="cH" ${editC&&c.show_home===false?"":"checked"}>الصفحة الرئيسية</label><label><input type="checkbox" id="cM" ${editC&&c.show_menu===false?"":"checked"}>شريط الأقسام العلوي</label><label><input type="checkbox" id="cF" ${editC&&c.show_footer?"checked":""}>الفوتر</label></div>
  <button id="csave">حفظ</button> <button class="gray" id="ccancel">إلغاء</button> <span id="cm"></span></div>
  <div class="box"><p class="hint">استخدم الأسهم لترتيب الأقسام كما تظهر في المتجر.</p><div class="scroll"><table><tr><th>ترتيب</th><th>الاسم</th><th>الرابط</th><th>المنتجات</th><th>ظاهر</th><th>الرئيسية</th><th>الشريط</th><th>الفوتر</th><th></th></tr>
- ${D.cats.map((x,i)=>`<tr><td><button class="sm gray" data-u="${i}">▲</button> <button class="sm gray" data-w="${i}">▼</button></td><td>${esc(x.name)}</td><td dir="ltr">/c/${esc(x.slug||"")}</td><td>${D.products.filter(p=>p.category_id===x.id).length}</td><td>${x.active?"نعم":"لا"}</td>${[["show_home",x.show_home!==false],["show_menu",x.show_menu!==false],["show_footer",x.show_footer===true]].map(f=>`<td><input type="checkbox" class="pl" data-pl="${f[0]}" data-id="${esc(x.id)}" ${f[1]?"checked":""}></td>`).join("")}<td><button class="sm" data-e="${esc(x.id)}">تعديل</button> <button class="sm red" data-d="${esc(x.id)}">حذف</button></td></tr>`).join("")||"<tr><td colspan=9>لا توجد أقسام</td></tr>"}</table></div></div>`;
+ ${D.cats.map((x,i)=>`<tr><td><button class="sm gray" data-u="${i}">▲</button> <button class="sm gray" data-w="${i}">▼</button></td><td><button class="sm gray" data-cp="${esc(x.id)}" type="button">${esc(x.name)}</button></td><td dir="ltr">/c/${esc(x.slug||"")}</td><td>${D.products.filter(p=>p.category_id===x.id).length}</td><td>${x.active?"نعم":"لا"}</td>${[["show_home",x.show_home!==false],["show_menu",x.show_menu!==false],["show_footer",x.show_footer===true]].map(f=>`<td><input type="checkbox" class="pl" data-pl="${f[0]}" data-id="${esc(x.id)}" ${f[1]?"checked":""}></td>`).join("")}<td><button class="sm" data-e="${esc(x.id)}">تعديل</button> <button class="sm red" data-d="${esc(x.id)}">حذف</button></td></tr>`).join("")||"<tr><td colspan=9>لا توجد أقسام</td></tr>"}</table></div></div>`;
  $("ccancel").onclick=()=>{editC=null;V.cats()};
  $("csave").onclick=async()=>{try{
   let img=editC?editC.image_url:null;const f=$("cf").files[0];if(f)img=await upload(f,"cats");
@@ -584,9 +585,39 @@ V.cats=()=>{
  const move=async(i,d)=>{const j=i+d;if(j<0||j>=D.cats.length)return;const a=D.cats.slice();[a[i],a[j]]=[a[j],a[i]];
   for(let k=0;k<a.length;k++){const {error}=await sb.from("categories").update({sort_order:(k+1)*10}).eq("id",a[k].id);if(error)return alert(error.message)}await reloadCats()};
  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>move(+b.dataset.u,-1));document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>move(+b.dataset.w,1));
+ document.querySelectorAll("#view [data-cp]").forEach(b=>b.onclick=()=>{catOpenId=b.dataset.cp;catQ="";catAdd=false;catAddQ="";V.cats();scrollTo(0,0)});
  document.querySelectorAll("#view [data-e]").forEach(b=>b.onclick=()=>{editC=D.cats.find(x=>x.id===b.dataset.e);V.cats();scrollTo(0,0)});
  document.querySelectorAll("#view [data-d]").forEach(b=>b.onclick=async()=>{const x=D.cats.find(y=>y.id===b.dataset.d);if(!confirm("حذف القسم "+x.name+"؟ المنتجات تبقى بدون قسم."))return;const {error}=await sb.from("categories").delete().eq("id",x.id);if(error)return alert(error.message);D.products.forEach(p=>{if(p.category_id===x.id)p.category_id=null});await reloadCats()});
 };
+
+async function catOrderSave(ids){for(let k=0;k<ids.length;k++){const {error}=await sb.from("products").update({cat_sort:(k+1)*10}).eq("id",ids[k]);if(error)return alert(error.message)}}
+function catList(){const c=D.cats.find(x=>x.id===catOpenId);const inCat=D.products.filter(p=>p.category_id===catOpenId).sort((a,b)=>{const x=a.cat_sort==null?1e9:a.cat_sort,y=b.cat_sort==null?1e9:b.cat_sort;return x-y||String(a.name).localeCompare(String(b.name),"ar")});
+ const q=(catQ||"").trim(), shown=q?inCat.filter(p=>(p.name||"").includes(q)):inCat;
+ const aq=(catAddQ||"").trim(), others=D.products.filter(p=>p.category_id!==catOpenId&&(!aq||(p.name||"").includes(aq))).slice(0,80);
+ return {c,inCat,shown,others}}
+function catDetail(){
+ const {c,inCat,shown,others}=catList();const money=v=>fmt(v)+" جنيه";
+ $("view").innerHTML=`<div class="box"><div class="row" style="align-items:center"><button class="sm gray" id="cpback" type="button">← كل الأقسام</button><h3 style="margin:0;flex:1">منتجات القسم: ${esc(c?c.name:"")}</h3><span class="hint">${inCat.length} منتج</span></div>
+ <p class="hint">الترتيب هنا هو نفس ترتيب ظهور المنتجات في صفحة القسم بالمتجر. استخدم الأسهم للترتيب، و«أول» / «آخر» للنقل بسرعة.</p>
+ <div class="row"><input id="cpq" placeholder="بحث في منتجات القسم" value="${esc(catQ)}"><button id="cpadd" type="button">+ إضافة منتج للقسم</button></div>
+ ${catAdd?`<div class="box" id="cpaddbox" style="background:#faf6f1"><h4>إضافة منتج — داخل القسم (${inCat.length}) / خارج القسم</h4><div class="row"><input id="cpaq" placeholder="بحث في المنتجات اللي مش في القسم" value="${esc(catAddQ)}"></div><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b class="hint">مش في القسم — دوس + لإضافته</b>${others.map(p=>`<div class="prow2"><span>${esc(p.name)}</span><button class="sm" type="button" data-add="${esc(p.id)}">+</button></div>`).join("")||"<p class='hint'>مفيش نتائج</p>"}</div><div style="flex:1;min-width:0"><b class="hint">داخل القسم — دوس − لشيله</b>${inCat.slice(0,80).map(p=>`<div class="prow2"><span>${esc(p.name)}</span><button class="sm red" type="button" data-del="${esc(p.id)}">−</button></div>`).join("")||"<p class='hint'>القسم فاضي</p>"}</div></div></div>`:""}
+ <div class="plist">${shown.map((p,i)=>`<div class="prow" data-pid="${esc(p.id)}" style="cursor:default"><div class="pinf"><b>${esc(p.name)}</b><small>${money(p.sale_price??p.price)}${p.status&&p.status!=="active"?" - "+(p.status==="unlisted"?"غير مدرج":"غير نشط"):""}</small></div><div class="pcw"><button class="sm gray" type="button" data-up="${i}" ${i===0?"disabled":""}>▲</button><button class="sm gray" type="button" data-dn="${i}" ${i===shown.length-1?"disabled":""}>▼</button><button class="sm gray" type="button" data-first="${i}" ${i===0?"disabled":""}>أول</button><button class="sm gray" type="button" data-last="${i}" ${i===shown.length-1?"disabled":""}>آخر</button><button class="sm red" type="button" data-rm="${esc(p.id)}">شيل من القسم</button></div></div>`).join("")||"<p>القسم فيه منتجات لكن مفيش نتائج للبحث</p>"}</div></div>`;
+ $("cpback").onclick=()=>{catOpenId=null;V.cats();scrollTo(0,0)};
+ $("cpq").oninput=()=>{catQ=$("cpq").value;const pos=$("cpq").selectionStart;catDetail();$("cpq").focus();$("cpq").setSelectionRange(pos,pos)};
+ $("cpadd").onclick=()=>{catAdd=!catAdd;catDetail()};
+ const aqEl=$("cpaq");if(aqEl)aqEl.oninput=()=>{catAddQ=aqEl.value;const pos=aqEl.selectionStart;catDetail();const e2=$("cpaq");if(e2){e2.focus();e2.setSelectionRange(pos,pos)}};
+ const moveTo=async(i,j)=>{if(j<0||j>=shown.length)return;const ids=shown.map(p=>p.id);const [x]=ids.splice(i,1);ids.splice(j,0,x);await catOrderSave(ids);await reloadProducts();catDetail()};
+ document.querySelectorAll("#view [data-up]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.up,+b.dataset.up-1));
+ document.querySelectorAll("#view [data-dn]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.dn,+b.dataset.dn+1));
+ document.querySelectorAll("#view [data-first]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.first,0));
+ document.querySelectorAll("#view [data-last]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.last,shown.length-1));
+ const setCat=async(id,val)=>{const patch={category_id:val};if(val){const mx=D.products.filter(p=>p.category_id===val).reduce((m,p)=>Math.max(m,p.cat_sort||0),0);patch.cat_sort=mx+10}else patch.cat_sort=null;
+  const {error}=await sb.from("products").update(patch).eq("id",id);if(error)return alert(error.message);const p=D.products.find(y=>y.id===id);if(p){p.category_id=val;p.cat_sort=patch.cat_sort||null}catDetail()};
+ document.querySelectorAll("#view [data-add]").forEach(b=>b.onclick=()=>setCat(b.dataset.add,catOpenId));
+ document.querySelectorAll("#view [data-del]").forEach(b=>b.onclick=()=>setCat(b.dataset.del,null));
+ document.querySelectorAll("#view [data-rm]").forEach(b=>b.onclick=()=>setCat(b.dataset.rm,null));
+}
+async function reloadProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error)return alert(error.message);D.products=data}
 async function reloadCats(){const {data,error}=await sb.from("categories").select("*").order("sort_order").order("name");if(error)return alert(error.message);D.cats=data;V.cats()}
 
 /* ---------- orders (+ wholesale requests) ---------- */
