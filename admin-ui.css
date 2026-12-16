@@ -499,3 +499,18 @@ body.adm table.ptbl td.c-act button.sm.red:hover{background:#DC2626;color:#fff;b
   body.adm table.otbl > tbody > tr > td:nth-child(9){justify-content:flex-start;padding-top:8px}
   body.adm table.otbl > tbody > tr > td:nth-child(9)::before{content:none}
 }
+
+/* v15: home alerts = one card with rows */
+body.adm #view .alerts{background:#fff;border:1px solid #E8EDF3;border-radius:16px;padding:0;margin:0 0 20px;overflow:hidden}
+body.adm #view .alerts-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid #EEF2F7;font-weight:600;font-size:13px;color:#172033}
+body.adm #view .alerts-c{min-width:22px;height:22px;border-radius:11px;background:#FFF7ED;color:#B45309;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+body.adm #view .alert-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid #F1F5F9;font-size:13px;color:#172033;line-height:1.5}
+body.adm #view .alert-row:last-child{border-bottom:0}
+body.adm #view .alert-row>span{flex:1 1 auto;min-width:0}
+body.adm #view .alert-row button{flex:0 0 auto;background:#FFF7ED;color:#B45309;border:1px solid #FDE68A;border-radius:9px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
+body.adm #view .alert-row button:hover{background:#D97706;color:#fff;border-color:#D97706}
+@media (max-width:768px){
+  body.adm #view .alert-row{flex-wrap:wrap;gap:8px;padding:12px 14px}
+  body.adm #view .alert-row button{width:100%}
+  body.adm #view .alerts-h{padding:12px 14px}
+}

@@ -204,7 +204,7 @@ V.home=()=>{
  if(noCost)todos.push(`${noCost} منتج بدون سعر تكلفة (الربح لن يحسب صح) <button class="sm" data-g="products">المنتجات</button>`);
  if(noCat)todos.push(`${noCat} منتج بدون قسم <button class="sm" data-g="products">المنتجات</button>`);
  if(oos)todos.push(`${oos} منتج نفذت كميته`);
- $("view").innerHTML=`${todos.map(t=>`<div class="todo">${t}</div>`).join("")}
+ $("view").innerHTML=`${todos.length?`<div class="alerts"><div class="alerts-h"><span>تنبيهات تحتاج إجراء</span><span class="alerts-c">${todos.length}</span></div>${todos.map(t=>`<div class="alert-row"><span>${t}</span></div>`).join("")}</div>`:""}
  <div class="stat"><div>طلبات جديدة<b>${newOrders()}</b></div><div>مبيعات اليوم<b>${fmt(td.reduce((a,o)=>a+Number(o.total),0))}</b></div><div>ربح اليوم<b>${fmt(td.reduce((a,o)=>a+orderProfit(o),0))}</b></div><div>ربح الشهر<b>${fmt(mo.reduce((a,o)=>a+orderProfit(o),0))}</b></div><div>المنتجات<b>${D.products.length}</b></div></div>
  <div class="box" style="margin-top:14px"><h3>آخر الطلبات</h3>${D.orders.slice(0,6).map(o=>`<div class="ord"><b>#${o.order_no} ${esc(o.customer_name)}</b> ${o.source==="web"?`<span class="pill" style="background:#0891b2">من الموقع</span>`:""} <span class="pill" style="background:${esc((stOf(o.status_id)||{}).color||"#999")}">${esc((stOf(o.status_id)||{}).name||"")}</span> - ${fmt(o.total)} جنيه</div>`).join("")||"لا توجد طلبات بعد"}</div>
  <div class="box"><h3>اختصارات</h3><div class="grid2"><button data-g="products">+ منتج</button><button data-g="orders">+ طلب</button><button data-g="look">تعديل الصفحة الرئيسية</button><button data-g="shipping">أسعار الشحن</button></div></div>`;
