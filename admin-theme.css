@@ -53,3 +53,85 @@ body.adm h1,body.adm h2,body.adm h3,body.adm h4{color:var(--ink);font-weight:700
 body.adm h3{font-size:var(--fs-lg)}
 body.adm .hint{color:var(--ink-soft)}
 body.adm a{color:var(--primary)}
+
+/* ============================================================
+   Stage 2: components — buttons, fields, tables, badges, tabs,
+   sidebar active state, toast, skeletons. Visual only.
+   ============================================================ */
+
+/* ---------- sidebar: calm active state ---------- */
+body.adm #nav button{color:var(--side-ink);border-radius:10px;font-size:14.5px;padding:10px 12px;position:relative}
+body.adm #nav button .ni{font-size:17px;width:22px;opacity:.9}
+body.adm #nav button:hover{background:#ffffff14;transform:none}
+body.adm #nav button.on{background:var(--side-active);color:#fff;box-shadow:none;font-weight:600}
+body.adm #nav button.on::before{content:"";position:absolute;inset-inline-start:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--primary)}
+body.adm #nav button.on .ni{color:var(--primary);opacity:1}
+body.adm #nav .bd{background:var(--primary);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px}
+body.adm #side .logo{font-weight:700;font-size:16px;color:#fff;padding:6px 10px 14px}
+body.adm #side .navl{color:var(--side-ink-soft);font-size:13px;padding:8px 12px;border-radius:8px}
+body.adm #side .navl:hover{color:#fff;background:#ffffff10}
+
+/* ---------- buttons ---------- */
+body.adm button{background:var(--primary);color:#fff;border:1px solid transparent;border-radius:10px;
+  padding:9px 15px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.4;
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .06s;box-shadow:var(--shadow-1)}
+body.adm button:hover{background:var(--primary-hover)}
+body.adm button:active{transform:translateY(1px)}
+body.adm button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(217,119,6,.25)}
+body.adm button.gray{background:#fff;color:var(--ink);border-color:var(--line-strong);box-shadow:none}
+body.adm button.gray:hover{background:#F1F5F9;border-color:#C8D3E0}
+body.adm button.red{background:var(--err-soft);color:var(--err);border-color:#F5C9C9;box-shadow:none}
+body.adm button.red:hover{background:#FBDDDD}
+body.adm button.sm{padding:5px 10px;font-size:12.5px;border-radius:8px;font-weight:600}
+body.adm button.sm.red{background:var(--err-soft);color:var(--err);border-color:#F5C9C9}
+body.adm button.sm.red:hover{background:#FBDDDD}
+body.adm button:disabled,body.adm button[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+body.adm button:disabled:hover{background:var(--primary)}
+
+/* ---------- fields ---------- */
+body.adm input:not([type=checkbox]):not([type=radio]):not([type=color]),
+body.adm select,body.adm textarea{
+  border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink);
+  padding:9px 12px;font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s;box-shadow:none}
+body.adm input:not([type=checkbox]):not([type=radio]):not([type=color]):focus,
+body.adm select:focus,body.adm textarea:focus{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+body.adm input::placeholder,body.adm textarea::placeholder{color:#94A3B8}
+body.adm label{font-size:13px;font-weight:600;color:var(--ink-soft)}
+body.adm input[type=checkbox],body.adm input[type=radio]{accent-color:var(--primary);width:16px;height:16px;cursor:pointer}
+body.adm .hint{font-size:12.5px;line-height:1.6}
+
+/* ---------- tables ---------- */
+body.adm table{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+body.adm th{background:#F1F5F9;color:var(--ink-soft);font-size:12.5px;font-weight:600;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+body.adm td{padding:11px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+body.adm tr:last-child td{border-bottom:0}
+body.adm tbody tr:hover td,body.adm table tr:hover td{background:#F8FAFC}
+body.adm td img{border-radius:8px}
+
+/* ---------- badges + chips ---------- */
+body.adm .chip{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.1px;display:inline-flex;align-items:center;gap:4px}
+body.adm .chip.cg{background:var(--ok-soft);color:#15803D}
+body.adm .chip.cr{background:var(--err-soft);color:#B91C1C}
+
+/* ---------- tabs ---------- */
+body.adm .ptabs{gap:8px}
+body.adm .ptabs button{background:#fff;color:var(--ink-soft);border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;box-shadow:none}
+body.adm .ptabs button:hover{background:#F1F5F9;color:var(--ink)}
+body.adm .ptabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+body.adm .ptabs button i{background:#0f172a12;border-radius:999px;padding:0 7px;font-size:11.5px}
+body.adm .ptabs button.on i{background:#ffffff33}
+
+/* ---------- rows / cards ---------- */
+body.adm .prow{border-radius:var(--r);padding:12px;box-shadow:none;transition:border-color .15s,box-shadow .15s}
+body.adm .prow:hover{border-color:var(--line-strong);box-shadow:var(--shadow-2)}
+body.adm .prow2{border-bottom:1px solid var(--line)}
+body.adm .box{padding:16px}
+body.adm .box h3{margin:0 0 12px}
+
+/* ---------- toast + skeletons ---------- */
+body.adm .toast{background:var(--ink);color:#fff;border-radius:12px;padding:11px 18px;font-size:13.5px;box-shadow:var(--shadow-3)}
+body.adm .skel{background:linear-gradient(90deg,#EDF2F7 25%,#F7FAFC 37%,#EDF2F7 63%);background-size:400% 100%}
+
+/* ---------- pagination ---------- */
+body.adm #pper{width:auto;min-width:130px;margin:0}
