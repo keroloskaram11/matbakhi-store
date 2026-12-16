@@ -186,3 +186,25 @@ body.adm button.ostcard b{font-size:20px;color:var(--ink)}
 
 /* filter pills / secondary toggles stay neutral */
 body.adm .row>button.gray,body.adm .osum button{box-shadow:none}
+
+/* ============================================================
+   Stage 4b: calmer filters/tabs, tighter home alerts, order rows.
+   ============================================================ */
+
+/* selected filters / tabs: soft tint, not a solid block */
+body.adm .otabs button,body.adm .sub button,body.adm .ptabs button{
+  background:#fff;color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;box-shadow:none;font-weight:600}
+body.adm .otabs button:hover,body.adm .sub button:hover{background:#F8FAFC;border-color:#C8D3E0}
+body.adm .otabs button.on,body.adm .sub button.on{
+  background:#FFF4E5;color:#B45309;border-color:#F0C08A;box-shadow:none}
+body.adm .ptabs button.on{background:#FFF4E5;color:#B45309;border-color:#F0C08A}
+body.adm .ptabs button.on i{background:#FDE3C4;color:#B45309}
+
+/* home alerts: text and its button sit together */
+body.adm .todo{display:flex;align-items:center;gap:10px;justify-content:flex-start;flex-wrap:wrap;padding:12px 14px}
+body.adm .todo button{margin:0}
+
+/* home "آخر الطلبات": make each row a distinct line, no phantom white bar */
+body.adm .box>h3:first-child{margin-top:0}
+body.adm .ord{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
+body.adm .ord:first-of-type{margin-top:2px}
