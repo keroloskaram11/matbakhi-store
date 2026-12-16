@@ -224,5 +224,5 @@ body.adm .box:has(#vsd)>.stat>div{background:#fff;border:1px solid var(--line);b
 body.adm .box:has(#vsd)>.hint{margin:0}
 
 /* store manager: send button stays with its question box */
-body.adm #am_i{width:auto;flex:1 1 auto;min-width:0}
-body.adm #am_s{flex:0 0 auto}
+body.adm #am_i{flex:1 1 100%;width:100%;min-width:0}
+body.adm #am_s{order:2;align-self:flex-start;margin-top:2px}
