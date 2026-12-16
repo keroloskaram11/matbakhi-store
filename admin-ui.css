@@ -276,3 +276,12 @@ body.adm .content::-webkit-scrollbar-thumb,body.adm table::-webkit-scrollbar-thu
   body.adm .stat>div b{font-size:21px}
   body.adm .topbar .pside .chip{display:none}
 }
+
+/* ---- v1.1 refinements ---- */
+body.adm .stat{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+body.adm .stat>div{padding:12px 14px 13px}
+body.adm .stat>div b{font-size:22px;margin-top:5px}
+body.adm .stat>div::after{inset-inline-start:auto;right:0;left:auto;top:12px;bottom:12px;border-radius:3px 0 0 3px}
+body.adm #nav button.on::after{right:0;top:8px;bottom:8px;border-radius:0 3px 3px 0}
+body.adm #nav button{background:transparent}
+body.adm #nav button.on{background:rgba(217,119,6,.16)}
