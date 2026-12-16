@@ -359,3 +359,15 @@ body.adm table.otbl tbody td:last-child button{
   border:1px solid #E8EDF3;cursor:pointer;
 }
 body.adm table.otbl tbody td:last-child button:hover{background:#D97706;color:#fff;border-color:#D97706}
+
+/* v7: fit orders table inside card, keep action visible */
+body.adm table.otbl{font-size:12px}
+body.adm table.otbl thead th{padding:8px 6px}
+body.adm table.otbl tbody td{padding:9px 6px}
+body.adm table.otbl tbody td:nth-child(2){
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;min-width:0;
+}
+body.adm table.otbl tbody td:nth-child(1){color:#94A3B8;font-size:11px}
+body.adm table.otbl tbody td:last-child,
+body.adm table.otbl thead th:last-child{width:56px;min-width:56px;max-width:56px}
+body.adm table.otbl tbody td:last-child button{padding:4px 9px;font-size:11px}
