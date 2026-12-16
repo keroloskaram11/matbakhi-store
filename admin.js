@@ -212,7 +212,7 @@ V.home=()=>{
 };
 
 /* ---------- products ---------- */
-let editP=null,lim=100,gal=[],pPage=false,pTab="";
+let editP=null,lim=100,gal=[],pPage=false,pTab="",pNoCost=false;
 const galOf=p=>{const a=Array.isArray(p.images)?p.images.filter(Boolean):[];return a.length?a.slice():(p.image_url?[p.image_url]:[])};
 async function shrink(file){ // resize big photos in the browser (max 1400px, JPEG) so the store loads fast and storage lasts
  try{if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;const bm=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bm.width,bm.height));if(k===1&&file.size<400000)return file;
@@ -232,7 +232,7 @@ function initEd(){const run=()=>{if(!window.tinymce||!$("pd"))return;tinymce.rem
 V.products=()=>{
  if(typeof impMode!=="undefined"&&impMode)return V.import();
  const q=($("ps")||{}).value||"",fc=($("pc")||{}).value||"";
- const list=D.products.filter(p=>(!pTab||(p.status||(p.active?"active":"inactive"))===pTab)&&(!q||(p.name||"").includes(q))&&(!fc||(fc==="none"?!p.category_id:p.category_id===fc)));
+ const list=D.products.filter(p=>(!pTab||(p.status||(p.active?"active":"inactive"))===pTab)&&(!q||(p.name||"").includes(q))&&(!fc||(fc==="none"?!p.category_id:p.category_id===fc))&&(!pNoCost||D.costs[String(p.id)]==null));
  const p=editP||{};const ts=editP?(D.tiers[String(p.id)]||[]):[];
  $("view").innerHTML=`<div class="box" id="pform" style="display:${pPage?"block":"none"}"><button class="sm gray" id="pback" type="button">&rarr; رجوع للمنتجات</button> <button class="sm gray" id="impopen" style="float:left">استيراد من Excel / CSV</button><h3>${editP?"تعديل منتج":"منتج جديد"}</h3>
  <label>الاسم</label><input id="pn" value="${esc(p.name)}"><label>الوصف (محرر غني: صور، فيديو، جداول، وكود HTML من قائمة Tools ثم Source code)</label>
@@ -255,9 +255,9 @@ V.products=()=>{
   <label style="margin-top:10px">صور المنتج (حتى 12، الأولى هي الرئيسية)</label><div id="gal" class="gal"></div><input id="pfs" type="file" accept="image/*" multiple><span id="gm" class="msg"></span>
  <div class="stsel"><label>حالة المنتج</label><select id="pstat">${[["active","نشط"],["inactive","غير نشط"],["unlisted","غير مدرج"]].map(o=>`<option value="${o[0]}" ${(editP?(p.status||(p.active?"active":"inactive")):"active")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><p class="hint">نشط: ظاهر ويتباع. غير نشط: مخفي تماماً. غير مدرج: بيفتح بالرابط المباشر بس، ومش ظاهر في الأقسام والبحث.</p></div><div class="row"><label><input type="checkbox" id="pst" ${editP?(p.in_stock!==false?"checked":""):"checked"}>متوفر</label><label><input type="checkbox" id="pfe" ${p.featured?"checked":""}>منتج مميز (يظهر في الرئيسية)</label></div>
  <button id="psave">حفظ</button> <button class="gray" id="pcancel">إلغاء</button> <span id="pm"></span></div>
- <div class="box" id="plbox" style="display:${pPage?"none":"block"}"><div class="ptabs">${[["","الجميع"],["active","نشط"],["inactive","غير نشط"],["unlisted","غير مدرج"]].map(t=>`<button type="button" data-pt="${t[0]}" class="${pTab===t[0]?"on":""}">${t[1]} <i>${D.products.filter(p=>!t[0]||(p.status||(p.active?"active":"inactive"))===t[0]).length}</i></button>`).join("")}</div><div class="row"><input id="ps" placeholder="بحث في المنتجات" value="${esc(q)}"><select id="pc"><option value="">كل التصنيفات</option><option value="none" ${fc==="none"?"selected":""}>بدون تصنيف</option>${D.cats.map(c=>`<option value="${esc(c.id)}" ${fc===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+ <div class="box" id="plbox" style="display:${pPage?"none":"block"}"><div class="ptabs">${[["","الجميع"],["active","نشط"],["inactive","غير نشط"],["unlisted","غير مدرج"]].map(t=>`<button type="button" data-pt="${t[0]}" class="${pTab===t[0]?"on":""}">${t[1]} <i>${D.products.filter(p=>!t[0]||(p.status||(p.active?"active":"inactive"))===t[0]).length}</i></button>`).join("")}<button type="button" data-nc="1" class="${pNoCost?"on":""}">بدون تكلفة <i>${D.products.filter(p=>D.costs[String(p.id)]==null).length}</i></button></div><div class="row"><input id="ps" placeholder="بحث في المنتجات" value="${esc(q)}"><select id="pc"><option value="">كل التصنيفات</option><option value="none" ${fc==="none"?"selected":""}>بدون تصنيف</option>${D.cats.map(c=>`<option value="${esc(c.id)}" ${fc===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
  <p><button id="pnew" type="button">+ منتج جديد</button> <button class="sm gray" id="impopen2" type="button">استيراد Excel / CSV</button> عدد المنتجات: ${list.length} <button class="sm gray" id="pexp" type="button">تصدير المنتجات CSV</button> <button class="sm gray" id="ptpl" type="button">تحميل قالب فاضي</button></p><div class="plist">
- ${list.slice(0,lim).map(x=>{const pr=x.sale_price??x.price,st=x.status||(x.active?"active":"inactive"),sc={active:["نشط","#16a34a"],inactive:["غير نشط","#6b7280"],unlisted:["غير مدرج","#d97706"]}[st],nv=(D.vars[String(x.id)]||[]).length;return `<div class="prow" data-e="${esc(x.id)}" role="button" tabindex="0">${x.image_url?`<img loading="lazy" src="${esc(x.image_url)}" alt="">`:`<span class="noimg"></span>`}<div class="pinf"><b>${esc(x.name)}</b><small>${esc(catName(x.category_id))||"بدون قسم"}${nv?" - "+nv+" خيارات":""}</small><div class="pchips"><span class="chip" style="background:${sc[1]}1a;color:${sc[1]}">${sc[0]}</span><span class="chip ${x.in_stock===false?"cr":"cg"}">${x.in_stock===false?"نفذ":"متوفر"}</span>${(D.tiers[String(x.id)]||[]).length?`<span class="chip">جملة</span>`:""}${x.featured?`<span class="chip">مميز</span>`:""}</div></div><div class="ppr">${fmt(pr)} <small>جنيه</small></div><button class="sm red" data-d="${esc(x.id)}" type="button" title="حذف">&#128465;</button></div>`}).join("")||"<p>لا توجد منتجات</p>"}
+ ${list.slice(0,lim).map(x=>{const pr=x.sale_price??x.price,cs=D.costs[String(x.id)],hasC=cs!==undefined&&cs!==null&&cs!=="",st=x.status||(x.active?"active":"inactive"),sc={active:["نشط","#16a34a"],inactive:["غير نشط","#6b7280"],unlisted:["غير مدرج","#d97706"]}[st],nv=(D.vars[String(x.id)]||[]).length;return `<div class="prow" data-e="${esc(x.id)}" role="button" tabindex="0">${x.image_url?`<img loading="lazy" src="${esc(x.image_url)}" alt="">`:`<span class="noimg"></span>`}<div class="pinf"><b>${esc(x.name)}</b><small>${esc(catName(x.category_id))||"بدون قسم"}${nv?" - "+nv+" خيارات":""}</small><div class="pchips"><span class="chip" style="background:${sc[1]}1a;color:${sc[1]}">${sc[0]}</span><span class="chip ${x.in_stock===false?"cr":"cg"}">${x.in_stock===false?"نفذ":"متوفر"}</span>${(D.tiers[String(x.id)]||[]).length?`<span class="chip">جملة</span>`:""}${x.featured?`<span class="chip">مميز</span>`:""}</div></div><div class="ppr"><div>${fmt(pr)} <small>جنيه</small></div><div class="pcw${hasC?"":" pcn"}"><span class="pcl">التكلفة</span><input class="pcin" data-c="${esc(x.id)}" type="number" inputmode="decimal" step="any" min="0" value="${hasC?esc(cs):""}" placeholder="بدون تكلفة" aria-label="سعر التكلفة"><button class="sm gray pcs" type="button" data-cs="${esc(x.id)}">حفظ</button></div></div><button class="sm red" data-d="${esc(x.id)}" type="button" title="حذف">&#128465;</button></div>`}).join("")||"<p>لا توجد منتجات</p>"}
 </div>
  ${list.length>lim?`<button class="gray" id="pmore" style="display:block;margin:12px auto">عرض المزيد</button>`:""}</div>`;
  $("ps").oninput=()=>{lim=100;const pos=$("ps").selectionStart;V.products();$("ps").focus();$("ps").setSelectionRange(pos,pos)};$("pc").onchange=()=>{lim=100;V.products()};
@@ -275,9 +275,23 @@ V.products=()=>{
  document.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{const t=RT[+b.dataset.rt],ta=$("pd"),a=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(a,e);ta.value=ta.value.slice(0,a)+t[1]+sel+t[2]+ta.value.slice(e);ta.focus();prev()});
  $("psave").onclick=saveProduct;seoWire();$("pcancel").onclick=()=>{editP=null;gal=[];pPage=false;V.products()};
  const find=id=>D.products.find(x=>String(x.id)===id);
- document.querySelectorAll("#view .prow").forEach(b=>b.onclick=ev=>{if(ev.target.closest("[data-d]"))return;editP=find(b.dataset.e);gal=galOf(editP);pPage=true;V.products();scrollTo(0,0)});
+ document.querySelectorAll("#view .prow").forEach(b=>b.onclick=ev=>{if(ev.target.closest("[data-d],[data-c],[data-cs]"))return;editP=find(b.dataset.e);gal=galOf(editP);pPage=true;V.products();scrollTo(0,0)});
  $("pnew").onclick=()=>{editP=null;gal=[];pPage=true;V.products();scrollTo(0,0)};$("impopen2").onclick=()=>{impMode=true;V.import()};$("pback").onclick=()=>{editP=null;gal=[];pPage=false;V.products()};
  document.querySelectorAll("#view [data-pt]").forEach(b=>b.onclick=()=>{pTab=b.dataset.pt;lim=100;V.products()});
+ document.querySelectorAll("#view [data-nc]").forEach(b=>b.onclick=()=>{pNoCost=!pNoCost;lim=100;V.products()});
+ document.querySelectorAll("#view .pcw").forEach(w=>{const inp=w.querySelector(".pcin"),btn=w.querySelector(".pcs"),pid=inp.dataset.c;
+  const stop=ev=>ev.stopPropagation();["click","pointerdown"].forEach(t=>w.addEventListener(t,stop));
+  const flash=(cls)=>{w.classList.remove("pcok","pcerr");w.classList.add(cls);setTimeout(()=>w.classList.remove(cls),1500)};
+  const save=async()=>{if(btn.disabled)return;btn.disabled=true;const v=inp.value.trim();
+   try{
+    if(v===""){const r=await sb.from("product_costs").delete().eq("product_id",pid);if(r.error)throw r.error;delete D.costs[pid];w.classList.add("pcn");inp.value="";}
+    else{const c=num(v);const r=await sb.from("product_costs").upsert({product_id:pid,cost:c,updated_at:new Date().toISOString()});if(r.error)throw r.error;D.costs[pid]=c;w.classList.remove("pcn");inp.value=String(c);}
+    flash("pcok");toast("تم حفظ التكلفة");
+   }catch(e){flash("pcerr");toast("مش قادر أحفظ التكلفة");console.error(e)}
+   finally{btn.disabled=false}};
+  btn.onclick=save;
+  inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.stopPropagation();save()}else ev.stopPropagation()};
+ });
  if(pPage)initEd();
  document.querySelectorAll("#view [data-d]").forEach(b=>b.onclick=async()=>{const x=find(b.dataset.d);if(!confirm("حذف المنتج: "+x.name+"؟"))return;const {error}=await sb.from("products").delete().eq("id",x.id);if(error)return alert(error.message);const k=String(x.id);await sb.from("product_costs").delete().eq("product_id",k);await sb.from("product_price_tiers").delete().eq("product_id",k);D.products=D.products.filter(y=>y!==x);V.products()});
 };

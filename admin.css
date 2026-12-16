@@ -79,3 +79,14 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 .tgl{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.tgl input{width:auto}
 .prow2{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
 .carr summary{cursor:pointer;font-size:16px;padding:4px 0}.fact{padding:8px;background:#faf8f4;border-radius:10px;margin:6px 0;font-size:14px}.mrow{align-items:center}
+
+/* سعر التكلفة في قايمة المنتجات */
+.pcw{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:12px;font-weight:400;white-space:nowrap}
+.pcw .pcl{color:#777;font-size:11px}
+.pcw .pcin{width:66px;padding:3px 5px;font-size:12px;border:1px solid var(--line);border-radius:8px;text-align:center;background:#fff}
+.pcw .pcin::placeholder{color:#c62828;font-size:11px}
+.pcw .pcs{padding:3px 8px;font-size:11px;min-width:0}
+.pcw.pcn .pcin{border-color:#e0a0a0;background:#fff6f6}
+.pcw.pcok .pcin{border-color:#16a34a;background:#f4fff7}
+.pcw.pcerr .pcin{border-color:#c62828;background:#fff0f0}
+@media(max-width:520px){.pcw .pcin{width:56px}}
