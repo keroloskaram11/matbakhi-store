@@ -414,3 +414,18 @@ body.adm table.ptbl td.c-cost{width:196px}
 body.adm table.ptbl .pcw{display:flex;align-items:center;gap:6px}
 body.adm table.ptbl .pcin{width:92px;height:32px;border-radius:8px;border:1px solid #E8EDF3;padding:0 8px;font-size:12px;box-sizing:border-box}
 body.adm table.ptbl td.c-act{width:48px;text-align:left}
+
+/* v12: undo legacy .prow flex layout inside the products table */
+body.adm table.ptbl{display:table;table-layout:fixed}
+body.adm table.ptbl > thead{display:table-header-group}
+body.adm table.ptbl > tbody{display:table-row-group}
+body.adm table.ptbl thead tr{display:table-row}
+body.adm table.ptbl tbody tr.prow{display:table-row;padding:0;margin:0;border:0;background:transparent;cursor:pointer}
+body.adm table.ptbl thead th,body.adm table.ptbl tbody td{display:table-cell;float:none}
+body.adm table.ptbl tbody tr.prow:hover{background:#F9FBFD}
+body.adm table.ptbl th.c-sel,body.adm table.ptbl td.c-sel{width:34px}
+body.adm table.ptbl th.c-img,body.adm table.ptbl td.c-img{width:52px}
+body.adm table.ptbl th.c-name,body.adm table.ptbl td.c-name{width:auto}
+body.adm table.ptbl th.c-price,body.adm table.ptbl td.c-price{width:110px}
+body.adm table.ptbl th.c-cost,body.adm table.ptbl td.c-cost{width:200px}
+body.adm table.ptbl th.c-act,body.adm table.ptbl td.c-act{width:52px}
