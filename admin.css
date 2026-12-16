@@ -90,3 +90,6 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 .pcw.pcok .pcin{border-color:#16a34a;background:#f4fff7}
 .pcw.pcerr .pcin{border-color:#c62828;background:#fff0f0}
 @media(max-width:520px){.pcw .pcin{width:56px}}
+
+.psel{width:18px;height:18px;flex:0 0 18px;cursor:pointer;accent-color:#341c0d}
+#pbulk button{margin:2px 3px}
