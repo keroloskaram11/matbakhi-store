@@ -445,3 +445,57 @@ body.adm table.ptbl td.c-act button.sm.red{
   background:#FEF2F2;color:#DC2626;border:1px solid #FEE2E2;font-size:13px;line-height:1;
 }
 body.adm table.ptbl td.c-act button.sm.red:hover{background:#DC2626;color:#fff;border-color:#DC2626}
+
+/* v14: mobile (<=768px) - tables become stacked cards, no vertical text, no overlap */
+@media (max-width:768px){
+  body.adm #view{padding:14px 12px 28px}
+  body.adm #view .box{padding:14px 12px;margin:0 0 14px;border-radius:14px}
+  body.adm #view .box > .row:has(> select):has(> input){grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:8px}
+  body.adm #view .box > .row:has(> select):has(> input) > *{width:100%}
+  body.adm #view .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  body.adm #view .ptabs button{width:100%;justify-content:center}
+  body.adm #view .box > p{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  body.adm #view .box > p button{flex:1 1 46%}
+
+  /* products table -> cards */
+  body.adm table.ptbl,body.adm table.ptbl > tbody{display:block;width:100%}
+  body.adm table.ptbl > thead{display:none}
+  body.adm table.ptbl > tbody > tr.prow{
+    display:grid;grid-template-columns:56px 1fr 32px;
+    grid-template-areas:"img name sel" "price price price" "cost cost cost" "act act act";
+    gap:8px 10px;padding:12px;margin:0 0 12px;background:#fff;
+    border:1px solid #E8EDF3;border-radius:12px;
+  }
+  body.adm table.ptbl > tbody > tr.prow > td{display:block;border:0;padding:0;width:auto!important;white-space:normal;text-align:right}
+  body.adm table.ptbl td.c-img{grid-area:img}
+  body.adm table.ptbl td.c-name{grid-area:name;min-width:0}
+  body.adm table.ptbl td.c-name b{white-space:normal;word-break:normal;overflow-wrap:anywhere}
+  body.adm table.ptbl td.c-sel{grid-area:sel;align-self:start}
+  body.adm table.ptbl td.c-price{grid-area:price;display:flex;align-items:center;gap:6px;font-size:13px}
+  body.adm table.ptbl td.c-price::before{content:"السعر:";color:#64748B;font-size:11px;font-weight:400}
+  body.adm table.ptbl td.c-cost{grid-area:cost}
+  body.adm table.ptbl td.c-cost::before{content:"التكلفة";display:block;color:#64748B;font-size:11px;margin-bottom:4px}
+  body.adm table.ptbl td.c-act{grid-area:act;display:flex;justify-content:flex-end;padding-top:2px}
+
+  /* orders table -> cards */
+  body.adm table.otbl,body.adm table.otbl > tbody{display:block;width:100%}
+  body.adm table.otbl > thead{display:none}
+  body.adm table.otbl > tbody > tr{
+    display:block;padding:12px;margin:0 0 12px;background:#fff;
+    border:1px solid #E8EDF3;border-radius:12px;
+  }
+  body.adm table.otbl > tbody > tr > td{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;padding:5px 0;width:auto!important;white-space:normal;text-align:right}
+  body.adm table.otbl > tbody > tr > td::before{color:#64748B;font-size:11px;font-weight:400}
+  body.adm table.otbl > tbody > tr > td:nth-child(1){color:#94A3B8;font-size:11px;padding-bottom:2px}
+  body.adm table.otbl > tbody > tr > td:nth-child(1)::before{content:none}
+  body.adm table.otbl > tbody > tr > td:nth-child(2){font-size:14px;font-weight:600;padding-bottom:8px;border-bottom:1px solid #EEF2F7;margin-bottom:4px}
+  body.adm table.otbl > tbody > tr > td:nth-child(2)::before{content:none}
+  body.adm table.otbl > tbody > tr > td:nth-child(3)::before{content:"التاريخ"}
+  body.adm table.otbl > tbody > tr > td:nth-child(4)::before{content:"الإجمالي"}
+  body.adm table.otbl > tbody > tr > td:nth-child(5)::before{content:"الحالة"}
+  body.adm table.otbl > tbody > tr > td:nth-child(6)::before{content:"الدفع"}
+  body.adm table.otbl > tbody > tr > td:nth-child(7)::before{content:"القطع"}
+  body.adm table.otbl > tbody > tr > td:nth-child(8)::before{content:"الشحن"}
+  body.adm table.otbl > tbody > tr > td:nth-child(9){justify-content:flex-start;padding-top:8px}
+  body.adm table.otbl > tbody > tr > td:nth-child(9)::before{content:none}
+}
