@@ -208,3 +208,7 @@ body.adm .todo button{margin:0}
 body.adm .box>h3:first-child{margin-top:0}
 body.adm .ord{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
 body.adm .ord:first-of-type{margin-top:2px}
+
+/* home: heading and the first order row sit closer (no gap above the first order) */
+body.adm .box>h3:first-child{margin-bottom:4px}
+body.adm .box>h3:first-child+div.ord{margin-top:0}
