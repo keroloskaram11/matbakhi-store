@@ -141,11 +141,11 @@ body.adm #pper{width:auto;min-width:130px;margin:0}
    ============================================================ */
 
 /* cost field in the products list: placeholder must never truncate */
-body.adm .pcw{flex-wrap:nowrap}
-body.adm .pcw .pcin{width:92px;min-width:92px;text-align:center;font-size:12.5px;padding:4px 6px}
-body.adm .pcw .pcin::placeholder{font-size:10.5px;letter-spacing:-.2px;opacity:1;color:#C2410C}
-body.adm .pcw .pcl{white-space:nowrap;font-size:11.5px}
-body.adm .pcw .pcs{white-space:nowrap}
+body.adm #view .pcw{flex-wrap:nowrap}
+body.adm #view .pcw .pcin{width:92px;min-width:92px;max-width:92px;text-align:center;font-size:12.5px;padding:4px 6px;border-radius:8px}
+body.adm #view .pcw .pcin::placeholder{font-size:10.5px;letter-spacing:-.2px;opacity:1;color:#C2410C}
+body.adm #view .pcw .pcl{white-space:nowrap;font-size:11.5px}
+body.adm #view .pcw .pcs{white-space:nowrap;padding:4px 9px;font-size:12px}
 
 /* every badge / pill: never clip, never wrap */
 body.adm .chip,body.adm .pill,body.adm .pill2,body.adm .bd,
@@ -160,7 +160,7 @@ body.adm #nav button .bd{margin-inline-start:6px;min-width:22px;text-align:cente
 
 /* small screens: keep the cost label readable without squeezing the row */
 @media(max-width:520px){
-  body.adm .pcw .pcin{width:84px;min-width:84px;font-size:12px}
-  body.adm .pcw .pcin::placeholder{font-size:9.5px}
-  body.adm .pcw .pcl{font-size:10.5px}
+  body.adm #view .pcw .pcin{width:86px;min-width:86px;max-width:86px;font-size:12px}
+  body.adm #view .pcw .pcin::placeholder{font-size:10px}
+  body.adm #view .pcw .pcl{font-size:10.5px}
 }
