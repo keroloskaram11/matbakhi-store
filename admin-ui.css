@@ -303,3 +303,33 @@ body.adm .row>input{flex:1 1 200px;min-width:160px;width:auto}
 body.adm .row>div{display:flex;align-items:center;gap:8px}
 body.adm .row>div>input{width:148px}
 body.adm .sub{align-items:center;justify-content:flex-start}
+
+/* ---- v1.3 tighter filter row ---- */
+body.adm .row>select{min-width:128px;max-width:190px}
+body.adm .row>input{flex:1 1 150px;min-width:140px}
+body.adm .row>div>input{width:132px}
+body.adm .row>div>label{white-space:nowrap}
+
+/* ---- v1.4 real tables ---- */
+body.adm .otbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+body.adm .otbl{border-collapse:separate;border-spacing:0;margin:0}
+body.adm .otbl thead th{position:sticky;top:0;z-index:1}
+body.adm .otbl tbody tr{cursor:pointer}
+body.adm .otbl td.ocell,body.adm .otbl th:last-child{width:1%;white-space:nowrap;text-align:left}
+body.adm .otbl tbody tr:hover td{background:#FAFBFD}
+body.adm .otbl .on0{color:var(--ink-2);font-weight:700}
+
+/* v5: filter rows - one aligned grid instead of wrapping flex */
+body.adm #view .box > .row:has(> select):has(> input){
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+  gap:10px;align-items:center;
+}
+body.adm #view .box > .row:has(> select):has(> input) > *{width:100%;min-width:0;flex:none}
+body.adm #view .box > .row:has(> select):has(> input) input,
+body.adm #view .box > .row:has(> select):has(> input) select{
+  width:100%;box-sizing:border-box;height:38px;border-radius:10px;
+}
+body.adm #view .box > .row:has(> select):has(> input) > div{display:flex;align-items:center;gap:6px}
+@media (max-width:640px){
+  body.adm #view .box > .row:has(> select):has(> input){grid-template-columns:1fr 1fr}
+}
