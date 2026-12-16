@@ -588,7 +588,7 @@ V.cats=()=>{
  <label><input type="checkbox" id="ca" ${editC?(c.active?"checked":""):"checked"}>ظاهر في المتجر (تعطيله يخفيه تماماً)</label>
  <p class="hint">أماكن ظهور القسم:</p><div class="row"><label><input type="checkbox" id="cH" ${editC&&c.show_home===false?"":"checked"}>الصفحة الرئيسية</label><label><input type="checkbox" id="cM" ${editC&&c.show_menu===false?"":"checked"}>شريط الأقسام العلوي</label><label><input type="checkbox" id="cF" ${editC&&c.show_footer?"checked":""}>الفوتر</label></div>
  <button id="csave">حفظ</button> <button class="gray" id="ccancel">إلغاء</button> <span id="cm"></span></div>`:""}
- <div class="box"><div class="row" style="align-items:center"><button id="cnew" type="button">+ إنشاء قسم</button><input id="cq" placeholder="ابحث عن قسم" value="${esc(catSearch)}" style="flex:1"></div><p class="hint">استخدم الأسهم لترتيب الأقسام كما تظهر في المتجر. دوس على اسم القسم تشوف منتجاته وترتبها.</p><div class="scroll"><table><tr><th>ترتيب</th><th>الاسم</th><th>الرابط</th><th>المنتجات</th><th>ظاهر</th><th>الرئيسية</th><th>الشريط</th><th>الفوتر</th><th></th></tr>
+ <div class="box"><div class="row" style="align-items:center"><input id="cq" placeholder="ابحث عن قسم" value="${esc(catSearch)}" style="flex:1"><button id="cnew" type="button">+ إنشاء قسم</button></div><p class="hint">استخدم الأسهم لترتيب الأقسام كما تظهر في المتجر. دوس على اسم القسم تشوف منتجاته وترتبها.</p><div class="scroll"><table><tr><th>ترتيب</th><th>الاسم</th><th>الرابط</th><th>المنتجات</th><th>ظاهر</th><th>الرئيسية</th><th>الشريط</th><th>الفوتر</th><th></th></tr>
  ${D.cats.map((x,i)=>({x,i})).filter(o=>!catSearch||String(o.x.name||"").includes(catSearch)).map(({x,i})=>`<tr><td><button class="sm gray" data-u="${i}">▲</button> <button class="sm gray" data-w="${i}">▼</button></td><td><button class="sm gray" data-cp="${esc(x.id)}" type="button">${esc(x.name)}</button></td><td dir="ltr">/c/${esc(x.slug||"")}</td><td>${D.products.filter(p=>p.category_id===x.id).length}</td><td>${x.active?"نعم":"لا"}</td>${[["show_home",x.show_home!==false],["show_menu",x.show_menu!==false],["show_footer",x.show_footer===true]].map(f=>`<td><input type="checkbox" class="pl" data-pl="${f[0]}" data-id="${esc(x.id)}" ${f[1]?"checked":""}></td>`).join("")}<td><button class="sm" data-e="${esc(x.id)}">تعديل</button> <button class="sm red" data-d="${esc(x.id)}">حذف</button></td></tr>`).join("")||"<tr><td colspan=9>لا توجد أقسام</td></tr>"}</table></div></div>`;
  if($("ccancel"))$("ccancel").onclick=()=>{editC=null;catNew=false;V.cats()};
  $("cnew").onclick=()=>{editC=null;catNew=true;V.cats();scrollTo(0,0)};
@@ -609,7 +609,7 @@ V.cats=()=>{
  document.querySelectorAll("#view [data-d]").forEach(b=>b.onclick=async()=>{const x=D.cats.find(y=>y.id===b.dataset.d);if(!confirm("حذف القسم "+x.name+"؟ المنتجات تبقى بدون قسم."))return;const {error}=await sb.from("categories").delete().eq("id",x.id);if(error)return alert(error.message);D.products.forEach(p=>{if(p.category_id===x.id)p.category_id=null});await reloadCats()});
 };
 
-async function catOrderSave(ids){for(let k=0;k<ids.length;k++){const {error}=await sb.from("products").update({cat_sort:(k+1)*10}).eq("id",ids[k]);if(error)return alert(error.message)}}
+async function catOrderSave(ids){const {error}=await sb.rpc("set_cat_order",{p_ids:ids});if(error){alert("مش قادر أحفظ الترتيب: "+error.message);return false}return true}
 function catList(){const c=D.cats.find(x=>x.id===catOpenId);const inCat=D.products.filter(p=>p.category_id===catOpenId).sort((a,b)=>{const x=a.cat_sort==null?1e9:a.cat_sort,y=b.cat_sort==null?1e9:b.cat_sort;return x-y||String(a.name).localeCompare(String(b.name),"ar")});
  const q=(catQ||"").trim(), shown=q?inCat.filter(p=>(p.name||"").includes(q)):inCat;
  const aq=(catAddQ||"").trim(), others=D.products.filter(p=>p.category_id!==catOpenId&&(!aq||(p.name||"").includes(aq))).slice(0,80);
@@ -625,7 +625,7 @@ function catDetail(){
  $("cpq").oninput=()=>{catQ=$("cpq").value;const pos=$("cpq").selectionStart;catDetail();$("cpq").focus();$("cpq").setSelectionRange(pos,pos)};
  $("cpadd").onclick=()=>{catAdd=!catAdd;catDetail()};
  const aqEl=$("cpaq");if(aqEl)aqEl.oninput=()=>{catAddQ=aqEl.value;const pos=aqEl.selectionStart;catDetail();const e2=$("cpaq");if(e2){e2.focus();e2.setSelectionRange(pos,pos)}};
- const moveTo=async(i,j)=>{if(j<0||j>=shown.length)return;const ids=shown.map(p=>p.id);const [x]=ids.splice(i,1);ids.splice(j,0,x);await catOrderSave(ids);await reloadProducts();catDetail()};
+ const moveTo=async(i,j)=>{if(j<0||j>=shown.length)return;const ids=shown.map(p=>p.id);const [x]=ids.splice(i,1);ids.splice(j,0,x);const ok=await catOrderSave(ids);await reloadProducts();catDetail();if(ok)toast("تم حفظ ترتيب القسم")};
  document.querySelectorAll("#view [data-up]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.up,+b.dataset.up-1));
  document.querySelectorAll("#view [data-dn]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.dn,+b.dataset.dn+1));
  document.querySelectorAll("#view [data-first]").forEach(b=>b.onclick=()=>moveTo(+b.dataset.first,0));
