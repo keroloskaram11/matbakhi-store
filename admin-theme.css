@@ -135,3 +135,32 @@ body.adm .skel{background:linear-gradient(90deg,#EDF2F7 25%,#F7FAFC 37%,#EDF2F7 
 
 /* ---------- pagination ---------- */
 body.adm #pper{width:auto;min-width:130px;margin:0}
+
+/* ============================================================
+   Stage 3: no clipped labels anywhere + sidebar polish.
+   ============================================================ */
+
+/* cost field in the products list: placeholder must never truncate */
+body.adm .pcw{flex-wrap:nowrap}
+body.adm .pcw .pcin{width:92px;min-width:92px;text-align:center;font-size:12.5px;padding:4px 6px}
+body.adm .pcw .pcin::placeholder{font-size:10.5px;letter-spacing:-.2px;opacity:1;color:#C2410C}
+body.adm .pcw .pcl{white-space:nowrap;font-size:11.5px}
+body.adm .pcw .pcs{white-space:nowrap}
+
+/* every badge / pill: never clip, never wrap */
+body.adm .chip,body.adm .pill,body.adm .pill2,body.adm .bd,
+body.adm .ptabs button,body.adm .pchips span{white-space:nowrap;overflow:visible;text-overflow:clip;flex:0 0 auto}
+
+/* sidebar: uniform icon box, spacing, calm hover */
+body.adm #nav{display:flex;flex-direction:column;gap:2px}
+body.adm #nav button{min-height:42px;gap:10px}
+body.adm #nav button .ni{display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;height:24px;font-size:17px;line-height:1}
+body.adm #nav button .nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.adm #nav button .bd{margin-inline-start:6px;min-width:22px;text-align:center;line-height:18px}
+
+/* small screens: keep the cost label readable without squeezing the row */
+@media(max-width:520px){
+  body.adm .pcw .pcin{width:84px;min-width:84px;font-size:12px}
+  body.adm .pcw .pcin::placeholder{font-size:9.5px}
+  body.adm .pcw .pcl{font-size:10.5px}
+}
