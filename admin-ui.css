@@ -898,3 +898,14 @@ body.adm .app-p{margin-top:12px;padding-top:12px;border-top:1px solid #EEF2F6}
   body.adm .app-card{padding:14px}
   body.adm .app-a{width:100%;justify-content:flex-end}
 }
+
+/* ---------------- apps page ---------------- */
+body.adm .app-trig{cursor:pointer;user-select:none}
+body.adm .app-card.open>.app-h .chev{transform:rotate(180deg);background:#FFF7ED;color:#B45309}
+body.adm .chev{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#F1F5F9;color:#64748B;font-size:12px;transition:transform .18s,background .18s,color .18s}
+body.adm .app-badge.warn{background:#FEF3C7;color:#92400E}
+body.adm .sec-on{color:#166534;font-weight:700;font-size:12px}
+body.adm .sec-off{color:#B45309;font-weight:700;font-size:12px}
+body.adm .cp-row{display:flex;gap:8px;align-items:center}
+body.adm .cp-row>input{flex:1 1 auto;min-width:0}
+body.adm #cwbox .set-grid{margin-top:12px}
