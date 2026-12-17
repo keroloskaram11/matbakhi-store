@@ -1228,3 +1228,15 @@ body.adm #view .savebar{flex-wrap:wrap}
   body.adm table.ptbl td.c-act{display:flex;align-items:center;justify-content:flex-end;align-self:center;padding:0}
   body.adm table.ptbl td.c-act button.sm.red{width:38px;height:38px;font-size:15px}
 }
+
+/* v65: product card mobile — force row layout (beats the v14 cell rule) */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost{display:flex;align-items:center;gap:8px;padding-inline-end:20px}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost::before{content:"التكلفة";display:inline-block;margin:0;flex:0 0 auto;color:#64748B;font-size:11px;font-weight:400}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcw{flex:1 1 auto;min-width:0}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcin{width:100%;min-width:0}
+  body.adm table.ptbl > tbody > tr.prow > td.c-act{display:flex;align-items:center;justify-content:flex-end;align-self:center;padding:0}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:-2px}
+  body.adm table.ptbl > tbody > tr.prow > td.c-sel{align-self:start;padding-top:3px}
+  body.adm table.ptbl > tbody > tr.prow > td.c-img{width:104px;height:104px;padding:0}
+}
