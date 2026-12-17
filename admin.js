@@ -194,23 +194,43 @@ V.wallet=async function(){const v=$("view");v.innerHTML='<div class="box skel"><
  v.querySelectorAll("[data-vt]").forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc("admin_voucher_toggle",{p_id:b.dataset.vt,p_active:b.dataset.on==="1"});if(error)return uiToast(error.message);V.wallet()});
 };
 
-V.staff=async function(){const v=$("view");v.innerHTML='<div class="box skel"></div><div class="box skel"></div>';const {data,error}=await sb.rpc("staff_list");if(error){v.innerHTML='<div class="box msg">'+esc(error.message)+'</div>';return}
+let staffOpen=null;
+V.staff=async function(){
+ const v=$("view");v.innerHTML='<div class="box skel"></div>';
+ const {data,error}=await sb.rpc("staff_list");if(error){v.innerHTML='<div class="box msg">'+esc(error.message)+'</div>';return}
+ const list=data||[];
  const lab={none:"ممنوع",read:"قراءة",full:"كامل"};
  const sel=(a,c)=>`<div class="fld"><label>${a[1]}</label><select data-a="${a[0]}">${["none","read","full"].map(x=>`<option value="${x}" ${x===(c||"none")?"selected":""}>${lab[x]}</option>`).join("")}</select></div>`;
- const rows=(data||[]).map(s=>`<div class="box" data-sid="${s.id}"><div class="bh"><div><h3>${esc(s.name||s.email)}</h3><span class="bh-s">${esc(s.email)}</span></div><span class="pill" style="background:${s.joined?"#1a8f3c":"#94A3B8"}">${s.joined?"حساب مفعّل":"لسه ما فعّلش"}</span></div><div class="pg">${AREAS.map(a=>sel(a,(s.perms||{})[a[0]])).join("")}</div><div class="set-foot"><button data-save type="button">حفظ الصلاحيات</button> <button data-inv class="gray" type="button">كود دعوة جديد</button> <button data-del class="red" type="button">حذف</button></div><div class="icode"></div></div>`).join("");
- v.innerHTML=`<div class="box"><div class="bh"><h3>الموظفين والصلاحيات</h3><span class="bh-s">${(data||[]).length} موظف</span></div><p class="hint">الموظف بيدخل صفحة الدخول، يختار «حساب موظف بكود دعوة»، ويكتب إيميله وباسورد من اختياره والكود. الكود بيتعرض مرة واحدة وصالح 7 أيام. حسابك (المدير) صلاحياته كاملة دايماً.</p></div>
- <div class="box"><div class="bh"><h3>إضافة موظف</h3><span class="bh-s">كود الدعوة صالح 7 أيام</span></div>
-  <div class="set-grid"><div class="fld"><label>إيميل الموظف</label><input id="sem" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"></div><div class="fld"><label>الاسم</label><input id="snm" placeholder="اسم الموظف"></div></div>
-  <div class="sec-t">الصلاحيات</div>
-  <div class="pg" id="snp">${AREAS.map(a=>sel(a,"none")).join("")}</div>
-  <div class="set-foot"><button id="sadd" type="button">إضافة وإنشاء كود دعوة</button></div><div id="sres"></div></div>`
- +(rows||'<div class="box"><div class="bh"><h3>الموظفين</h3><span class="bh-s">0 موظف</span></div><p class="hint">لا يوجد موظفين بعد. أول ما تضيف موظف هيتعرض هنا بكارت فيه صلاحياته وأزراره.</p></div>');
  const perms=el=>{const o={};el.querySelectorAll("select[data-a]").forEach(x=>o[x.dataset.a]=x.value);return o};
- const showCode=(el,c)=>{el.innerHTML=c?`<div class="icode">كود الدعوة (يظهر مرة واحدة): <b>${esc(c)}</b></div>`:""};
- $("sadd").onclick=async()=>{const em=$("sem").value.trim();if(!em)return uiToast("اكتب الإيميل");const {data:c,error:e}=await sb.rpc("staff_save",{p_email:em,p_name:$("snm").value.trim(),p_perms:perms($("snp")),p_new_invite:true});if(e)return uiToast(e.message);showCode($("sres"),c&&c.invite_code);setTimeout(()=>{const h=$("sres").innerHTML;V.staff().then(()=>{$("sres").innerHTML=h})},50)};
- v.querySelectorAll("[data-sid]").forEach(b=>{const s=data.find(x=>x.id===b.dataset.sid);b.querySelector("[data-save]").onclick=async()=>{const {error:e}=await sb.rpc("staff_save",{p_email:s.email,p_name:s.name||"",p_perms:perms(b),p_new_invite:false});uiToast(e?e.message:"تم الحفظ")};b.querySelector("[data-inv]").onclick=async()=>{const {data:c,error:e}=await sb.rpc("staff_save",{p_email:s.email,p_name:s.name||"",p_perms:perms(b),p_new_invite:true});if(e)return uiToast(e.message);showCode(b.querySelector(".icode"),c&&c.invite_code)};b.querySelector("[data-del]").onclick=async()=>{if(!await uiConfirm("حذف الموظف؟"))return;const {error:e}=await sb.rpc("staff_remove",{p_id:s.id});if(e)return uiToast(e.message);V.staff()}});
+ const showCode=(el,c)=>{el.innerHTML=c?`<div class="icode">كود الدعوة (بيظهر مرة واحدة بس — انسخه وابعته للموظف دلوقتي): <b dir="ltr">${esc(c)}</b></div>`:""};
+ if(staffOpen){
+  const s=list.find(x=>x.id===staffOpen);
+  if(!s){staffOpen=null;return V.staff()}
+  v.innerHTML=`<div class="box">
+   <div class="phead"><div><h3 class="sth">${esc(s.name||s.email)}</h3><p class="ph-sub stmail" dir="ltr">${esc(s.email)}</p></div><button id="sback" class="sm gray" type="button">رجوع</button></div>
+   <div class="ststate"><span class="pill" style="background:${s.joined?"#1a8f3c":"#94A3B8"}">${s.joined?"حساب مفعّل":"لسه ما فعّلش"}</span></div></div>
+  <div class="box"><div class="bh"><h4>الصلاحيات</h4><span class="bh-s">${AREAS.length} قسم</span></div><div class="pg" id="sdp">${AREAS.map(a=>sel(a,(s.perms||{})[a[0]])).join("")}</div>
+   <div class="savebar"><button id="sdsave" type="button">حفظ الصلاحيات</button><span id="sdm" class="msg"></span></div></div>
+  <div class="box"><div class="bh"><h4>كود الدعوة</h4></div><p class="hint">الكود بيتعرض مرة واحدة بس لحظة إنشائه، ومحفوظ في الداتا مشفّر — يعني مش ممكن يترجع يتعرض تاني. لو الموظف مشي الكود أو عدّت 7 أيام، اعمل كود جديد وابعته له.</p>
+   <div class="set-foot"><button id="sdinv" type="button">كود دعوة جديد</button></div><div id="sdcode"></div></div>
+  <div class="box"><button id="sddel" class="red" type="button">حذف الموظف</button></div>`;
+  $("sback").onclick=()=>{staffOpen=null;V.staff()};
+  $("sdsave").onclick=async()=>{flash("sdm","جاري الحفظ...",true);const {error:e}=await sb.rpc("staff_save",{p_email:s.email,p_name:s.name||"",p_perms:perms($("sdp")),p_new_invite:false});if(e)return flash("sdm","خطأ: "+e.message);flash("sdm","تم الحفظ",true);uiToast("تم حفظ الصلاحيات")};
+  $("sdinv").onclick=async()=>{const {data:c,error:e}=await sb.rpc("staff_save",{p_email:s.email,p_name:s.name||"",p_perms:perms($("sdp")),p_new_invite:true});if(e)return uiToast(e.message);showCode($("sdcode"),c&&c.invite_code)};
+  $("sddel").onclick=async()=>{if(!await uiConfirm("حذف الموظف "+s.email+"؟"))return;const {error:e}=await sb.rpc("staff_remove",{p_id:s.id});if(e)return uiToast(e.message);staffOpen=null;uiToast("تم حذف الموظف");V.staff()};
+  return;
+ }
+ v.innerHTML=`<div class="box"><div class="phead"><div><h3>الموظفين والصلاحيات</h3><p class="ph-sub">${list.length} موظف — اضغط على أي موظف تفتح ملفه وصلاحياته.</p></div><button id="snew" type="button">+ إضافة موظف</button></div></div>
+ <div class="box" id="saddbox" style="display:none"><div class="bh"><h4>موظف جديد</h4><span class="bh-s">كود الدعوة صالح 7 أيام</span></div>
+  <div class="set-grid"><div class="fld"><label>إيميل الموظف</label><input id="sem" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"></div><div class="fld"><label>الاسم</label><input id="snm" placeholder="اسم الموظف"></div></div>
+  <div class="sec-t">الصلاحيات</div><div class="pg" id="snp">${AREAS.map(a=>sel(a,"none")).join("")}</div>
+  <div class="set-foot"><button id="sadd" type="button">إنشاء الموظف وكود الدعوة</button> <button class="gray" id="scancel" type="button">إلغاء</button></div><div id="sres"></div></div>
+ <div class="box stlist">${list.length?list.map(s=>`<button class="strow" data-sid="${s.id}" type="button"><span class="stn">${esc(s.name||s.email)}</span><span class="ste" dir="ltr">${esc(s.email)}</span><span class="stch">‹</span></button>`).join(""):'<p class="hint">لا يوجد موظفين بعد. اضغط «إضافة موظف» فوق وابعت للموظف الكود.</p>'}</div>`;
+ $("snew").onclick=()=>{const b=$("saddbox");b.style.display="block";try{$("sem").focus()}catch(_){}};
+ $("scancel").onclick=()=>{$("saddbox").style.display="none";$("sres").innerHTML=""};
+ $("sadd").onclick=async()=>{const em=$("sem").value.trim();if(!em)return uiToast("اكتب الإيميل");const {data:c,error:e}=await sb.rpc("staff_save",{p_email:em,p_name:$("snm").value.trim(),p_perms:perms($("snp")),p_new_invite:true});if(e)return uiToast(e.message);showCode($("sres"),c&&c.invite_code);const h=$("sres").innerHTML;await V.staff();$("saddbox").style.display="block";$("sres").innerHTML=h};
+ v.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>{staffOpen=b.dataset.sid;V.staff()});
 };
-
 async function start(){
  const {data}=await sb.auth.getSession();if(!data.session)return;
  $("login").style.display="none";$("app").style.display="flex";$("view").innerHTML='<div class="box skel"></div><div class="box skel"></div>';

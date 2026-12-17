@@ -1250,3 +1250,32 @@ body.adm #view table.ptbl th.c-sel{text-align:center}
   body.adm #view .pallbar #pallb{flex:0 0 auto}
   body.adm #view .pallc{font-size:12px;color:#64748B;font-weight:600}
 }
+
+/* ===== v68: staff page — list + employee file ===== */
+body.adm #view .stlist{padding:0;overflow:hidden}
+body.adm #view .strow{
+  display:grid;grid-template-columns:1fr 22px;grid-template-areas:"n c" "e c";gap:3px 8px;
+  width:100%;height:auto;min-height:70px;padding:15px 16px;text-align:right;
+  background:#fff;border:0;border-bottom:1px solid #EEF2F7;border-radius:0;cursor:pointer;
+}
+body.adm #view .strow:last-child{border-bottom:0}
+body.adm #view .strow:hover{background:#FAFBFD}
+body.adm #view .strow .stn{grid-area:n;font-size:17px;font-weight:700;color:#172033;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.adm #view .strow .ste{grid-area:e;font-size:13.5px;color:#64748B;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+body.adm #view .strow .stch{grid-area:c;align-self:center;justify-self:center;color:#94A3B8;font-size:20px;line-height:1}
+body.adm #view .sth{font-size:20px;line-height:1.4}
+body.adm #view .stmail{font-size:14px;color:#475569}
+body.adm #view .ststate{margin-top:10px}
+body.adm #view .stlist .hint{padding:16px;margin:0}
+body.adm #view .strow+.strow{border-top:0}
+body.adm #view #saddbox .sec-t{margin:14px 0 8px}
+body.adm #view #sdp select,body.adm #view #snp select{font-size:15px}
+body.adm #view .strow:focus-visible{outline:2px solid #D97706;outline-offset:-2px}
+@media(max-width:768px){
+  body.adm #view .strow{padding:16px 14px;min-height:76px}
+  body.adm #view .strow .stn{font-size:18px}
+  body.adm #view .strow .ste{font-size:14.5px}
+  body.adm #view .sth{font-size:19px}
+  body.adm #view .phead .sth{white-space:normal}
+  body.adm #view #sdp select,body.adm #view #snp select{font-size:16px}
+}
