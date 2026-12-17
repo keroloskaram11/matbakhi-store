@@ -746,13 +746,13 @@ V.stock=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
   const q=($("stq").value||"").trim().toLowerCase();
   const rows=prods.filter(p=>(!q||(p.name||"").toLowerCase().includes(q)||(p.sku||"").toLowerCase().includes(q))&&(!F||(F==="tracked"?st(p)!=="":st(p)===F)));
   const cnt=prods.reduce((a,p)=>{const s=st(p);if(s)a.t++;if(s==="low")a.l++;if(s==="out")a.o++;return a},{t:0,l:0,o:0});
-  const shownN=Math.min(rows.length,80);
+  const shownN=Math.min(rows.length,(typeof innerWidth!=="undefined"&&innerWidth<768?15:80));
   $("stc").innerHTML='<span>إجمالي المنتجات <b>'+prods.length+'</b></span><span>متتبَّع <b>'+cnt.t+'</b></span><span>منخفض <b style="color:#B45309">'+cnt.l+'</b></span><span>نفد <b style="color:#B91C1C">'+cnt.o+'</b></span><span>معروض على الشاشة <b>'+shownN+'</b>'+(rows.length>shownN?' من <b>'+rows.length+'</b>':'')+'</span>';
   v.querySelectorAll("[data-stf]").forEach(b=>b.classList.toggle("on",b.dataset.stf===F));
-  const shown=rows.slice(0,80);
+  const shown=rows.slice(0,shownN);
   $("stt").innerHTML='<table class="stbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>إظهار «باقي X»</th><th>الحالة</th><th></th></tr></thead><tbody>'+
    (shown.length?shown.map(p=>{const s=sm[p.id]||{},k=st(p);return '<tr data-p="'+esc(p.id)+'"><td class="sc-name"><b>'+esc(p.name)+'</b>'+(p.sku?'<span class="sku">'+esc(p.sku)+'</span>':'')+'</td><td class="sc-qty"><input class="stqty" type="number" min="0" inputmode="numeric" value="'+(s.qty==null?"":s.qty)+'" placeholder="—"></td><td class="sc-show"><label class="sw"><input class="sts" type="checkbox" '+(s.show?"checked":"")+'><i></i></label></td><td class="sc-st">'+pill(k)+'</td><td class="sc-act"><button class="sm stsave" type="button">حفظ</button></td></tr>'}).join(""):'<tr class="sempty"><td colspan="5">مفيش منتجات مطابقة للبحث أو الفلتر.</td></tr>')+
-   '</tbody></table>'+(rows.length>shown.length?'<p class="hint" style="padding:10px 12px;margin:0;border-top:1px solid #F1F5F9">معروض أول 80 من '+rows.length+'. ضيّق البحث.</p>':"");
+   '</tbody></table>'+(rows.length>shown.length?'<p class="hint" style="padding:10px 12px;margin:0;border-top:1px solid #F1F5F9">معروض أول '+shownN+' من '+rows.length+'. ضيّق البحث.</p>':"");
   $("stt").querySelectorAll(".stsave").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr"),id=tr.dataset.p,qv=tr.querySelector(".stqty").value.trim(),show=tr.querySelector(".sts").checked;const qty=qv===""?null:Math.floor(Number(qv));if(qty!==null&&(!isFinite(qty)||qty<0))return uiToast("كمية غير صحيحة",false);b.disabled=true;b.textContent="...";const {error}=await sb.rpc("stock_set",{p_id:id,p_qty:qty,p_show:show});b.disabled=false;b.textContent="حفظ";if(error)return uiToast("خطأ: "+error.message,false);sm[id]={id,qty,show};uiToast("اتحفظت الكمية",true);draw()});
  };
  v.innerHTML='<div class="box"><div class="sthd"><div><h3>المخزون</h3><p class="hint">الكمية بتنقص تلقائيًا مع كل طلب وبترجع لو الطلب اتلغى. الكمية الفاضية = غير متتبع. الطلب مش بيتمنع لو الكمية خلصت.</p></div><div class="stthr"><label>حد التنبيه</label><input id="stth" type="number" min="1" value="'+thr+'"><button id="stthb" class="sm" type="button">حفظ الحد</button></div></div></div>'+
