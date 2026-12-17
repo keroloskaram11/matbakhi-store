@@ -717,3 +717,6 @@ body.adm table.xtbl .x-slug{white-space:nowrap;overflow:hidden;text-overflow:ell
 body.adm table.xtbl td.sc-name,body.adm table.xtbl th:nth-child(2){min-width:230px}
 body.adm table.xtbl .x-slug{max-width:190px}
 body.adm table.xtbl .x-ord .sm{padding:2px 7px}
+
+body.adm .ordbtns{flex-direction:row}
+body.adm table.xtbl .x-ord{width:88px}
