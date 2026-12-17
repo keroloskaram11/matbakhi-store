@@ -1421,3 +1421,14 @@ body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b64
   body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs{font-size:0!important;line-height:1;width:26px!important;min-width:26px;height:26px;padding:0}
   body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs::after{content:"✓";font-size:13px;font-weight:700}
 }
+
+/* ===== v81: cost save button reads as a clear save ===== */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs{background:#D97706!important;color:#fff!important;border:0!important}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs::after{color:#fff}
+}
+/* carriers: summary row behaves like a list item */
+body.adm details.carr>summary{cursor:pointer;list-style:none}
+body.adm details.carr>summary::-webkit-details-marker{display:none}
+body.adm details.carr>summary::after{content:"›";margin-inline-start:auto;color:#94A3B8;font-size:18px;line-height:1}
+body.adm details.carr>summary{display:flex;align-items:center;gap:8px}

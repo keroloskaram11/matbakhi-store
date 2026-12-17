@@ -114,7 +114,21 @@ V.carriers=async function(){const v=$("view");v.innerHTML='<div class="box skel"
   if(ms.length){r=await sb.from("carrier_status_map").upsert(ms);if(r.error)throw r.error}
   toast("تم حفظ "+id);V.carriers()}catch(e){flash("cm_"+id,"خطأ: "+(e.message||e))}});
  v.querySelectorAll("[data-cd]").forEach(b=>b.onclick=async()=>{if(!await uiConfirm("حذف الشركة؟"))return;const {error}=await sb.from("carriers").delete().eq("id",b.dataset.cd);if(error)return uiToast(error.message);V.carriers()});
- $("cnewb").onclick=async()=>{const n=$("cnew").value.trim();if(!n)return;const id=(n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"c")+"-"+Math.random().toString(36).slice(2,5);const {error}=await sb.from("carriers").insert({id,name:n,kind:"manual",sort:100});if(error)return uiToast(error.message);V.carriers()};
+ if($("cnewb"))$("cnewb").onclick=async()=>{const n=$("cnew").value.trim();if(!n)return;const id=(n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"c")+"-"+Math.random().toString(36).slice(2,5);const {error}=await sb.from("carriers").insert({id,name:n,kind:"manual",sort:100});if(error)return uiToast(error.message);V.carriers()};
+ const _carr=[...v.querySelectorAll("details.carr")];
+ _carr.forEach(d=>{const sm=d.querySelector("summary");if(sm)sm.addEventListener("click",ev=>{ev.preventDefault();go("carriers",d.dataset.c)})});
+ if(subKey){
+  const _id=String(subKey);
+  const keep=_carr.find(d=>String(d.dataset.c)===_id);
+  if(keep){
+   _carr.forEach(d=>{if(d!==keep)d.remove()});
+   keep.open=true;
+   [...v.children].forEach(ch=>{if(ch!==keep)ch.remove()});
+   const _nm=((keep.querySelector(".carr-n")||{}).textContent||_id).trim();
+   v.insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_nm)}</h2><p class="hint">ملف شركة شحن — العقد والأسعار والحالات</p></div><button id="cback" class="gray set-back">رجوع</button></div>`);
+   $("cback").onclick=()=>go("carriers");
+  }
+ }
 };
 V.payments=async function(){const v=$("view");v.innerHTML='<div class="box skel"></div><div class="box skel"></div>';
  const [c,st,pl]=await Promise.all([sb.rpc("pay_cfg_get"),sb.rpc("pay_secret_status"),sb.rpc("pay_list",{})]);
