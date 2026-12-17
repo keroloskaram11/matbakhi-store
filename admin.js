@@ -485,6 +485,7 @@ async function custDraw(){
   if(_c){
    if(_c.user_id&&!custLed[_c.user_id]){try{const {data}=await sb.rpc("admin_wallet_ledger",{p_user:_c.user_id});custLed[_c.user_id]=data||[]}catch(e){}}
    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>${esc(_c.name||"عميل")}</h2><p class="hint">${esc(_c.phone||"")} · ${_c.registered?"حساب مسجّل":"زائر"}</p></div><button id="cback" class="gray set-back">رجوع</button></div><div class="box cust-file">${custDetail(_c)}</div></div>`;
+   const _fi=$("view").querySelector(".cust-file .oact");if(_fi&&_fi.firstElementChild)_fi.firstElementChild.remove();
    $("cback").onclick=()=>{custOpen="";go("customers")};
   }else{custOpen=null}
  }
@@ -529,6 +530,25 @@ V.abandoned=async()=>{
  const ago=m=>m<60?m+" دقيقة":m<1440?Math.round(m/60)+" ساعة":Math.round(m/1440)+" يوم";
  const wa=r=>{const p="2"+String(r.phone).replace(/^0/,"");const t=`أهلاً ${r.name||""}، لاحظنا إنك بدأت طلب من مطبخي بالجملة ومكملتوش. تحب نساعدك تكمله؟`;return "https://wa.me/"+p+"?text="+encodeURIComponent(t)};
  const itemsCell=r=>{const it=r.items||[];if(!it.length)return '<span class="aempty">—</span>';return '<div class="aitems">'+it.slice(0,4).map(i=>'<span>'+esc(i.name)+' <b>×'+esc(i.qty)+'</b></span>').join("")+(it.length>4?'<span class="amore">+'+(it.length-4)+' كمان</span>':"")+'</div>'};
+ if(subKey){const _r=rows.find(x=>x.id===subKey);
+  if(_r){
+   const _it=_r.items||[];
+   $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>${esc(_r.name||"بدون اسم")}</h2><p class="hint">${esc(_r.phone||"")} · ${_r.done?"اتأكد طلبها":"سلة متروكة"}</p></div><button id="aback" class="gray set-back">رجوع</button></div>
+   <div class="box cust-file"><div class="oact" style="flex-direction:column;align-items:stretch;gap:8px">
+     <div>الموبايل: <span dir="ltr">${esc(_r.phone||"-")}</span></div>
+     <div>المحافظة: ${esc(_r.governorate||"-")}</div>
+     ${_r.address?`<div>العنوان: ${esc(_r.address)}</div>`:""}
+     <div>القيمة: <b>${fmt(_r.total)} جنيه</b></div>
+     <div>بدأ السلة: ${dmy(_r.created_at)} · آخر تحديث: ${dmy(_r.updated_at)} (${ago(_r.mins)})</div>
+     <div><b>المنتجات (${_it.length}):</b></div>
+     ${_it.length?_it.map(i=>`<div class="ord">${esc(i.name)} × <b>${esc(i.qty)}</b>${i.price!=null?" - "+fmt(i.price)+" ج":""}</div>`).join(""):"<div>-</div>"}
+   </div>
+   <div class="row" style="margin-top:12px"><a class="sm wa" target="_blank" rel="noopener" href="${esc(wa(_r))}">واتساب</a> <button class="sm red" id="abdel" type="button">حذف السجل</button></div></div></div>`;
+   $("aback").onclick=()=>go("abandoned");
+   $("abdel").onclick=async()=>{if(!await uiConfirm("حذف السجل ده؟"))return;const {error}=await sb.from("abandoned_checkouts").delete().eq("id",_r.id);if(error)return uiToast(error.message);uiToast("اتحذف السجل",true);go("abandoned")};
+   return;
+  }
+ }
  $("view").innerHTML=`<div class="box"><div class="sthd"><div><h3>السلات المتروكة</h3><p class="hint">بيتسجل الطلب هنا لما العميل يكتب رقم موبايل صحيح في صفحة إتمام الطلب ويسيبها من غير ما يؤكد. أي طلب اتأكد بنفس الرقم بعد كده بيتشال من القايمة تلقائيًا. الرسالة بتتبعت بضغطتك إنت على زر واتساب، مفيش رسايل أوتوماتيك.</p></div></div>
  <div class="stat"><div>سلات متروكة<b>${open.filter(r=>!wait(r)).length}</b></div><div>قيد الإتمام (أقل من 30 دقيقة)<b>${open.filter(wait).length}</b></div><div>قيمتها<b>${fmt(open.reduce((a,r)=>a+Number(r.total),0))}</b></div></div></div>
  <div class="box"><div class="stsum"><span>السلات المعروضة <b>${open.length}</b></span><span>إجمالي القيمة <b>${fmt(open.reduce((a,r)=>a+Number(r.total),0))} ج</b></span></div>
@@ -536,6 +556,7 @@ V.abandoned=async()=>{
  ${open.map(r=>`<tr data-abr="${esc(r.id)}"><td class="sc-name"><b>${esc(r.name||"بدون اسم")}</b></td><td class="cc-ph" dir="ltr">${esc(r.phone)}</td><td class="ab-gov">${esc(r.governorate||"—")}</td><td class="ab-items">${itemsCell(r)}</td><td class="ab-tot"><b>${fmt(r.total)}</b> <span class="ab-cur">ج</span></td><td class="ab-ago">${wait(r)?'<span class="stp" style="background:#EFF6FF;color:#1D4ED8">قيد الإتمام</span>':'<span class="stp" style="background:#F1F5F9;color:#475569">'+ago(r.mins)+'</span>'}</td><td class="sc-act"><a class="sm wa" target="_blank" rel="noopener" href="${esc(wa(r))}">واتساب</a> <button class="sm red" data-ab="${esc(r.id)}" type="button">حذف</button></td></tr>`).join("")}
  </tbody></table></div>`:'<p class="aempty-box">مفيش سلات متروكة دلوقتي.</p>'}
  ${rows.some(r=>r.done)?`<div class="atfoot"><button class="sm gray" id="abclean" type="button">مسح اللي اتأكدت طلباتها (${rows.filter(r=>r.done).length})</button></div>`:""}</div>`;
+ document.querySelectorAll("#view tr[data-abr]").forEach(tr=>tr.onclick=(e)=>{if(e.target.closest("a,button"))return;go("abandoned",tr.getAttribute("data-abr"))});
  document.querySelectorAll("#view [data-ab]").forEach(b=>b.onclick=async()=>{if(!await uiConfirm("حذف السجل ده؟"))return;const {error}=await sb.from("abandoned_checkouts").delete().eq("id",b.dataset.ab);if(error)return uiToast(error.message);uiToast("اتحذف السجل",true);V.abandoned()});
  if($("abclean"))$("abclean").onclick=async()=>{if(!await uiConfirm("مسح كل السلات اللي اتأكدت طلباتها؟"))return;const ids=rows.filter(r=>r.done).map(r=>r.id);const {error}=await sb.from("abandoned_checkouts").delete().in("id",ids);if(error)return uiToast(error.message);uiToast("اتمسح "+ids.length+" سجل",true);V.abandoned()};
 };
