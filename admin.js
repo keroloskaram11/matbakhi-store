@@ -622,6 +622,7 @@ V.analytics=async()=>{
  if(subKey!==""&&_secs[Number(subKey)]){
   {const n=$("anote");if(n)n.remove()}
   _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  [...$("view").querySelectorAll(".box")].forEach(b=>{if(b!==_secs[Number(subKey)])b.remove()});
   $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"التحليلات")}</h2><p class="hint">قسم واحد من التحليلات</p></div><button id="anb" class="gray set-back">رجوع</button></div>`);
   $("anb").onclick=()=>go("analytics");
  }else{
@@ -662,6 +663,7 @@ V.visits=async()=>{
  if(subKey!==""&&_secs[Number(subKey)]){
   {const n=$("vsnote");if(n)n.remove()}
   _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  [...$("view").querySelectorAll(".box")].forEach(b=>{if(b!==_secs[Number(subKey)])b.remove()});
   $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"الزيارات")}</h2><p class="hint">قسم واحد من الزيارات</p></div><button id="vsb" class="gray set-back">رجوع</button></div>`);
   $("vsb").onclick=()=>go("visits");
  }else{
