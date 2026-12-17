@@ -1077,7 +1077,6 @@ V.reports=()=>{
  $("rf").onchange=()=>set(pdmy($("rf").value),pdmy($("rt").value));$("rt").onchange=()=>set(pdmy($("rf").value),pdmy($("rt").value));
  $("r1").onclick=()=>set(monthStart(),today());$("r2").onclick=()=>set(new Date(Date.now()-30*864e5).toISOString().slice(0,10),today());$("r3").onclick=()=>set("","");
  $("rcsv").onclick=()=>csv("report-"+today()+".csv",[["ملخص","الطلبات",ok.length,"المبيعات",rev,"التكلفة",cost,"الشحن",ship,"الربح",profit],[],["اليوم","الطلبات","المبيعات","الربح"],...days.map(([k,g])=>[dmy(k),g.n,g.rev,g.pf]),[],["الشهر","الطلبات","المبيعات","الربح"],...months.map(([k,g])=>[k,g.n,g.rev,g.pf]),[],["المنتج","الكمية","المبيعات","الربح"],...pl.sort((a,b)=>b.q-a.q).map(g=>[g.name,g.q,g.rev,g.pf])]);
-};
 
 /* reports: 4 table sections as rows -> one alone */
  const _rsecs=[...$("view").querySelectorAll(".rgrid .box")];
@@ -1093,6 +1092,8 @@ V.reports=()=>{
  }else{
   _rsecs.forEach((b,i)=>{[...b.children].forEach(c=>{if(c.tagName!=="H3")c.style.display="none"});b.classList.add("an-row");b.onclick=()=>go("reports",String(i))});
  }
+
+};
 
 /* ---------- store look (everything on the home page) ---------- */
 const SECS={intro:"بطاقة التعريف بالمتجر (النص الملون)",reviews:"آراء العملاء",chats:"محادثات العملاء (واتساب)",catsecs:"أقسام المنتجات (التي تختارها)",trust:"شريط المميزات (الدفع عند الاستلام...)",featured:"المنتجات المميزة",latest:"أحدث المنتجات",about:"نبذة عن المتجر"};
