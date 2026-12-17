@@ -942,3 +942,31 @@ body.adm #am_log td:nth-child(2),body.adm #am_log th:nth-child(2){width:78px}
 body.adm #cpn .set-grid{margin-top:2px}
 body.adm #cpn .fld>.lg-on{margin:0;padding:8px 0}
 body.adm table td .ctog,body.adm table td input[type=checkbox]{width:17px;height:17px}
+
+/* ===== v20 admin tables -> stacked cards on mobile ===== */
+@media (max-width:768px){
+  body.adm table.wtbl,body.adm table.wtbl > tbody{display:block;width:100%}
+  body.adm table.wtbl > thead{display:none}
+  body.adm table.wtbl > tbody > tr{display:block;padding:12px;margin:0 0 12px;background:#fff;border:1px solid #E8EDF3;border-radius:12px}
+  body.adm table.wtbl > tbody > tr > td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 0;width:auto!important;white-space:normal;text-align:right;min-width:0}
+  body.adm table.wtbl > tbody > tr > td::before{color:#64748B;font-size:11px;font-weight:400;flex:0 0 auto}
+  body.adm table.wtbl > tbody > tr > td:nth-child(1){font-size:14px;font-weight:600;padding-bottom:8px;border-bottom:1px solid #EEF2F7;margin-bottom:4px}
+  body.adm table.wtbl > tbody > tr > td:nth-child(1)::before{content:none}
+  body.adm table.wtbl > tbody > tr > td:last-child{justify-content:flex-start;padding-top:8px}
+  body.adm table.wtbl > tbody > tr > td:last-child::before{content:none}
+  body.adm table.wv > tbody > tr > td:nth-child(2)::before{content:"القيمة"}
+  body.adm table.wv > tbody > tr > td:nth-child(3)::before{content:"المتبقي"}
+  body.adm table.wv > tbody > tr > td:nth-child(4)::before{content:"النوع"}
+  body.adm table.wv > tbody > tr > td:nth-child(5)::before{content:"ينتهي"}
+  body.adm table.wv > tbody > tr > td:nth-child(6)::before{content:"الاستخدام"}
+  body.adm table.wl > tbody > tr > td:nth-child(2)::before{content:"الطلب"}
+  body.adm table.wl > tbody > tr > td:nth-child(3)::before{content:"المبلغ"}
+  body.adm table.wl > tbody > tr > td:nth-child(4)::before{content:"الحساب"}
+  body.adm table.wl > tbody > tr > td:nth-child(5)::before{content:"التاريخ"}
+  body.adm table.wl > tbody > tr > td:nth-child(6)::before{content:"ملاحظة"}
+  body.adm table.wc > tbody > tr > td:nth-child(2)::before{content:"الخصم"}
+  body.adm table.wc > tbody > tr > td:nth-child(3)::before{content:"الشروط"}
+  body.adm table.wc > tbody > tr > td:nth-child(4)::before{content:"استُخدم"}
+  body.adm table.wc > tbody > tr > td:nth-child(5)::before{content:"مفعّل"}
+  body.adm table.wc > tbody > tr > td:nth-child(5){justify-content:flex-start;gap:8px}
+}
