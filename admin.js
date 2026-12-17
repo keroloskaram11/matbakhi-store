@@ -833,16 +833,17 @@ V.reports=()=>{
  const rev=ok.reduce((a,o)=>a+Number(o.total),0),cost=ok.reduce((a,o)=>a+itemsCost(o),0),ship=ok.reduce((a,o)=>a+Number(o.shipping_cost),0),profit=rev-cost-ship;
  const grp=kf=>{const m={};ok.forEach(o=>{const k=kf(o),g=m[k]||(m[k]={n:0,rev:0,pf:0});g.n++;g.rev+=Number(o.total);g.pf+=orderProfit(o)});return Object.entries(m).sort((a,b)=>b[0].localeCompare(a[0]))};
  const pm={};ok.forEach(o=>(o.order_items||[]).forEach(i=>{const k=i.product_id||i.product_name,g=pm[k]||(pm[k]={name:i.product_name,q:0,rev:0,pf:0});g.q+=i.qty;g.rev+=i.qty*Number(i.unit_price);g.pf+=i.qty*(Number(i.unit_price)-Number(i.unit_cost))}));
- const pl=Object.values(pm),tbl=(rows,h)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.join("")||`<tr><td colspan=${h.length}>لا توجد بيانات</td></tr>`}</table></div>`;
+ const pl=Object.values(pm);
+ const tbl=(rows,h,cls)=>`<div class="stwrap"><table class="stbl rtbl${cls?" "+cls:""}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr class="sempty"><td colspan=${h.length}>لا توجد بيانات في الفترة دي</td></tr>`}</tbody></table></div>`;
  const days=grp(o=>o.order_date),months=grp(o=>o.order_date.slice(0,7));
- $("view").innerHTML=`<div class="box"><div class="row"><div><label>من</label>${dIn("rf",dmy(rf))}</div><div><label>إلى</label>${dIn("rt",dmy(rt))}</div></div>
- <button class="sm gray" id="r1">هذا الشهر</button> <button class="sm gray" id="r2">آخر 30 يوم</button> <button class="sm gray" id="r3">الكل</button> <button class="sm" id="rcsv">تصدير التقرير CSV</button>
- <p class="hint">الربح = إجمالي الطلب - تكلفة المنتجات - تكلفة الشحن. الحالات غير المحسوبة: ${esc(D.statuses.filter(s=>!s.counts_in_profit).map(s=>s.name).join("، "))||"لا يوجد"} (من الإعدادات).</p></div>
- <div class="stat"><div>الطلبات<b>${ok.length}</b></div><div>المبيعات<b>${fmt(rev)}</b></div><div>التكلفة<b>${fmt(cost)}</b></div><div>الشحن<b>${fmt(ship)}</b></div><div>صافي الربح<b class="${profit>=0?"pos":"neg"}">${fmt(profit)}</b></div></div>
- <div class="box" style="margin-top:14px"><h3>حسب اليوم</h3>${tbl(days.slice(0,60).map(([k,g])=>`<tr><td dir="ltr">${dmy(k)}</td><td>${g.n}</td><td>${fmt(g.rev)}</td><td>${fmt(g.pf)}</td></tr>`),["اليوم","الطلبات","المبيعات","الربح"])}</div>
- <div class="box"><h3>حسب الشهر</h3>${tbl(months.map(([k,g])=>`<tr><td>${k}</td><td>${g.n}</td><td>${fmt(g.rev)}</td><td>${fmt(g.pf)}</td></tr>`),["الشهر","الطلبات","المبيعات","الربح"])}</div>
- <div class="box"><h3>الأكثر مبيعاً</h3>${tbl(pl.slice().sort((a,b)=>b.q-a.q).slice(0,10).map(g=>`<tr><td>${esc(g.name)}</td><td>${g.q}</td><td>${fmt(g.rev)}</td><td>${fmt(g.pf)}</td></tr>`),["المنتج","الكمية","المبيعات","الربح"])}</div>
- <div class="box"><h3>الأكثر ربحاً</h3>${tbl(pl.slice().sort((a,b)=>b.pf-a.pf).slice(0,10).map(g=>`<tr><td>${esc(g.name)}</td><td>${g.q}</td><td>${fmt(g.rev)}</td><td>${fmt(g.pf)}</td></tr>`),["المنتج","الكمية","المبيعات","الربح"])}</div>`;
+ const num=v=>`<td class="r-n">${fmt(v)}</td>`;
+ $("view").innerHTML=`<div class="box"><div class="sthd"><div><h3>التقارير</h3><p class="hint">الربح = إجمالي الطلب − تكلفة المنتجات − تكلفة الشحن. الحالات غير المحسوبة: ${esc(D.statuses.filter(s=>!s.counts_in_profit).map(s=>s.name).join("، "))||"لا يوجد"} (من الإعدادات).</p></div></div>
+ <div class="stbar rbar"><div class="rdate"><label>من</label>${dIn("rf",dmy(rf))}</div><div class="rdate"><label>إلى</label>${dIn("rt",dmy(rt))}</div><div class="stchips"><button class="stchip" id="r1" type="button">هذا الشهر</button><button class="stchip" id="r2" type="button">آخر 30 يوم</button><button class="stchip" id="r3" type="button">الكل</button><button class="stchip on" id="rcsv" type="button">تصدير CSV</button></div></div>
+ <div class="stat rkpi"><div>الطلبات<b>${ok.length}</b></div><div>المبيعات<b>${fmt(rev)}</b></div><div>التكلفة<b>${fmt(cost)}</b></div><div>الشحن<b>${fmt(ship)}</b></div><div>صافي الربح<b class="${profit>=0?"pos":"neg"}">${fmt(profit)}</b></div></div></div>
+ <div class="rgrid"><div class="box"><h3>حسب اليوم</h3>${tbl(days.slice(0,60).map(([k,g])=>`<tr><td dir="ltr" class="r-d">${dmy(k)}</td><td class="r-n">${g.n}</td>${num(g.rev)}${num(g.pf)}</tr>`),["اليوم","الطلبات","المبيعات","الربح"])}</div>
+ <div class="box"><h3>حسب الشهر</h3>${tbl(months.map(([k,g])=>`<tr><td class="r-d">${k}</td><td class="r-n">${g.n}</td>${num(g.rev)}${num(g.pf)}</tr>`),["الشهر","الطلبات","المبيعات","الربح"])}</div></div>
+ <div class="rgrid"><div class="box"><h3>الأكثر مبيعاً</h3>${tbl(pl.slice().sort((a,b)=>b.q-a.q).slice(0,10).map(g=>`<tr><td class="r-p">${esc(g.name)}</td><td class="r-n">${g.q}</td>${num(g.rev)}${num(g.pf)}</tr>`),["المنتج","الكمية","المبيعات","الربح"])}</div>
+ <div class="box"><h3>الأكثر ربحاً</h3>${tbl(pl.slice().sort((a,b)=>b.pf-a.pf).slice(0,10).map(g=>`<tr><td class="r-p">${esc(g.name)}</td><td class="r-n">${g.q}</td>${num(g.rev)}${num(g.pf)}</tr>`),["المنتج","الكمية","المبيعات","الربح"])}</div></div>`;
  const set=(a,b)=>{rf=a;rt=b;V.reports()};
  $("rf").onchange=()=>set(pdmy($("rf").value),pdmy($("rt").value));$("rt").onchange=()=>set(pdmy($("rf").value),pdmy($("rt").value));
  $("r1").onclick=()=>set(monthStart(),today());$("r2").onclick=()=>set(new Date(Date.now()-30*864e5).toISOString().slice(0,10),today());$("r3").onclick=()=>set("","");

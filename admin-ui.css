@@ -734,3 +734,36 @@ body.adm table.xtbl .clink{width:auto;border:0;box-shadow:none}
   body.adm table.xtbl td.x-sw:nth-of-type(7)::before{content:"الشريط"}
   body.adm table.xtbl td.x-sw:nth-of-type(8)::before{content:"الفوتر"}
 }
+
+/* ===== v25 reports ===== */
+body.adm .rbar{align-items:flex-end;gap:14px}
+body.adm .rdate{display:flex;flex-direction:column;gap:4px}
+body.adm .rdate label{font-size:11.5px;color:#64748B;font-weight:600}
+body.adm .rdate input{width:150px;padding:8px 10px;font-variant-numeric:tabular-nums}
+body.adm .rkpi{margin:14px 0 0}
+body.adm .rkpi>div b{font-size:20px}
+body.adm .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+body.adm .rgrid>.box{margin:0}
+body.adm .rgrid h3{margin:0 0 10px;font-size:13.5px;color:#172033}
+body.adm table.rtbl td.r-n,body.adm table.rtbl th:nth-child(n+2){text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.adm table.rtbl td.r-d{color:#475569;font-variant-numeric:tabular-nums;white-space:nowrap;width:110px}
+body.adm table.rtbl td.r-p{font-weight:500;max-width:340px}
+body.adm table.rtbl tbody td{padding:8px 12px}
+@media(max-width:1100px){body.adm .rgrid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  body.adm .rbar{flex-direction:column;align-items:stretch;gap:10px}
+  body.adm .rdate{flex-direction:row;align-items:center;gap:8px}
+  body.adm .rdate input{width:100%}
+  body.adm .rbar .stchips{grid-template-columns:1fr 1fr;display:grid}
+  body.adm .rkpi{grid-template-columns:1fr 1fr}
+  body.adm table.rtbl tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  body.adm table.rtbl thead{display:none}
+  body.adm table.rtbl td{display:block;padding:0;border:0;text-align:right}
+  body.adm table.rtbl td.r-d,body.adm table.rtbl td.r-p{grid-column:1/-1;font-size:12.5px;max-width:none}
+  body.adm table.rtbl td:nth-child(2){grid-column:1;grid-row:2;justify-self:start}
+  body.adm table.rtbl td:nth-child(3){grid-column:2;grid-row:2;justify-self:end}
+  body.adm table.rtbl td:nth-child(4){grid-column:2;grid-row:3;justify-self:end;color:#047857;font-weight:600}
+  body.adm table.rtbl td:nth-child(2)::before{content:"طلبات: ";color:#94A3B8;font-size:10.5px}
+  body.adm table.rtbl td:nth-child(3)::before{content:"مبيعات: ";color:#94A3B8;font-size:10.5px}
+  body.adm table.rtbl td:nth-child(4)::before{content:"ربح: ";color:#94A3B8;font-size:10.5px}
+}
