@@ -337,6 +337,8 @@ function initEd(){const run=()=>{if(!window.tinymce||!$("pd"))return;tinymce.rem
  if(window.tinymce)return run();if(window.__tmL)return;window.__tmL=1;const sc=document.createElement("script");sc.src=TMURL;sc.onload=run;sc.onerror=()=>{window.__tmL=0};document.head.appendChild(sc)}
 V.products=()=>{
  if(typeof impMode!=="undefined"&&impMode)return V.import();
+ if(subKey){const _sk=String(subKey);if(_sk==="new"){if(!pPage||editP){editP=null;gal=[];pPage=true}}else{const _f=D.products.find(x=>String(x.id)===_sk);if(_f&&(!editP||String(editP.id)!==_sk)){editP=_f;gal=galOf(_f);pPage=true}}}
+ else if(pPage){pPage=false;editP=null;gal=[]}
  const q=($("ps")||{}).value||"",fc=($("pc")||{}).value||"";
  const list=D.products.filter(p=>(!pTab||(p.status||(p.active?"active":"inactive"))===pTab)&&(!q||(p.name||"").includes(q))&&(!fc||(fc==="none"?!p.category_id:p.category_id===fc))&&(!pNoCost||D.costs[String(p.id)]==null));
  const p=editP||{};const ts=editP?(D.tiers[String(p.id)]||[]):[];
@@ -382,10 +384,10 @@ V.products=()=>{
  $("pfs").onchange=async()=>{const fs=[...$("pfs").files];for(const f of fs){if(gal.length>=12){flash("gm","الحد الأقصى 12 صورة");break}try{flash("gm","جاري رفع "+f.name+"...",true);gal.push(await upload(await shrink(f)));drawGal()}catch(e){flash("gm","خطأ في الرفع: "+e.message);return}}flash("gm","تم الرفع",true);$("pfs").value=""};
  const prev=()=>{$("pdprev").innerHTML=window.sanitizeHtml($("pd").value)};$("pd").oninput=prev;prev();
  document.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{const t=RT[+b.dataset.rt],ta=$("pd"),a=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(a,e);ta.value=ta.value.slice(0,a)+t[1]+sel+t[2]+ta.value.slice(e);ta.focus();prev()});
- $("psave").onclick=saveProduct;seoWire();$("pcancel").onclick=()=>{editP=null;gal=[];pPage=false;V.products()};
+ $("psave").onclick=saveProduct;seoWire();$("pcancel").onclick=()=>{go("products");scrollTo(0,0)};
  const find=id=>D.products.find(x=>String(x.id)===id);
- document.querySelectorAll("#view .prow").forEach(b=>b.onclick=ev=>{if(ev.target.closest("[data-d],[data-c],[data-cs],[data-sel]"))return;editP=find(b.dataset.e);gal=galOf(editP);pPage=true;V.products();scrollTo(0,0)});
- $("pnew").onclick=()=>{editP=null;gal=[];pPage=true;V.products();scrollTo(0,0)};$("impopen2").onclick=()=>{impMode=true;V.import()};$("pback").onclick=()=>{editP=null;gal=[];pPage=false;V.products()};
+ document.querySelectorAll("#view .prow").forEach(b=>b.onclick=ev=>{if(ev.target.closest("[data-d],[data-c],[data-cs],[data-sel]"))return;const _p=find(b.dataset.e);if(!_p)return;go("products",String(_p.id));scrollTo(0,0)});
+ $("pnew").onclick=()=>{go("products","new");scrollTo(0,0)};$("impopen2").onclick=()=>{impMode=true;V.import()};$("pback").onclick=()=>{go("products");scrollTo(0,0)};
  document.querySelectorAll("#view [data-pt]").forEach(b=>b.onclick=()=>{pTab=b.dataset.pt;pNoCost=false;pNo=1;V.products()});
  document.querySelectorAll("#view [data-nc]").forEach(b=>b.onclick=()=>{pNoCost=!pNoCost;pNo=1;V.products()});
  document.querySelectorAll("#view .pcw").forEach(w=>{const inp=w.querySelector(".pcin"),btn=w.querySelector(".pcs"),pid=inp.dataset.c;
