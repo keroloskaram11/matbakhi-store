@@ -909,3 +909,6 @@ body.adm .sec-off{color:#B45309;font-weight:700;font-size:12px}
 body.adm .cp-row{display:flex;gap:8px;align-items:center}
 body.adm .cp-row>input{flex:1 1 auto;min-width:0}
 body.adm #cwbox .set-grid{margin-top:12px}
+
+body.adm .fld>button{width:auto;align-self:flex-start}
+body.adm .fld>.hint{margin:6px 0 8px}
