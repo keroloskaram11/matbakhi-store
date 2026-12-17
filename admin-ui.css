@@ -1354,3 +1354,14 @@ body.adm details.note>summary::-webkit-details-marker{display:none}
 body.adm details.note>summary::before{content:"i";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#eef3f0;color:#1f8a5b;font-size:12px;font-weight:700;font-family:system-ui}
 body.adm details.note[open]>summary{color:#111;margin-bottom:8px}
 body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b6472}
+
+/* --- product form fits the phone --- */
+@media(max-width:767px){
+ body.adm #view,body.adm #pform{overflow-x:clip}
+ body.adm #pform .row{grid-template-columns:1fr!important}
+ body.adm #pform .row>*{min-width:0;max-width:100%}
+ body.adm #pform input,body.adm #pform select,body.adm #pform textarea{max-width:100%}
+ body.adm #pform .tox-toolbar,body.adm #pform .tox-toolbar__overflow{flex-wrap:wrap;max-width:100%}
+ body.adm #pform .tox .tox-toolbar__primary{overflow-x:auto}
+ body.adm #pform h4{font-size:16px;margin:16px 0 6px}
+}

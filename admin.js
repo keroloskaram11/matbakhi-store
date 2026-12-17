@@ -318,7 +318,7 @@ V.home=()=>{
 };
 
 /* ---------- products ---------- */
-let editP=null,lim=100,gal=[],pPage=false,pTab="",pNoCost=false,catOpenId=null,catQ="",catAdd=false,catAddQ="";let selP=new Set(),catNew=false,catSearch="",pNo=1,pPer=50;
+let editP=null,lim=100,gal=[],pPage=false,pTab="",pNoCost=false,catOpenId=null,catQ="",catAdd=false,catAddQ="";let selP=new Set(),catNew=false,catSearch="",pNo=1,pPer=(typeof innerWidth!=="undefined"&&innerWidth<768?12:50);
 const galOf=p=>{const a=Array.isArray(p.images)?p.images.filter(Boolean):[];return a.length?a.slice():(p.image_url?[p.image_url]:[])};
 async function shrink(file){ // resize big photos in the browser (max 1400px, JPEG) so the store loads fast and storage lasts
  try{if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;const bm=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bm.width,bm.height));if(k===1&&file.size<400000)return file;
