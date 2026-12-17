@@ -1013,3 +1013,6 @@ body.adm #view .mrow.row{gap:8px}
   body.adm table.wg>tbody>tr>td:nth-child(2),body.adm table.wg>tbody>tr>td:nth-child(3),body.adm table.wg>tbody>tr>td:nth-child(4){justify-content:space-between}
   body.adm table.wg>tbody>tr>td:nth-child(2)>input,body.adm table.wg>tbody>tr>td:nth-child(3)>input,body.adm table.wg>tbody>tr>td:nth-child(4)>input{width:120px!important;margin:0!important}
 }
+
+/* v23: fact blocks span the full field grid row */
+body.adm #view .set-grid>.fact{grid-column:1/-1;margin:0}
