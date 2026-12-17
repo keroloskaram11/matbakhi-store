@@ -971,3 +971,17 @@ body.adm table td .ctog,body.adm table td input[type=checkbox]{width:17px;height
   body.adm table.wc > tbody > tr > td:nth-child(5)::before{content:"مفعّل"}
   body.adm table.wc > tbody > tr > td:nth-child(5){justify-content:flex-start;gap:8px}
 }
+
+/* ===== v21 staff page: permission grid + invite code ===== */
+body.adm #view .sec-t{margin:16px 0 8px;font-size:12px;font-weight:700;color:#64748B;letter-spacing:.2px}
+body.adm #view .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px;margin:0 0 4px}
+body.adm #view .pg .fld label{font-size:12px}
+body.adm #view .icode{margin:12px 0 0;padding:12px 14px;background:#ECFDF3;border:1px solid #BBF7D0;border-radius:12px;font-size:13px;color:#14532D;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.adm #view .icode b{font-size:20px;letter-spacing:3px;font-weight:700;color:#14532D;direction:ltr}
+body.adm #view .icode:empty{display:none}
+@media (max-width:768px){
+  body.adm #view .pg{grid-template-columns:1fr 1fr;gap:10px 12px}
+}
+@media (max-width:520px){
+  body.adm #view .pg{grid-template-columns:1fr}
+}
