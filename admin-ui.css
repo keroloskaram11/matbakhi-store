@@ -1185,3 +1185,10 @@ body.adm .ui-dlg .ui-perr{margin-top:7px;font-size:12px;color:#DC2626;min-height
   body.adm table.wda td:nth-child(3)::before{display:block;margin-bottom:3px}
   body.adm #view .tk-pv{margin-inline-start:0}
 }
+
+/* v60 fixes */
+body.adm #view td .acts{flex-wrap:nowrap}
+body.adm #view .zbar .fld{max-width:340px}
+body.adm #view .box>.savebar:first-child,body.adm #view .box .savebar{margin-top:6px}
+body.adm #view .blk>.set-grid{margin-top:2px}
+body.adm #view .fld>.tgl{display:inline-flex;align-items:center;gap:8px}
