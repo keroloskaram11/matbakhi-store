@@ -190,26 +190,27 @@ const tierPrice=(p,q)=>{let pr=p.sale_price&&p.sale_price<p.price?p.sale_price:p
 
 /* ---------- generic settings form ---------- */
 function F(list){return list.map(f=>{const [k,l,t]=f;const v=D.settings[k]??"";
- if(t==="color")return `<div><label>${l}</label><input type="color" data-k="${k}" value="${esc(v||(k==="bg_color"?"#faf7f2":k==="ticker_fg"?"#ffffff":"#7a3e1d"))}"></div>`;
- if(t==="area")return `<label>${l}</label><textarea data-k="${k}" rows="3">${esc(v)}</textarea>`;
- if(t==="img")return `<div><label>${l} ${v?`<img src="${esc(v)}" height="36" alt="">`:""}</label><input type="file" accept="image/*" data-up="${k}"></div>`;
- return `<label>${l}</label><input data-k="${k}" value="${esc(v)}" ${t==="ltr"?'dir="ltr"':""} ${t==="num"?'inputmode="decimal"':""}>`}).join("")}
+ if(t==="color")return `<div class="fld"><label>${l}</label><input type="color" data-k="${k}" value="${esc(v||(k==="bg_color"?"#faf7f2":k==="ticker_fg"?"#ffffff":"#7a3e1d"))}"></div>`;
+ if(t==="area")return `<div class="fld wide"><label>${l}</label><textarea data-k="${k}" rows="3">${esc(v)}</textarea></div>`;
+ if(t==="img")return `<div class="fld"><label>${l} ${v?`<img src="${esc(v)}" height="36" alt="">`:""}</label><input type="file" accept="image/*" data-up="${k}"></div>`;
+ return `<div class="fld"><label>${l}</label><input data-k="${k}" value="${esc(v)}" ${t==="ltr"?'dir="ltr"':""} ${t==="num"?'inputmode="decimal"':""}></div>`}).join("")}
 async function saveBlock(root,msg,extra){
- flash(msg,"جاري الحفظ...",true);
+ const _b=root.querySelector(".savebar>button");const _l=_b?_b.textContent:"";const _busy=on=>{if(!_b)return;_b.disabled=on;_b.textContent=on?"جاري الحفظ...":_l};
+ _busy(true);
  try{
   const rows=[...root.querySelectorAll("[data-k]")].map(i=>({key:i.dataset.k,value:i.value.trim()}));
   for(const f of root.querySelectorAll("[data-up]"))if(f.files[0])rows.push({key:f.dataset.up,value:await upload(f.files[0],"site")});
   const g=k=>rows.find(r=>r.key===k);
-  if(g("site_url")){g("site_url").value=g("site_url").value.replace(/\/+$/,"");if(g("site_url").value&&!/^https?:\/\/[^\s\/]+$/.test(g("site_url").value))return flash(msg,"عنوان الموقع لازم يبدأ بـ https:// بدون مسار")}
-  if(g("meta_pixel_id")&&g("meta_pixel_id").value&&!/^\d{5,20}$/.test(g("meta_pixel_id").value))return flash(msg,"Meta Pixel ID لازم يكون أرقام فقط");
-  if(g("ga_id")&&g("ga_id").value&&!/^(G|AW)-[A-Za-z0-9-]{4,20}$/.test(g("ga_id").value))return flash(msg,"رقم Google Analytics لازم يبدأ بـ G-");
+  if(g("site_url")){g("site_url").value=g("site_url").value.replace(/\/+$/,"");if(g("site_url").value&&!/^https?:\/\/[^\s\/]+$/.test(g("site_url").value)){uiToast("عنوان الموقع لازم يبدأ بـ https:// بدون مسار",false);return false}}
+  if(g("meta_pixel_id")&&g("meta_pixel_id").value&&!/^\d{5,20}$/.test(g("meta_pixel_id").value)){uiToast("Meta Pixel ID لازم يكون أرقام فقط",false);return false};
+  if(g("ga_id")&&g("ga_id").value&&!/^(G|AW)-[A-Za-z0-9-]{4,20}$/.test(g("ga_id").value)){uiToast("رقم Google Analytics لازم يبدأ بـ G-",false);return false};
   if(g("whatsapp"))g("whatsapp").value=g("whatsapp").value.replace(/\D/g,"");
   for(const k of ["free_shipping_min","courier_cost","shipping_fee"])if(g(k))g(k).value=String(Math.max(0,num(g(k).value)));
-  for(const k of ["facebook_url","instagram_url","tiktok_url","youtube_url","x_url","telegram_url","whatsapp_url"])if(g(k)&&g(k).value&&!/^https:\/\//.test(g(k).value))return flash(msg,"روابط التواصل لازم تبدأ بـ https://");
+  for(const k of ["facebook_url","instagram_url","tiktok_url","youtube_url","x_url","telegram_url","whatsapp_url"])if(g(k)&&g(k).value&&!/^https:\/\//.test(g(k).value)){uiToast("روابط التواصل لازم تبدأ بـ https://",false);return false};
   if(extra)rows.push(...extra());{const m=new Map();rows.forEach(r=>m.set(r.key,r));rows.length=0;rows.push(...m.values())}
   const {error}=await sb.from("settings").upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));if(error)throw error;
-  rows.forEach(r=>D.settings[r.key]=r.value);flash(msg,"تم الحفظ",true);return true;
- }catch(e){flash(msg,"خطأ: "+e.message)}
+  rows.forEach(r=>D.settings[r.key]=r.value);uiToast("تم الحفظ",true);return true;
+ }catch(e){uiToast("خطأ: "+e.message,false)}finally{_busy(false)}
 }
 
 /* ---------- home ---------- */
@@ -1190,13 +1191,15 @@ V.coupons=async()=>{
 /* ---------- settings ---------- */
 const stRow=s=>`<div class="row st-row" data-id="${esc(s.id)}" style="align-items:end"><div><label>الاسم</label><input class="sn" value="${esc(s.name)}"></div><div style="flex:0 0 70px;min-width:70px"><label>اللون</label><input class="sc" type="color" value="${esc(s.color)}"></div><div style="flex:0 0 80px;min-width:80px"><label>الترتيب</label><input class="so" type="number" value="${esc(s.sort_order)}"></div><div style="flex:0 0 130px;min-width:130px"><label><input class="sp" type="checkbox" ${s.counts_in_profit?"checked":""}>تُحسب في الأرباح</label></div><button class="sm red sdel" type="button">حذف</button></div>`;
 V.settings=()=>{
- $("view").innerHTML=`<div id="sb1"><div class="box"><h3>التواصل</h3>${F([["whatsapp","رقم الواتساب (دولي بدون +، مثال 201001234567)","ltr"],["contact_phone","رقم الهاتف (يظهر في الفوتر)","ltr"],["contact_email","الإيميل","ltr"],["contact_address","العنوان"],["facebook_url","رابط فيسبوك","ltr"],["instagram_url","رابط إنستجرام","ltr"],["tiktok_url","رابط تيك توك","ltr"],["youtube_url","رابط يوتيوب","ltr"],["x_url","رابط إكس (تويتر)","ltr"],["telegram_url","رابط تيليجرام","ltr"],["whatsapp_url","رابط واتساب (اختياري)","ltr"]])}<p class="hint">تظهر الروابط في الفوتر كأيقونات بشعار كل منصة. اترك الحقل فارغاً لإخفاء المنصة. الرابط لازم يبدأ بـ https://</p></div>
- <div class="box"><h3>السياسات والسيو</h3>${F([["return_policy","سياسة الاسترجاع (اكتبها بنفسك، تظهر في المتجر)","area"],["seo_description","وصف المتجر لمحركات البحث","area"],["site_url","عنوان الموقع الرسمي (مثال https://matbakhi-store.pages.dev)","ltr"]])}</div>
- <div class="box"><h3>البيكسل والتحليلات</h3><p class="hint">اترك الحقل فارغاً لإيقافه.</p>${F([["meta_pixel_id","Meta Pixel ID (أرقام فقط)","ltr"],["tiktok_pixel_id","TikTok Pixel ID","ltr"],["ga_id","Google Analytics ID (يبدأ بـ G-)","ltr"]])}</div>
- <button id="sset">حفظ</button> <span id="sm"></span></div>
- <div class="box" id="pmbox" style="margin-top:14px"><h3>طرق الدفع</h3><p class="hint">أضف كل طريقة دفع (الدفع عند الاستلام، InstaPay، محفظة إلكترونية). الطريقة المتوقفة أو اللي مفيهاش رقم/عنوان ما بتظهرش للعميل. لو مفيش أي طريقة مفعّلة، المتجر بيشتغل بالدفع عند الاستلام فقط. الطلب اللي بيتدفع بتحويل بيتسجل "بانتظار تأكيد الدفع" لحد ما تأكده من صفحة الطلبات.</p><div id="pmlist">${pmList().map(pmRow).join("")}</div><button class="sm gray" id="pmadd" type="button">+ طريقة دفع</button> <button id="pmsave" type="button">حفظ طرق الدفع</button> <span id="pmm"></span></div>
- <div class="box" style="margin-top:14px"><h3>حالات الطلبات</h3><p class="hint">أول حالة في القائمة (حسب الترتيب) تُعطى للطلبات القادمة من الموقع.</p><div id="stlist">${D.statuses.map(stRow).join("")}</div><button class="sm gray" id="stadd">+ حالة جديدة</button> <button id="stsave">حفظ الحالات</button> <span id="stm"></span>
- <p class="hint">"تُحسب في الأرباح": ألغِ العلامة للحالات التي لا تدخل في المبيعات (مثل ملغي). لا يمكن حذف حالة مستخدمة في طلبات.</p></div>`;
+ const sec=(t,h,fields)=>`<div class="box set-card"><div class="set-h"><h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}</div><div class="set-grid">${F(fields)}</div></div>`;
+ $("view").innerHTML=`<div id="sb1" class="set-wrap">
+ <div class="set-title"><h2>الإعدادات</h2><p class="hint">بيانات المتجر اللي بتظهر للعميل (الفوتر وصفحات السياسات)، وربط التحليلات. الحفظ هنا بيمسّ الإعدادات بس ومش بيلمس أي طلب أو منتج.</p></div>
+ ${sec("التواصل","الروابط بتظهر في الفوتر كأيقونات بشعار كل منصة. اترك الحقل فارغاً لإخفاء المنصة. الرابط لازم يبدأ بـ https://",[["whatsapp","رقم الواتساب (دولي بدون +، مثال 201001234567)","ltr"],["contact_phone","رقم الهاتف (يظهر في الفوتر)","ltr"],["contact_email","الإيميل","ltr"],["contact_address","العنوان"],["facebook_url","رابط فيسبوك","ltr"],["instagram_url","رابط إنستجرام","ltr"],["tiktok_url","رابط تيك توك","ltr"],["youtube_url","رابط يوتيوب","ltr"],["x_url","رابط إكس (تويتر)","ltr"],["telegram_url","رابط تيليجرام","ltr"],["whatsapp_url","رابط واتساب (اختياري)","ltr"]])}
+ ${sec("السياسات والسيو","سياسة الاسترجاع بتظهر في المتجر زي ما بتكتبها. وصف المتجر هو اللي محركات البحث بتقراه.",[["return_policy","سياسة الاسترجاع (اكتبها بنفسك، تظهر في المتجر)","area"],["seo_description","وصف المتجر لمحركات البحث","area"],["site_url","عنوان الموقع الرسمي (مثال https://matbakhi-store.pages.dev)","ltr"]])}
+ ${sec("البيكسل والتحليلات","اترك الحقل فارغاً لإيقافه.",[["meta_pixel_id","Meta Pixel ID (أرقام فقط)","ltr"],["tiktok_pixel_id","TikTok Pixel ID","ltr"],["ga_id","Google Analytics ID (يبدأ بـ G-)","ltr"]])}
+ <div class="savebar"><button id="sset" class="primary">حفظ الإعدادات</button><span id="sm"></span></div></div>
+ <div class="box set-card" id="pmbox"><div class="set-h"><h3>طرق الدفع</h3><p class="hint">أضف كل طريقة دفع (الدفع عند الاستلام، InstaPay، محفظة إلكترونية). الطريقة المتوقفة أو اللي مفيهاش رقم/عنوان ما بتظهرش للعميل. لو مفيش أي طريقة مفعّلة، المتجر بيشتغل بالدفع عند الاستلام فقط. الطلب اللي بيتدفع بتحويل بيتسجل "بانتظار تأكيد الدفع" لحد ما تأكده من صفحة الطلبات.</p></div><div id="pmlist">${pmList().map(pmRow).join("")}</div><div class="set-foot"><button class="sm gray" id="pmadd" type="button">+ طريقة دفع</button> <button id="pmsave" type="button">حفظ طرق الدفع</button> <span id="pmm"></span></div></div>
+ <div class="box set-card" id="stbox"><div class="set-h"><h3>حالات الطلبات</h3><p class="hint">أول حالة في القائمة (حسب الترتيب) تُعطى للطلبات القادمة من الموقع. "تُحسب في الأرباح": ألغِ العلامة للحالات التي لا تدخل في المبيعات (مثل ملغي). لا يمكن حذف حالة مستخدمة في طلبات.</p></div><div id="stlist">${D.statuses.map(stRow).join("")}</div><div class="set-foot"><button class="sm gray" id="stadd">+ حالة جديدة</button> <button id="stsave">حفظ الحالات</button> <span id="stm"></span></div></div>`;
  $("sset").onclick=()=>saveBlock($("sb1"),"sm");
  $("pmadd").onclick=()=>{$("pmlist").insertAdjacentHTML("beforeend",pmRow({id:"",kind:"instapay",name:"InstaPay",detail:"",note:"",on:false}));wirePm()};$("pmsave").onclick=savePm;wirePm();
  $("stadd").onclick=()=>{$("stlist").insertAdjacentHTML("beforeend",stRow({id:"",name:"",color:"#6b7280",sort_order:D.statuses.length+1,counts_in_profit:true}));wireSt()};$("stsave").onclick=saveStatuses;wireSt();

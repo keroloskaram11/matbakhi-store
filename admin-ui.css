@@ -770,7 +770,43 @@ body.adm table.rtbl tbody td{padding:8px 12px}
 
 body.adm .rgrid{align-items:start}
 
+/* ---------------- settings page ---------------- */
+body.adm .set-title{display:flex;flex-direction:column;gap:4px;margin:0 0 4px}
+body.adm .set-title h2{margin:0;font-size:20px;font-weight:800;color:var(--ink)}
+body.adm .set-title .hint{margin:0;max-width:820px}
+body.adm .set-wrap{display:flex;flex-direction:column;gap:14px}
+body.adm .set-card{padding:18px 20px}
+body.adm .set-card>.set-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 0 12px;margin:0 0 16px;border-bottom:1px solid #EEF2F6}
+body.adm .set-card>.set-h h3{margin:0;font-size:15px}
+body.adm .set-card>.set-h .hint{margin:0;max-width:660px;flex:1 1 320px;line-height:1.8}
+body.adm .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+body.adm .set-grid>.fld{display:flex;flex-direction:column;min-width:0}
+body.adm .set-grid>.fld.wide{grid-column:1/-1}
+body.adm .fld>label{display:block;margin:0 0 6px;font-size:12px;color:#64748B;font-weight:600}
+body.adm .fld>input:not([type=color]):not([type=file]),body.adm .fld>select,body.adm .fld>textarea{width:100%}
+body.adm .fld>input[type=color]{width:100%;height:40px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;padding:4px;cursor:pointer}
+body.adm .savebar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.94);border:1px solid #E7E1D9;border-radius:14px;box-shadow:0 -8px 22px rgba(15,23,42,.07);backdrop-filter:blur(8px)}
+body.adm .savebar>button{min-width:170px}
+body.adm .set-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+body.adm #pmlist,body.adm #stlist{display:flex;flex-direction:column;gap:10px}
+body.adm .pm-row{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:14px 16px;background:#FCFAF7;border:1px solid #EFE7DC;border-radius:12px}
+body.adm .pm-row>.row{margin:0;gap:12px}
+body.adm .pm-row>.row>div{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+body.adm .pm-row>.row>div>label{margin:0 0 6px;font-size:12px;color:#64748B}
+body.adm .pm-row>.row>div>input,body.adm .pm-row>.row>div>select{width:100%}
+body.adm .pm-row>label{display:block;margin:0 0 6px;font-size:12px;color:#64748B}
+body.adm .pm-row>input{width:100%}
+body.adm .pm-row>.pdel{justify-self:start;margin-top:2px}
+body.adm .st-row{margin:0;padding:12px 14px;background:#FCFAF7;border:1px solid #EFE7DC;border-radius:12px;gap:12px}
+body.adm .st-row>div{display:flex;flex-direction:column;align-items:stretch}
+body.adm .st-row>div>label{margin:0 0 6px;font-size:12px;color:#64748B}
 @media(max-width:768px){
-  body.adm table.rtbl tr{gap:4px 8px;align-items:start;padding:10px 12px}
-  body.adm table.rtbl td:nth-child(2),body.adm table.rtbl td:nth-child(3),body.adm table.rtbl td:nth-child(4){align-self:center}
+  body.adm .set-grid{grid-template-columns:1fr}
+  body.adm .set-card{padding:14px}
+  body.adm .set-card>.set-h{margin-bottom:14px}
+  body.adm .savebar{bottom:0;padding:10px 12px;border-radius:12px}
+  body.adm .savebar>button{width:100%;min-width:0}
+  body.adm .st-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  body.adm .st-row>div:first-child{grid-column:1/-1}
+  body.adm .st-row>.sdel{grid-column:1/-1;justify-self:start}
 }
