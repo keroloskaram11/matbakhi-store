@@ -533,7 +533,8 @@ V.stock=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
   const q=($("stq").value||"").trim().toLowerCase();
   const rows=prods.filter(p=>(!q||(p.name||"").toLowerCase().includes(q)||(p.sku||"").toLowerCase().includes(q))&&(!F||(F==="tracked"?st(p)!=="":st(p)===F)));
   const cnt=prods.reduce((a,p)=>{const s=st(p);if(s)a.t++;if(s==="low")a.l++;if(s==="out")a.o++;return a},{t:0,l:0,o:0});
-  $("stc").innerHTML='<span>إجمالي المنتجات <b>'+prods.length+'</b></span><span>متتبَّع <b>'+cnt.t+'</b></span><span>منخفض <b style="color:#B45309">'+cnt.l+'</b></span><span>نفد <b style="color:#B91C1C">'+cnt.o+'</b></span><span>معروض <b>'+rows.length+'</b></span>';
+  const shownN=Math.min(rows.length,80);
+  $("stc").innerHTML='<span>إجمالي المنتجات <b>'+prods.length+'</b></span><span>متتبَّع <b>'+cnt.t+'</b></span><span>منخفض <b style="color:#B45309">'+cnt.l+'</b></span><span>نفد <b style="color:#B91C1C">'+cnt.o+'</b></span><span>معروض على الشاشة <b>'+shownN+'</b>'+(rows.length>shownN?' من <b>'+rows.length+'</b>':'')+'</span>';
   v.querySelectorAll("[data-stf]").forEach(b=>b.classList.toggle("on",b.dataset.stf===F));
   const shown=rows.slice(0,80);
   $("stt").innerHTML='<table class="stbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>إظهار «باقي X»</th><th>الحالة</th><th></th></tr></thead><tbody>'+
