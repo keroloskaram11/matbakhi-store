@@ -769,3 +769,8 @@ body.adm table.rtbl tbody td{padding:8px 12px}
 }
 
 body.adm .rgrid{align-items:start}
+
+@media(max-width:768px){
+  body.adm table.rtbl tr{gap:4px 8px;align-items:start;padding:10px 12px}
+  body.adm table.rtbl td:nth-child(2),body.adm table.rtbl td:nth-child(3),body.adm table.rtbl td:nth-child(4){align-self:center}
+}
