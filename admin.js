@@ -535,7 +535,7 @@ function custDetail(c){
  const os=custOrders(c),led=custLed[c.user_id]||[],K2={topup:"شحن",refund:"استرجاع",adjust:"تعديل",spend:"دفع طلب"};
  return `<div class="oact" style="flex-direction:column;align-items:stretch;gap:8px">
  <div><b>${esc(c.name||"")}</b> ${c.registered?VBADGE+" حساب مسجّل":"زائر (من غير حساب)"}</div>
- <div>الموبايل: <span dir="ltr">${esc(c.phone||"-")}</span> | موبايل تاني: <span dir="ltr">${esc(c.phone2||"-")}</span></div>
+ <div>الموبايل: <span dir="ltr">${esc(c.phone||"-")}</span>${c.phone2&&String(c.phone2)!==String(c.phone||"")?` | موبايل تاني: <span dir="ltr">${esc(c.phone2)}</span>`:""}</div>
  <div>الإيميل: <span dir="ltr">${esc(c.email||"-")}</span></div><div>العنوان: ${esc([c.governorate,c.address].filter(Boolean).join(" - ")||"-")}</div>
  <div>عدد الطلبات: <b>${c.orders}</b> | إجمالي الشراء: <b>${fmt(c.total_spent)} جنيه</b></div>
  <div><b>فواتير العميل (${os.length})</b></div>${os.length?os.map(o=>`<button class="invrow" data-oc="${esc(o.id)}" type="button"><span class="ir-d">${dtm(o.order_date)}</span><span class="ir-n">طلب #${esc(o.order_no)}</span><span class="ir-t">${fmt(o.total)} ج</span></button>`).join(""):"<div>مفيش طلبات</div>"}
