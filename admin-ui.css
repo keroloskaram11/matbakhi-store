@@ -720,3 +720,5 @@ body.adm table.xtbl .x-ord .sm{padding:2px 7px}
 
 body.adm .ordbtns{flex-direction:row}
 body.adm table.xtbl .x-ord{width:88px}
+
+body.adm table.xtbl .clink{width:auto;border:0;box-shadow:none}
