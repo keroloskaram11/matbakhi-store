@@ -1405,3 +1405,13 @@ body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b64
   body.adm table.ptbl > tbody > tr.prow > td.c-name .pchips{margin-top:3px;gap:3px}
   body.adm table.ptbl > tbody > tr.prow > td.c-name .chip{font-size:9px;padding:0 5px}
 }
+
+/* ===== v79: wider name column, chips ride with the price ===== */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow{grid-template-columns:56px minmax(0,1fr) 76px 28px!important}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost{width:76px!important}
+  body.adm table.ptbl > tbody > tr.prow > td.c-name .pchips{display:none}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price .pchips{display:flex;flex-wrap:nowrap;gap:3px;margin:0;min-width:0;overflow:hidden}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price .chip{font-size:9px;padding:0 5px;line-height:1.7;white-space:nowrap}
+}

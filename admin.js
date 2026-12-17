@@ -380,6 +380,7 @@ V.products=()=>{
  $("vadd").onclick=()=>{$("vrows").insertAdjacentHTML("beforeend",varRow({in_stock:true}));wireV()};$("aadd").onclick=()=>{$("arows").insertAdjacentHTML("beforeend",attrRow({}));wireV()};
  const wireT=()=>document.querySelectorAll(".t-x").forEach(b=>b.onclick=()=>b.closest(".tier").remove());wireT();
  $("tadd").onclick=()=>{$("tiers").insertAdjacentHTML("beforeend",tierRow({}));wireT()};
+ if(typeof innerWidth!=="undefined"&&innerWidth<768){document.querySelectorAll("#view .prow").forEach(tr=>{const ch=tr.querySelector("td.c-name .pchips"),pr=tr.querySelector("td.c-price");if(ch&&pr)pr.appendChild(ch)})}
  drawGal();$("impopen").onclick=()=>{impMode=true;V.import()};
  $("pfs").onchange=async()=>{const fs=[...$("pfs").files];for(const f of fs){if(gal.length>=12){flash("gm","الحد الأقصى 12 صورة");break}try{flash("gm","جاري رفع "+f.name+"...",true);gal.push(await upload(await shrink(f)));drawGal()}catch(e){flash("gm","خطأ في الرفع: "+e.message);return}}flash("gm","تم الرفع",true);$("pfs").value=""};
  const prev=()=>{$("pdprev").innerHTML=window.sanitizeHtml($("pd").value)};$("pd").oninput=prev;prev();
