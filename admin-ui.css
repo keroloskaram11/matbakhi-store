@@ -1396,3 +1396,12 @@ body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b64
   body.adm table.ptbl > tbody > tr.prow > td.c-sel{position:absolute;top:5px;inset-inline-start:5px;width:18px;height:18px;z-index:2;align-self:auto}
   body.adm table.ptbl > tbody > tr.prow > td.c-sel input{width:18px;height:18px;margin:0;opacity:.9}
 }
+
+/* ===== v78: price reads bigger, category line hidden on phone ===== */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow > td.c-name small{display:none!important}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price{font-size:17px!important;font-weight:700!important;color:#111!important;margin:4px 0 0!important;letter-spacing:0}
+  body.adm table.ptbl > tbody > tr.prow > td.c-price small{font-size:11px!important;color:#6b7280!important}
+  body.adm table.ptbl > tbody > tr.prow > td.c-name .pchips{margin-top:3px;gap:3px}
+  body.adm table.ptbl > tbody > tr.prow > td.c-name .chip{font-size:9px;padding:0 5px}
+}
