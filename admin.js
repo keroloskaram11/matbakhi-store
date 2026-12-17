@@ -655,6 +655,20 @@ V.visits=async()=>{
   <div class="box"><div class="bh"><h3>الدولة</h3><span class="bh-s">زوار فريدين</span></div>${bars(A.countries,cname)}</div>
   <div class="box"><div class="bh"><h3>المنطقة داخل مصر</h3><span class="bh-s">تقريبي حسب الشبكة</span></div>${bars(A.regions)}</div>
   <div class="box"><div class="bh"><h3>أكتر الصفحات زيارة</h3><span class="bh-s">مرات الفتح</span></div>${bars(pathAgg(A.paths))}</div>`;
+ const _secs=[...$("view").querySelectorAll(".box")].filter(b=>!b.querySelector("#vsd")&&!b.classList.contains("skel"));
+ const _names=_secs.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
+ _secs.forEach((b,i)=>{b.dataset.vs=String(i)});
+ if(subKey!==""&&_secs[Number(subKey)]){
+  _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"الزيارات")}</h2><p class="hint">قسم واحد من الزيارات</p></div><button id="vsb" class="gray set-back">رجوع</button></div>`);
+  $("vsb").onclick=()=>go("visits");
+ }else{
+  _secs.forEach((b,i)=>{
+   [...b.children].forEach(c=>{if(c.tagName!=="H3"&&!c.classList.contains("bh"))c.style.display="none"});
+   b.classList.add("an-row");
+   b.onclick=(e)=>{if(e.target.closest("a,button,input,select"))return;go("visits",String(i))};
+  });
+ }
   $("vsd").onchange=()=>{vsDays=+$("vsd").value;V.visits()};
  };
  const A0=await load();if(!A0)return;draw(A0);
