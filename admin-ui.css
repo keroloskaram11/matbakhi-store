@@ -912,3 +912,22 @@ body.adm #cwbox .set-grid{margin-top:12px}
 
 body.adm .fld>button{width:auto;align-self:flex-start}
 body.adm .fld>.hint{margin:6px 0 8px}
+
+/* ---------------- ai store manager ---------------- */
+body.adm .am-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+body.adm .am-chip{background:#fff;border:1px solid #E7E1D9;color:#475569;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+body.adm .am-chip:hover{background:#FFF7ED;border-color:#FCD9B0;color:#B45309}
+body.adm .am-list{display:flex;flex-direction:column;gap:10px;margin:16px 0 12px;max-height:440px;overflow:auto;padding:14px;background:#FCFAF7;border:1px solid #EFE7DC;border-radius:14px;min-height:180px}
+body.adm .am-msg{padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.9;max-width:min(680px,88%)}
+body.adm .am-u{align-self:flex-start;background:#F3ECE6;color:var(--ink);border:1px solid #EADFD4}
+body.adm .am-a{align-self:flex-end;background:#fff;border:1px solid #E7E1D9;color:var(--ink)}
+body.adm .am-a table{margin:8px 0 0}
+body.adm .am-bar{display:flex;gap:10px;align-items:center}
+body.adm .am-bar>input{flex:1 1 auto;min-width:0}
+body.adm .am-bar>button{flex:0 0 auto;min-width:110px}
+@media(max-width:768px){
+  body.adm .am-msg{max-width:100%}
+  body.adm .am-bar{flex-direction:column;align-items:stretch}
+  body.adm .am-bar>button{width:100%}
+  body.adm .am-list{max-height:360px;padding:10px}
+}
