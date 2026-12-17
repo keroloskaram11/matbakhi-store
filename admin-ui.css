@@ -643,3 +643,10 @@ body.adm .stchip .cn{opacity:.65;font-size:11px;margin-inline-start:5px}
   body.adm table.ctbl tr.cdetail{display:block;padding:0}
   body.adm table.ctbl tr.cdetail td{grid-column:1/-1;display:block}
 }
+
+@media(max-width:768px){
+  body.adm table.ctbl td.cc-ph::before{content:"الموبايل: ";color:#94A3B8;font-size:11px}
+  body.adm table.ctbl td.cc-n::before{content:"طلبات: ";color:#94A3B8;font-size:11px}
+  body.adm table.ctbl td:nth-child(4)::before{content:"إجمالي: ";color:#94A3B8;font-size:11px}
+  body.adm table.ctbl td.cc-d::before{content:"آخر طلب: ";color:#94A3B8;font-size:11px}
+}
