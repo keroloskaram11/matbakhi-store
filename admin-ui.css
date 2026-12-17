@@ -1061,5 +1061,5 @@ body.adm #view .lkcard-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-or
 @media (max-width:768px){
  body.adm #view .box>.row{grid-template-columns:1fr}
  body.adm #view .lay .row{grid-template-columns:1fr}
- body.adm #view .lay{flex-direction:column;align-items:stretch}
-}
+ body.adm #view .lay{flex-wrap:wrap;align-items:center;gap:8px}
+ body.adm #view .lay>b,body.
