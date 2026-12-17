@@ -767,3 +767,5 @@ body.adm table.rtbl tbody td{padding:8px 12px}
   body.adm table.rtbl td:nth-child(3)::before{content:"مبيعات: ";color:#94A3B8;font-size:10.5px}
   body.adm table.rtbl td:nth-child(4)::before{content:"ربح: ";color:#94A3B8;font-size:10.5px}
 }
+
+body.adm .rgrid{align-items:start}
