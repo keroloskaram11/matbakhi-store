@@ -1339,3 +1339,10 @@ body.adm .inv-kv.tot{border-bottom:0;font-size:15px;font-weight:800}
  body.adm .inv-t{grid-area:t;text-align:left;justify-self:end}
  body.adm .inv-kv{font-size:14px}
 }
+
+/* analytics section rows */
+body.adm .an-row{cursor:pointer;padding:14px 16px;transition:border-color .12s ease,background .12s ease}
+body.adm .an-row:hover{border-color:var(--primary);background:#fff}
+body.adm .an-row h3{color:var(--ink)}
+body.adm .an-row:hover h3{color:var(--primary)}
+body.adm .an-row .bh{margin:0;padding:0;border:0}

@@ -616,6 +616,20 @@ V.analytics=async()=>{
  <div class="box"><h3>أكتر المنتجات مشاهدة</h3>${A.top.length?`<div class="blist">${A.top.map(t=>{const sl=decodeURIComponent(t.path.replace("/p/",""));return `<div class="brow"><span class="bl">${esc(nameBySlug.get(sl)||sl)}</span><span class="bt"><i style="width:${Math.max(2,Math.round(t.views/(A.top[0].views||1)*100))}%"></i></span><b class="bv">${t.views}</b></div>`}).join("")}</div>`:"<p class=\"empty\">لسه مفيش بيانات.</p>"}</div>
  <div class="box"><h3>الطلبات حسب المحافظة (غير الملغية)</h3>${gl.length?`<div class="blist">${gl.map(([g,v])=>`<div class="brow"><span class="bl">${esc(g)}</span><span class="bt"><i style="width:${Math.max(2,Math.round(v.n/gmax*100))}%"></i></span><b class="bv">${v.n} طلب · ${fmt(v.t)} جنيه</b></div>`).join("")}</div>`:"<p class=\"empty\">مفيش طلبات في الفترة دي.</p>"}</div>
  <div class="box"><div class="bh"><h3>المخزون</h3><span class="bh-s">حالة متوفر / نفذ</span></div><div class="mini"><div><span>نفذت الكمية</span><b>${out.length}</b></div><div><span>مخفية</span><b>${hidden}</b></div><div><span>إجمالي المنتجات</span><b>${D.products.length}</b></div></div><p class="hint">المخزون عندك حالة متوفر/نفذ مش كميات، عشان كده مفيش عدّاد كميات.</p>${out.length?`<div class="chips">${out.slice(0,40).map(p=>`<span class="chip">${esc(p.name)}</span>`).join("")}</div>`:""}</div>`;
+ const _secs=[...$("view").querySelectorAll(".box")].filter(b=>!b.classList.contains("an-head"));
+ const _names=_secs.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
+ _secs.forEach((b,i)=>{b.dataset.an=String(i)});
+ if(subKey!==""&&_secs[Number(subKey)]){
+  _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"التحليلات")}</h2><p class="hint">قسم واحد من التحليلات</p></div><button id="anb" class="gray set-back">رجوع</button></div>`);
+  $("anb").onclick=()=>go("analytics");
+ }else{
+  _secs.forEach((b,i)=>{
+   [...b.children].forEach(c=>{if(c.tagName!=="H3"&&!c.classList.contains("bh"))c.style.display="none"});
+   b.classList.add("an-row");
+   b.onclick=(e)=>{if(e.target.closest("a,button,input,select"))return;go("analytics",String(i))};
+  });
+ }
  $("and").onchange=()=>{anDays=+$("and").value;V.analytics()};
 };
 
