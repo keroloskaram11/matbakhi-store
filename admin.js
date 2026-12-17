@@ -206,6 +206,17 @@ V.wallet=async function(){const v=$("view");v.innerHTML='<div class="box skel"><
  const adj=async k=>{const u=$("au").value,amt=Number($("aa").value);if(!u||!(amt>0))return uiToast("اختار العميل واكتب المبلغ");const {error}=await sb.rpc("admin_wallet_adjust",{p_user:u,p_amount:k==="sub"?-amt:amt,p_kind:k==="sub"?"adjust":"topup",p_note:$("an").value.trim()});if(error)return uiToast(error.message);V.wallet()};
  $("aadd").onclick=()=>adj("add");$("asub").onclick=()=>adj("sub");
  v.querySelectorAll("[data-vt]").forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc("admin_voucher_toggle",{p_id:b.dataset.vt,p_active:b.dataset.on==="1"});if(error)return uiToast(error.message);V.wallet()});
+ const _wall=[...$("view").querySelectorAll(".box")].slice(1);
+ const _wnames=_wall.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
+ if(subKey!==""&&_wall[Number(subKey)]){
+  const _keep=_wall[Number(subKey)];
+  _wall.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  [...$("view").querySelectorAll(".box")].forEach(b=>{if(b!==_keep&&!b.contains(_keep))b.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_wnames[Number(subKey)]||"المحفظة")}</h2><p class="hint">قسم واحد من المحفظة</p></div><button id="wb" class="gray set-back">رجوع</button></div>`);
+  $("wb").onclick=()=>go("wallet");
+ }else{
+  _wall.forEach((b,i)=>{[...b.children].forEach(c=>{if(c.tagName!=="H3"&&!c.classList.contains("bh"))c.style.display="none"});b.classList.add("an-row");b.onclick=()=>go("wallet",String(i))});
+ }
 };
 
 let staffOpen=null;
