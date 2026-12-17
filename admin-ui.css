@@ -937,3 +937,8 @@ body.adm #am_log table{table-layout:fixed;width:100%}
 body.adm #am_log td,body.adm #am_log th{white-space:normal;word-break:break-word}
 body.adm #am_log td:first-child,body.adm #am_log th:first-child{width:118px}
 body.adm #am_log td:nth-child(2),body.adm #am_log th:nth-child(2){width:78px}
+
+/* ---------------- coupons ---------------- */
+body.adm #cpn .set-grid{margin-top:2px}
+body.adm #cpn .fld>.lg-on{margin:0;padding:8px 0}
+body.adm table td .ctog,body.adm table td input[type=checkbox]{width:17px;height:17px}

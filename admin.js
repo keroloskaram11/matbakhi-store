@@ -1157,18 +1157,20 @@ V.coupons=async()=>{
  const act=data.filter(c=>c.active).length;
  const desc=c=>c.kind==="percent"?num(c.value)+"%"+(c.max_discount?" (حد أقصى "+fmt(c.max_discount)+" جنيه)":""):fmt(c.value)+" جنيه";
  $("view").innerHTML=`<div class="box"><h3>العروض وكوبونات الخصم</h3><p class="hint">${act?`عندك ${act} كود مفعّل، وحقل الكوبون ظاهر للعملاء في صفحة إتمام الطلب.`:"مفيش أي كود مفعّل حالياً، فحقل الكوبون مش ظاهر للعملاء. أي كود تضيفه بيفضل متوقف لحد ما تفعّله."} الخصم بيتحسب على ثمن المنتجات (من غير الشحن) ويظهر في الفاتورة والتيليجرام.</p></div>
- <div class="box" id="cpn"><h3 id="chead">إضافة كود جديد</h3>
-  <label>الكود (حروف إنجليزي أو أرقام)</label><input id="cc" dir="ltr" maxlength="30" autocomplete="off">
-  <label>نوع الخصم</label><select id="ck"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت بالجنيه</option></select>
-  <label>قيمة الخصم</label><input id="cv" inputmode="decimal">
-  <label>أقل قيمة منتجات لتفعيل الكود (جنيه، 0 = بدون)</label><input id="cm" inputmode="decimal" value="0">
-  <label>أقصى خصم بالجنيه (للنسبة فقط، اتركه فارغاً = بدون)</label><input id="cx" inputmode="decimal">
-  <label>عدد مرات الاستخدام الكلي (فارغ = بدون حد)</label><input id="cu" inputmode="numeric">
-  <label>ينتهي يوم (DD/MM/YYYY، فارغ = بدون)</label>${dIn("ce","")}
-  <label>اسم العرض / ملاحظة لنفسك (اختياري)</label><input id="cn" maxlength="120">
-  <label><input type="checkbox" id="ca" style="width:auto"> تفعيل الكود</label>
-  <label><input type="checkbox" id="cauto" style="width:auto"> خصم تلقائي: يتطبق لوحده على أي طلب بيحقق الشروط من غير ما العميل يكتب الكود</label>
-  <button id="cadd">إضافة الكود</button> <button id="ccancel" class="gray" type="button" style="display:none">إلغاء التعديل</button> <span id="cm2"></span></div>
+ <div class="box" id="cpn"><div class="bh"><h3 id="chead">إضافة كود جديد</h3><span class="bh-s">الكود بيظهر للعميل في صفحة إتمام الطلب</span></div>
+  <div class="set-grid">
+   <div class="fld"><label>الكود (حروف إنجليزي أو أرقام)</label><input id="cc" dir="ltr" maxlength="30" autocomplete="off"></div>
+   <div class="fld"><label>نوع الخصم</label><select id="ck"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت بالجنيه</option></select></div>
+   <div class="fld"><label>قيمة الخصم</label><input id="cv" inputmode="decimal"></div>
+   <div class="fld"><label>أقل قيمة منتجات لتفعيل الكود (جنيه، 0 = بدون)</label><input id="cm" inputmode="decimal" value="0"></div>
+   <div class="fld"><label>أقصى خصم بالجنيه (للنسبة فقط، اتركه فارغاً = بدون)</label><input id="cx" inputmode="decimal"></div>
+   <div class="fld"><label>عدد مرات الاستخدام الكلي (فارغ = بدون حد)</label><input id="cu" inputmode="numeric"></div>
+   <div class="fld"><label>ينتهي يوم (DD/MM/YYYY، فارغ = بدون)</label>${dIn("ce","")}</div>
+   <div class="fld"><label>اسم العرض / ملاحظة لنفسك (اختياري)</label><input id="cn" maxlength="120"></div>
+   <div class="fld wide"><label class="lg-on"><input type="checkbox" id="ca" style="width:auto"> تفعيل الكود</label></div>
+   <div class="fld wide"><label class="lg-on"><input type="checkbox" id="cauto" style="width:auto"> خصم تلقائي: يتطبق لوحده على أي طلب بيحقق الشروط من غير ما العميل يكتب الكود</label></div>
+  </div>
+  <div class="set-foot"><button id="cadd">إضافة الكود</button> <button id="ccancel" class="gray" type="button" style="display:none">إلغاء التعديل</button> <span id="cm2"></span></div></div>
  <div class="box"><h3>الأكواد (${data.length})</h3>${data.length?`<div class="scroll"><table><tr><th>الكود</th><th>الخصم</th><th>الشروط</th><th>استُخدم</th><th>مفعّل</th><th></th></tr>${data.map(c=>`<tr><td dir="ltr"><b>${esc(c.code)}</b>${c.auto?" <small>(تلقائي)</small>":""}${c.note?`<br><small>${esc(c.note)}</small>`:""}</td><td>${esc(desc(c))}</td><td>${[c.min_subtotal>0?"من "+fmt(c.min_subtotal)+" جنيه":"",c.expires_at?"ينتهي "+dmy(c.expires_at):"",c.max_uses?"حد "+c.max_uses:""].filter(Boolean).join(" - ")||"-"}</td><td>${c.used_count}</td><td><input type="checkbox" class="ctog" data-c="${esc(c.code)}" ${c.active?"checked":""}></td><td><button class="sm gray cedit" data-c="${esc(c.code)}">تعديل</button> <button class="sm red cdel" data-c="${esc(c.code)}">حذف</button></td></tr>`).join("")}</table></div>`:`<p class="hint">لا توجد أكواد.</p>`}</div>`;
  let editing=null;
  const fillForm=c=>{editing=c?c.code:null;$("cc").value=c?c.code:"";$("cc").disabled=!!c;$("ck").value=c?c.kind:"percent";$("cv").value=c?num(c.value):"";$("cm").value=c?num(c.min_subtotal):"0";$("cx").value=c&&c.max_discount?num(c.max_discount):"";$("cu").value=c&&c.max_uses?c.max_uses:"";$("ce").value=c&&c.expires_at?dmy(c.expires_at):"";$("cn").value=c&&c.note?c.note:"";$("ca").checked=!!(c&&c.active);$("cauto").checked=!!(c&&c.auto);$("chead").textContent=c?"تعديل الكود "+c.code:"إضافة كود جديد";$("cadd").textContent=c?"حفظ التعديل":"إضافة الكود";$("ccancel").style.display=c?"":"none";flash("cm2","",true)};
