@@ -1314,8 +1314,8 @@ V.settings=()=>{
  const G=[
   {k:"contact",ic:SET_PHONE,t:"التواصل والروابط",d:"واتساب، تليفون، إيميل، العنوان، وحسابات السوشيال ميديا",n:FC.length+" حقول"},
   {k:"policy",ic:IC.legal,t:"السياسات والسيو",d:"سياسة الاسترجاع، وصف المتجر لمحركات البحث، وعنوان الموقع",n:FP.length+" حقول"},
-  {k:"pixel",ic:IC.analytics,t:"البكسل والتحليلات",d:"Meta Pixel وTikTok Pixel وGoogle Analytics",n:FX.length+" حقول"},
-  {k:"pay",ic:IC.payments,t:"طرق الدفع",d:"الدفع عند الاستلام، InstaPay، والمحافظ الإلكترونية",n:pmN+" طريقة"},
+  {k:"pixel",ic:IC.analytics,t:"البكسل والتحليلات",d:"Meta Pixel · TikTok Pixel · Google Analytics",n:FX.length+" حقول"},
+  {k:"pay",ic:IC.payments,t:"طرق الدفع",d:"الدفع عند الاستلام · InstaPay · المحافظ الإلكترونية",n:pmN+" طريقة"},
   {k:"status",ic:IC.orders,t:"حالات الطلبات",d:"حالات الطلب اللي بتتنقل بينها، وأيها تُحسب في الأرباح",n:stN+" حالة"}
  ];
  const card=g=>`<button class="setc" data-g="${g.k}"><span class="setc-ic">${g.ic}</span><span class="setc-b"><span class="setc-t">${g.t}</span><span class="setc-d">${g.d}</span></span><span class="setc-n">${g.n}</span><span class="setc-ch">›</span></button>`;

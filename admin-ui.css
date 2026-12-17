@@ -1302,5 +1302,6 @@ body.adm .set-head .set-back{height:auto;min-height:38px;padding:7px 16px;font-s
  body.adm .setc-d{font-size:13.5px}
  body.adm .setc-n{font-size:11.5px}
  body.adm .set-head{flex-direction:column;align-items:stretch;gap:10px}
+ body.adm .set-head .set-title{flex:0 0 auto}
  body.adm .set-head .set-back{order:-1;align-self:flex-start}
 }
