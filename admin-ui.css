@@ -1305,3 +1305,10 @@ body.adm .set-head .set-back{height:auto;min-height:38px;padding:7px 16px;font-s
  body.adm .set-head .set-title{flex:0 0 auto}
  body.adm .set-head .set-back{order:-1;align-self:flex-start}
 }
+
+/* ---------------- page files (list -> detail) ---------------- */
+body.adm .lg-click{cursor:pointer;border-radius:10px;transition:background .12s ease}
+body.adm .lg-click:hover{background:#FAFBFD}
+body.adm .lg-click:hover h3{color:var(--primary)}
+body.adm .cust-file{padding:16px 18px}
+body.adm .cust-file .oact>div{padding:3px 0}

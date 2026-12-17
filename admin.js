@@ -259,7 +259,7 @@ const newOrders=()=>D.orders.filter(o=>o.status_id===newStatusId()).length;
 const newWh=()=>D.wholesale.filter(w=>w.status==="جديد").length;
 const IC={home:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/></svg>",products:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8\"/></svg>",cats:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z\"/></svg>",orders:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4\"/></svg>",customers:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6\"/></svg>",abandoned:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 18.5a1.5 1.5 0 1 0 0 .01M18 18.5a1.5 1.5 0 1 0 0 .01M2 3h3l3 12h11l2-8H6\"/></svg>",reports:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>",analytics:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 17l6-6 4 4 8-9M15 6h6v6\"/></svg>",legal:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6\"/></svg>",apps:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM17 13v8M13 17h8\"/></svg>",look:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18 2 2 0 0 0 0-4h2a2 2 0 0 0 0-4 M8 10h.01M12 7h.01M16 10h.01\"/></svg>",shipping:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 6h13v11H1zM14 10h5l3 3v4h-8M6 16a2 2 0 1 0 0 .01M18 16a2 2 0 1 0 0 .01\"/></svg>",coupons:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12l-8 8-9-9V3h8zM7.5 7.5h.01\"/></svg>",wallet:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7a2 2 0 0 1 2-2h14v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2zM17 14h.01\"/></svg>",payments:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20\"/></svg>",carriers:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7l9-4 9 4v10l-9 4-9-4zM12 11v10M3 7l9 4 9-4\"/></svg>",settings:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.6-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z\"/></svg>",staff:"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12a2 2 0 0 1 2 2v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4\"/></svg>"};
 function drawNav(){const bd={orders:newOrders()+newWh()};$("nav").innerHTML=NAV.filter(n=>!AREA[n[0]]||lvl(AREA[n[0]])!=="none").map(n=>`<button data-t="${n[0]}" class="${n[0]===tab?"on":""}"><span class="ni">${IC[n[0]]||""}</span><span class="nt">${n[1]}</span>${bd[n[0]]?`<span class="bd">${bd[n[0]]}</span>`:""}</button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function go(t){if(AREA[t]&&lvl(AREA[t])==="none"){t="home"}tab=t;setG=null;if(t==="look")lookSub=null;location.hash=t;document.body.classList.remove("open");$("ptitle").textContent=NAV.find(n=>n[0]===t)[1];drawNav();V[t]();if(AREA[t]&&lvl(AREA[t])==="read"){$("view").insertAdjacentHTML("afterbegin","<div class=\"box msg\" style=\"background:#fff7e0\">صلاحيتك هنا: قراءة فقط. أي تعديل هيترفض.</div>")}scrollTo(0,0)}
+function go(t,s){if(AREA[t]&&lvl(AREA[t])==="none"){t="home"}tab=t;setG=null;subKey=s||"";if(t==="look")lookSub=null;location.hash=subKey?t+"/"+encodeURIComponent(subKey):t;document.body.classList.remove("open");$("ptitle").textContent=NAV.find(n=>n[0]===t)[1];drawNav();V[t]();if(AREA[t]&&lvl(AREA[t])==="read"){$("view").insertAdjacentHTML("afterbegin","<div class=\"box msg\" style=\"background:#fff7e0\">صلاحيتك هنا: قراءة فقط. أي تعديل هيترفض.</div>")}scrollTo(0,0)}
 async function upload(file,prefix){const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"").slice(0,5)||"jpg";const path=(prefix?prefix+"/":"")+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
  const {error}=await sb.storage.from("product-images").upload(path,file,{contentType:file.type||undefined});if(error)throw error;return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}
 const catName=id=>(D.cats.find(c=>c.id===id)||{}).name||"";
@@ -474,12 +474,20 @@ V.customers=async()=>{
  try{await custLoad()}catch(e){$("view").innerHTML='<div class="box"><p class="msg">تعذر تحميل العملاء: '+esc(e.message||e)+'</p></div>';return}
  custDraw()};
 function custOrders(c){return D.orders.filter(o=>(c.user_id&&o.user_id===c.user_id)||(c.phone&&normPh(o.phone)===normPh(c.phone)))}
-function custDraw(){
+async function custDraw(){
  const all=custData||[],q=custQ.trim().toLowerCase(),qd=q.replace(/\D/g,"");
  const list=all.filter(c=>(custF==="all"||(custF==="reg"?c.registered:!c.registered))&&(!q||(c.name||"").toLowerCase().includes(q)||(c.email||"").toLowerCase().includes(q)||(qd&&String(c.phone||"").includes(qd))));
  const reg=all.filter(c=>c.registered).length,tot=all.reduce((a,c)=>a+Number(c.total_spent||0),0);
  const shown=list.slice(0,200);
  const CH=[["all","الكل",all.length],["reg","مسجّلين",reg],["guest","زوار",all.length-reg]];
+ if(custOpen){const _c=all.find(x=>x.key===custOpen);
+  if(_c){
+   if(_c.user_id&&!custLed[_c.user_id]){try{const {data}=await sb.rpc("admin_wallet_ledger",{p_user:_c.user_id});custLed[_c.user_id]=data||[]}catch(e){}}
+   $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>${esc(_c.name||"عميل")}</h2><p class="hint">${esc(_c.phone||"")} · ${_c.registered?"حساب مسجّل":"زائر"}</p></div><button id="cback" class="gray set-back">رجوع</button></div><div class="box cust-file">${custDetail(_c)}</div></div>`;
+   $("cback").onclick=()=>go("customers");
+  }else{custOpen=null}
+ }
+ if(!custOpen){
  $("view").innerHTML=`<div class="box"><div class="stat"><div>كل العملاء<b>${all.length}</b></div><div>مسجّلين (شارة زرقا)<b>${reg}</b></div><div>زوار<b>${all.length-reg}</b></div></div>
  <p class="hint" style="margin:10px 0 0">كل مشتري بيتضاف تلقائي من أول طلب (بدون تكرار حسب رقم الموبايل). الشارة الزرقا للي عمل حساب أو سجّل دخول من الموقع. إجمالي مشترياتهم: ${fmt(tot)} جنيه.</p></div>
  <div class="box"><div class="stbar"><input id="cq" placeholder="بحث بالاسم أو الموبايل أو الإيميل" value="${esc(custQ)}"><div class="stchips">${CH.map(c=>`<button class="stchip${custF===c[0]?" on":""}" type="button" data-cf="${c[0]}">${c[1]} <span class="cn">${c[2]}</span></button>`).join("")}<button class="sm gray" id="ccsv" type="button" style="width:auto;padding:7px 14px;border-radius:999px">تصدير CSV</button></div></div>
@@ -489,7 +497,8 @@ function custDraw(){
  </tbody></table></div>${list.length>shown.length?"<p class='hint'>أول 200 نتيجة، استخدم البحث.</p>":""}</div>`;
  $("cq").oninput=()=>{custQ=$("cq").value;const p=$("cq").selectionStart;custDraw();$("cq").focus();$("cq").setSelectionRange(p,p)};
  document.querySelectorAll("#view [data-cf]").forEach(b=>b.onclick=()=>{custF=b.dataset.cf;custDraw()});
- document.querySelectorAll("#view [data-c]").forEach(b=>b.onclick=async()=>{custOpen=custOpen===b.dataset.c?null:b.dataset.c;const c=custData.find(x=>x.key===custOpen);if(c&&c.user_id){const {data}=await sb.rpc("admin_wallet_ledger",{p_user:c.user_id});custLed[c.user_id]=data||[]}custDraw()});
+ }
+ document.querySelectorAll("#view [data-c]").forEach(b=>b.onclick=()=>{go("customers",b.dataset.c)});
  document.querySelectorAll("#view [data-wa]").forEach(b=>b.onclick=async()=>{const c=custData.find(x=>x.key===custOpen),amt=Number($("wamt").value),note=$("wnote").value.trim(),sign=b.dataset.wa==="add"?1:-1;if(!(amt>0))return flash("wmsg","اكتب مبلغ صحيح");if(!await uiConfirm((sign>0?"شحن ":"خصم ")+fmt(amt)+" جنيه "+(sign>0?"في":"من")+" محفظة "+(c.name||c.email)+"؟"))return;b.disabled=true;const {data,error}=await sb.rpc("admin_wallet_adjust",{p_user:c.user_id,p_amount:sign*amt,p_kind:sign>0?"topup":"adjust",p_note:note||(sign>0?"شحن من المتجر":"خصم من المتجر")});b.disabled=false;if(error)return flash("wmsg",error.message);c.balance=data.balance;const l=await sb.rpc("admin_wallet_ledger",{p_user:c.user_id});custLed[c.user_id]=l.data||[];custDraw();flash("wmsg","تم",true)});
  $("ccsv").onclick=()=>csv("customers-"+today()+".csv",[["الاسم","الموبايل","موبايل 2","الإيميل","المحافظة","العنوان","مسجّل","عدد الطلبات","إجمالي الشراء","رصيد الحساب / قسيمة الشراء"]].concat(list.map(c=>[c.name,c.phone,c.phone2||"",c.email||"",c.governorate||"",c.address||"",c.registered?"نعم":"لا",c.orders,c.total_spent,c.balance==null?"":c.balance])));
 }
@@ -594,6 +603,20 @@ V.legal=()=>{
  $("view").innerHTML=`<div class="box lg-intro"><div class="bh"><h3>الصفحات القانونية</h3><span class="bh-s">${Object.keys(LEGAL_N).filter(k=>setting("legal_"+k+"_on","")==="1").length} منشورة من ${Object.keys(LEGAL_N).length}</span></div><p class="hint">دي مسودات جاهزة بتعدّلها بنفسك. الأماكن اللي بين [[ ]] لازم تتملّى بمعلوماتك الحقيقية (مدة الاسترجاع، مدد التوصيل، بيانات التواصل). الصفحة ما بتتنشرش ولا بتظهر في الفوتر غير لما تشيل كل علامات [[ ]] وتفعّل "نشر". استخدم سطر يبدأ بـ "# " للعنوان الفرعي، وسطر فاضي بين الفقرات.</p></div>`+Object.keys(LEGAL_N).map(k=>{
   const saved=setting("legal_"+k+"_text",""),on=setting("legal_"+k+"_on","")==="1",txt=saved||LEGAL_T[k];
   return `<div class="box lg-card" data-lg="${k}"><div class="lg-head"><div class="lg-t"><h3>${LEGAL_N[k]}</h3><span class="lg-badge ${on?"on":"off"}">${on?"منشورة":"غير منشورة"}</span></div><div class="lg-meta"><span>${txt.length} حرف</span>${on?`<a class="lg-open" href="/legal/${k}" target="_blank">فتح الصفحة ↗</a>`:""}</div></div>${saved?"":'<p class="hint">ده قالب مسودة، لسه ما اتحفظش.</p>'}<textarea class="lg-ed" rows="12">${esc(txt)}</textarea><div class="lg-foot"><label class="lg-on"><input type="checkbox" class="lgon" ${on?"checked":""}> نشر الصفحة (رابط /legal/${k} وتظهر في الفوتر)</label><span class="lg-actions"><button class="lgsave">حفظ</button> <button class="sm gray lgreset">رجّع القالب</button> <span class="lgm"></span></span></div></div>`}).join("");
+ const _KS=Object.keys(LEGAL_N);
+ if(subKey&&LEGAL_N[subKey]){
+  const _in=$("view").querySelector(".lg-intro");if(_in)_in.remove();
+  document.querySelectorAll("#view .lg-card").forEach(c=>{if(c.dataset.lg!==subKey)c.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${LEGAL_N[subKey]}</h2><p class="hint">عدّل النص وانشره. الحفظ بيظهر للعملاء خلال 5 دقايق.</p></div><button id="lgb" class="gray set-back">رجوع</button></div>`);
+  $("lgb").onclick=()=>go("legal");
+ }else{
+  document.querySelectorAll("#view .lg-card").forEach(c=>{
+   const hd=c.querySelector(".lg-head");if(!hd)return;
+   hd.classList.add("lg-click");hd.title="افتح الصفحة";
+   hd.onclick=(e)=>{if(e.target.closest("a"))return;go("legal",c.dataset.lg)};
+   c.querySelectorAll(".lg-ed,.lg-foot").forEach(e=>e.remove());
+  });
+ }
  wire($("view"),".lgsave",b=>b.onclick=async()=>{
   const bx=b.closest("[data-lg]"),k=bx.dataset.lg,t=bx.querySelector("textarea").value.trim(),pub=bx.querySelector(".lgon").checked,m=bx.querySelector(".lgm");
   if(pub&&/\[\[/.test(t))return lgFl(m,"لسه فيه أماكن بين [[ ]] لازم تتملّى أو تتشال قبل النشر");
@@ -1304,6 +1327,7 @@ V.coupons=async()=>{
 /* ---------- settings ---------- */
 const stRow=s=>`<div class="row st-row" data-id="${esc(s.id)}" style="align-items:end"><div><label>الاسم</label><input class="sn" value="${esc(s.name)}"></div><div style="flex:0 0 70px;min-width:70px"><label>اللون</label><input class="sc" type="color" value="${esc(s.color)}"></div><div style="flex:0 0 80px;min-width:80px"><label>الترتيب</label><input class="so" type="number" value="${esc(s.sort_order)}"></div><div style="flex:0 0 130px;min-width:130px"><label><input class="sp" type="checkbox" ${s.counts_in_profit?"checked":""}>تُحسب في الأرباح</label></div><button class="sm red sdel" type="button">حذف</button></div>`;
 let setG=null;
+let subKey="";
 const SET_PHONE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
 V.settings=()=>{
  const sec=(t,h,fields)=>`<div class="box set-card"><div class="set-h"><h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}</div><div class="set-grid">${F(fields)}</div></div>`;
@@ -1356,3 +1380,11 @@ async function saveStatuses(){
  }catch(e){flash("stm","خطأ: "+e.message)}
 }
 start();
+window.addEventListener("hashchange",()=>{
+ const raw=location.hash.slice(1)||"home";const i=raw.indexOf("/");
+ const t=i<0?raw:raw.slice(0,i);let sk=i<0?"":raw.slice(i+1);
+ try{sk=decodeURIComponent(sk)}catch(e){}
+ if(!NAV.some(n=>n[0]===t))return;
+ if(t===tab&&sk===subKey)return;
+ go(t,sk);
+});
