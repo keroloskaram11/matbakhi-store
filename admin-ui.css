@@ -931,3 +931,9 @@ body.adm .am-bar>button{flex:0 0 auto;min-width:110px}
   body.adm .am-bar>button{width:100%}
   body.adm .am-list{max-height:360px;padding:10px}
 }
+
+body.adm #am_log{overflow-x:auto}
+body.adm #am_log table{table-layout:fixed;width:100%}
+body.adm #am_log td,body.adm #am_log th{white-space:normal;word-break:break-word}
+body.adm #am_log td:first-child,body.adm #am_log th:first-child{width:118px}
+body.adm #am_log td:nth-child(2),body.adm #am_log th:nth-child(2){width:78px}
