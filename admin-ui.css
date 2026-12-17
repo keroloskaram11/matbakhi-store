@@ -854,3 +854,7 @@ body.adm p.empty{margin:0;color:#94A3B8;font-size:13px}
   body.adm .an-sel{width:100%}
   body.adm .an-sel select{width:100%}
 }
+
+body.adm .box.compact{padding:14px 20px}
+body.adm .box.compact>.bh{margin-bottom:0}
+body.adm .box.compact p.empty{margin:2px 0 0}
