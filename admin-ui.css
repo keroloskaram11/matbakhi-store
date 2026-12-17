@@ -1312,3 +1312,30 @@ body.adm .lg-click:hover{background:#FAFBFD}
 body.adm .lg-click:hover h3{color:var(--primary)}
 body.adm .cust-file{padding:16px 18px}
 body.adm .cust-file .oact>div{padding:3px 0}
+
+/* ---------------- customer invoices ---------------- */
+body.adm .invrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;height:auto;padding:10px 12px;margin:0 0 8px;text-align:right;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:none;color:var(--ink);cursor:pointer}
+body.adm .invrow:hover{background:#FAFBFD;border-color:var(--primary)}
+body.adm .invrow .ir-d{grid-column:1/-1;font-size:12.5px;color:var(--ink-2);direction:ltr;text-align:right}
+body.adm .invrow .ir-n{font-weight:800;font-size:14px}
+body.adm .invrow .ir-t{font-weight:700;color:var(--primary);font-size:13.5px}
+body.adm .inv{padding:16px 16px 8px}
+body.adm .inv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+body.adm .inv-items{margin:6px 0 10px}
+body.adm .inv-l{display:grid;grid-template-columns:44px 1fr 56px 84px 92px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line-2)}
+body.adm .inv-l img,body.adm .inv-l .noimg{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#F1F5F9;display:block}
+body.adm .inv-n{font-size:13.5px;font-weight:600;line-height:1.5}
+body.adm .inv-q{font-size:12.5px;color:var(--ink-2);text-align:center}
+body.adm .inv-p{font-size:12.5px;color:var(--ink-2);text-align:left}
+body.adm .inv-t{font-size:13px;font-weight:700;text-align:left}
+body.adm .inv-kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+body.adm .inv-kv.tot{border-bottom:0;font-size:15px;font-weight:800}
+@media (max-width:560px){
+ body.adm .inv-l{grid-template-columns:40px 1fr auto;grid-template-areas:"i n t" "i q p";align-items:center;gap:2px 8px}
+ body.adm .inv-l img,body.adm .inv-l .noimg{grid-area:i;width:40px;height:40px}
+ body.adm .inv-n{grid-area:n}
+ body.adm .inv-q{grid-area:q;text-align:right}
+ body.adm .inv-p{grid-area:p;text-align:left}
+ body.adm .inv-t{grid-area:t;text-align:left;justify-self:end}
+ body.adm .inv-kv{font-size:14px}
+}

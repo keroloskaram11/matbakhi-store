@@ -475,7 +475,7 @@ V.customers=async()=>{
  custDraw()};
 function custOrders(c){return D.orders.filter(o=>(c.user_id&&o.user_id===c.user_id)||(c.phone&&normPh(o.phone)===normPh(c.phone)))}
 async function custDraw(){
- custOpen=subKey?decK(subKey):"";
+ custOpen=subKey?decK(String(subKey).split("/")[0]):"";
  const all=custData||[],q=custQ.trim().toLowerCase(),qd=q.replace(/\D/g,"");
  const list=all.filter(c=>(custF==="all"||(custF==="reg"?c.registered:!c.registered))&&(!q||(c.name||"").toLowerCase().includes(q)||(c.email||"").toLowerCase().includes(q)||(qd&&String(c.phone||"").includes(qd))));
  const reg=all.filter(c=>c.registered).length,tot=all.reduce((a,c)=>a+Number(c.total_spent||0),0);
@@ -484,7 +484,15 @@ async function custDraw(){
  if(custOpen){const _c=all.find(x=>x.key===custOpen);
   if(_c){
    if(_c.user_id&&!custLed[_c.user_id]){try{const {data}=await sb.rpc("admin_wallet_ledger",{p_user:_c.user_id});custLed[_c.user_id]=data||[]}catch(e){}}
+   const _oid=String(subKey).split("/").slice(1).join("/");
+   const _o=_oid?D.orders.find(y=>y.id===_oid):null;
+   if(_o){
+    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>فاتورة #${esc(_o.order_no)}</h2><p class="hint">${esc(_c.name||"")} · ${dtm(_o.order_date)}</p></div><button id="cback" class="gray set-back">رجوع لملف العميل</button></div>${invHTML(_o)}</div>`;
+    $("cback").onclick=()=>{go("customers",encK(_c.key))};
+    return;
+   }
    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>${esc(_c.name||"عميل")}</h2><p class="hint">${esc(_c.phone||"")} · ${_c.registered?"حساب مسجّل":"زائر"}</p></div><button id="cback" class="gray set-back">رجوع</button></div><div class="box cust-file">${custDetail(_c)}</div></div>`;
+   document.querySelectorAll("#view [data-oc]").forEach(b=>b.onclick=()=>{go("customers",encK(_c.key)+"/"+b.dataset.oc)});
    const _fi=$("view").querySelector(".cust-file .oact");if(_fi&&_fi.firstElementChild)_fi.firstElementChild.remove();
    $("cback").onclick=()=>{custOpen="";go("customers")};
   }else{custOpen=null}
@@ -505,6 +513,21 @@ async function custDraw(){
  $("ccsv").onclick=()=>csv("customers-"+today()+".csv",[["الاسم","الموبايل","موبايل 2","الإيميل","المحافظة","العنوان","مسجّل","عدد الطلبات","إجمالي الشراء","رصيد الحساب / قسيمة الشراء"]].concat(list.map(c=>[c.name,c.phone,c.phone2||"",c.email||"",c.governorate||"",c.address||"",c.registered?"نعم":"لا",c.orders,c.total_spent,c.balance==null?"":c.balance])));
 }
 
+function invHTML(x){
+ const s=stOf(x.status_id)||{},all=x.order_items||[],its=all.filter(i=>Number(i.unit_price)>=0),disc=all.filter(i=>Number(i.unit_price)<0);
+ const n=its.reduce((a,i)=>a+Number(i.qty),0),sub=its.reduce((a,i)=>a+Number(i.qty)*Number(i.unit_price),0);
+ return `<div class="box inv"><div class="inv-h"><div><b>طلب #${esc(x.order_no)}</b><div class="hint">${dtm(x.order_date)}</div></div><span class="stb" style="background:${esc(s.color||"#6b7280")}">${esc(s.name||"")}</span></div>
+ <div class="inv-items">${its.map(i=>`<div class="inv-l">${imgOf(i)?`<img src="${esc(imgOf(i))}" alt="" loading="lazy">`:`<span class="noimg"></span>`}<div class="inv-n">${esc(i.product_name)}</div><div class="inv-q" dir="ltr">×${esc(i.qty)}</div><div class="inv-p">${fmt(i.unit_price)} ج</div><div class="inv-t">${fmt(Number(i.qty)*Number(i.unit_price))} ج</div></div>`).join("")}</div>
+ ${disc.map(i=>`<div class="inv-kv"><span>${esc(i.product_name)}</span><b>${fmt(Number(i.qty)*Number(i.unit_price))} جنيه</b></div>`).join("")}
+ <div class="inv-kv"><span>عدد القطع</span><b>${n}</b></div>
+ <div class="inv-kv"><span>المجموع الجزئي</span><b>${fmt(sub)} جنيه</b></div>
+ <div class="inv-kv"><span>الشحن</span><b>${fmt(x.shipping_cost||0)} جنيه</b></div>
+ <div class="inv-kv tot"><span>الإجمالي</span><b>${fmt(x.total)} جنيه</b></div>
+ <div class="inv-kv"><span>طريقة الدفع</span><b>${esc(x.payment_method||"الدفع عند الاستلام")}</b></div>
+ <div class="inv-kv"><span>حالة الطلب</span><b>${esc(s.name||"-")}</b></div>
+ ${x.carrier?`<div class="inv-kv"><span>شركة الشحن</span><b>${esc(x.carrier)}</b></div>`:""}
+ <div class="inv-kv"><span>العنوان</span><b>${esc([x.governorate,x.address].filter(Boolean).join(" - ")||"-")}</b></div>
+ </div>`}
 function custDetail(c){
  const os=custOrders(c),led=custLed[c.user_id]||[],K2={topup:"شحن",refund:"استرجاع",adjust:"تعديل",spend:"دفع طلب"};
  return `<div class="oact" style="flex-direction:column;align-items:stretch;gap:8px">
@@ -512,8 +535,7 @@ function custDetail(c){
  <div>الموبايل: <span dir="ltr">${esc(c.phone||"-")}</span> | موبايل تاني: <span dir="ltr">${esc(c.phone2||"-")}</span></div>
  <div>الإيميل: <span dir="ltr">${esc(c.email||"-")}</span></div><div>العنوان: ${esc([c.governorate,c.address].filter(Boolean).join(" - ")||"-")}</div>
  <div>عدد الطلبات: <b>${c.orders}</b> | إجمالي الشراء: <b>${fmt(c.total_spent)} جنيه</b></div>
- <div>الأصناف اللي طلبها: ${(c.items&&c.items.length)?c.items.map(esc).join("، "):"-"}</div>
- <div><b>الطلبات:</b></div>${os.length?os.map(o=>`<div class="ord"><b>#${o.order_no}</b> ${dmy(o.created_at)} - ${esc((stOf(o.status_id)||{}).name||"")} - ${fmt(o.total)} جنيه${Number(o.wallet_used)>0?" (من الرصيد "+fmt(o.wallet_used)+")":""}${Number(o.voucher_used)>0?" (قسيمة "+fmt(o.voucher_used)+")":""}</div>`).join(""):"<div>-</div>"}
+ <div><b>فواتير العميل (${os.length})</b></div>${os.length?os.map(o=>`<button class="invrow" data-oc="${esc(o.id)}" type="button"><span class="ir-d">${dtm(o.order_date)}</span><span class="ir-n">طلب #${esc(o.order_no)}</span><span class="ir-t">${fmt(o.total)} ج</span></button>`).join(""):"<div>مفيش طلبات</div>"}
  ${c.registered?`<div class="box" style="margin:6px 0"><b>اللي العميل شايفه في حسابه</b><div>رصيد الحساب / قسيمة الشراء: <b>${fmt(c.balance)} جنيه</b></div>
  <div class="row"><input id="wamt" type="number" inputmode="decimal" placeholder="المبلغ"><input id="wnote" placeholder="ملاحظة (اختياري)"></div>
  <div class="row"><button class="sm" data-wa="add" type="button">شحن رصيد الحساب</button><button class="sm gray" data-wa="sub" type="button">خصم من المحفظة</button></div><p id="wmsg" class="msg"></p>
