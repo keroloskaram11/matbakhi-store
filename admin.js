@@ -18,6 +18,27 @@ window.uiConfirm=(msg,o)=>{o=o||{};return new Promise(res=>{
  ok.onclick=()=>done(true);no.onclick=()=>done(false);ov.onclick=e=>{if(e.target===ov)done(false)};
  setTimeout(()=>{try{ok.focus()}catch(_){}},40);
 })};
+window.uiPrompt=(msg,o)=>{o=o||{};return new Promise(res=>{
+ const ov=document.createElement("div");ov.className="ui-ov";
+ const dg=document.createElement("div");dg.className="ui-dlg ui-prm";dg.setAttribute("role","dialog");dg.setAttribute("aria-modal","true");
+ const h=document.createElement("h4");h.textContent=o.title||"إدخال قيمة";
+ const p=document.createElement("p");p.textContent=msg;
+ const inp=document.createElement("input");inp.type="text";inp.inputMode="decimal";inp.dir="ltr";inp.className="ui-inp";inp.autocomplete="off";
+ if(o.value!=null)inp.value=String(o.value);if(o.placeholder)inp.placeholder=o.placeholder;
+ const er=document.createElement("div");er.className="ui-perr";
+ const ac=document.createElement("div");ac.className="acts";
+ const no=document.createElement("button");no.type="button";no.className="no";no.textContent=o.cancel||"إلغاء";
+ const ok=document.createElement("button");ok.type="button";ok.className="ok";ok.textContent=o.ok||"تأكيد";
+ ac.append(no,ok);dg.append(h,p,inp,er,ac);ov.append(dg);document.body.appendChild(ov);
+ requestAnimationFrame(()=>{ov.classList.add("on");try{inp.focus();inp.select()}catch(_){}});
+ let closed=false;const done=v=>{if(closed)return;closed=true;ov.classList.remove("on");document.removeEventListener("keydown",key);setTimeout(()=>ov.remove(),180);res(v)};
+ const norm=()=>String(inp.value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,\s]/g,".");
+ const submit=()=>{const raw=norm();if(raw===""){er.textContent="اكتب قيمة";return}if(!/^\d+(\.\d+)?$/.test(raw)){er.textContent="أرقام فقط";return}done(Number(raw))};
+ const key=e=>{if(e.key==="Escape"){e.preventDefault();done(null)}else if(e.key==="Enter"){e.preventDefault();submit()}};
+ document.addEventListener("keydown",key);
+ ok.onclick=submit;no.onclick=()=>done(null);ov.onclick=e=>{if(e.target===ov)done(null)};
+ inp.oninput=()=>{er.textContent=""};
+})};
 })();
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=i=>document.getElementById(i);
@@ -99,28 +120,47 @@ V.payments=async function(){const v=$("view");v.innerHTML='<div class="box skel"
  const [c,st,pl]=await Promise.all([sb.rpc("pay_cfg_get"),sb.rpc("pay_secret_status"),sb.rpc("pay_list",{})]);
  if(c.error)return v.innerHTML='<div class="box msg">'+esc(c.error.message)+'</div>';
  const cf=c.data||{},ss=st.data||{},rows=pl.data||[],origin=location.origin;
- const sec=(id,label)=>`<label>${label} ${ss[id]?'<span class="pill" style="background:#16a34a">محفوظ</span>':'<span class="pill" style="background:#6b7280">غير مضاف</span>'}</label><input type="password" autocomplete="off" id="ps_${id}" placeholder="${ss[id]?"اتركه فاضي لو مش عايز تغيّره":"الصق القيمة هنا"}">`;
+ const sec=(id,label)=>`<div class="fld secf"><label>${label} ${ss[id]?'<span class="pill" style="background:#16a34a">محفوظ</span>':'<span class="pill" style="background:#94A3B8">غير مضاف</span>'}</label><input type="password" autocomplete="off" id="ps_${id}" placeholder="${ss[id]?"اتركه فاضي لو مش عايز تغيّره":"الصق القيمة هنا"}"></div>`;
  const tg=(id,label,on)=>`<label class="tgl"><input type="checkbox" id="${id}" ${on?"checked":""}> ${label}</label>`;
  const stc={paid:["مدفوع","#16a34a"],pending:["بانتظار","#d97706"],failed:["فشل","#dc2626"]};
- v.innerHTML=`<div class="box"><h3>Paymob (بطاقة / محفظة موبايل / valU / Apple Pay)</h3>
- <p class="hint">أنشئ حسابك في Paymob بنفسك، وبعدين الصق المفاتيح هنا (بتتحفظ مشفّرة ومحدش بيشوفها تاني). التفعيل تلقائي بعد الحفظ.</p>
- ${tg("pm_on","تفعيل Paymob",cf.paymob_enabled)}${tg("pm_sb","وضع تجريبي (Sandbox): استعمل مفاتيح Test وأرقام Integration الـ Test",cf.paymob_sandbox)}
- <div class="row"><div><label>Integration ID للبطاقة</label><input id="pm_card" dir="ltr" value="${esc(cf.paymob_card_id||"")}"></div><div><label>Integration ID للمحفظة</label><input id="pm_wallet" dir="ltr" value="${esc(cf.paymob_wallet_id||"")}"></div></div>
- <div class="row"><div><label>Integration ID لـ valU</label><input id="pm_valu" dir="ltr" value="${esc(cf.paymob_valu_id||"")}"></div><div><label>Integration ID لـ Apple Pay</label><input id="pm_ap" dir="ltr" value="${esc(cf.paymob_applepay_id||"")}"></div></div>
- ${sec("paymob_secret_key","Secret Key")}${sec("paymob_public_key","Public Key")}${sec("paymob_hmac","HMAC Secret")}${sec("paymob_api_key","API Key (اختياري)")}
- <p class="hint">رابط الإشعار (Webhook) بيتبعت تلقائي مع كل عملية: <span dir="ltr">${origin}/api/pay/paymob-webhook</span>. الوضع التجريبي في Paymob بيتحدد بنوع المفاتيح والـ Integration IDs (Test أو Live)، والتبديل بيتم هنا بتغيير القيم.</p></div>
- <div class="box"><h3>OPay</h3>${tg("op_on","تفعيل OPay",cf.opay_enabled)}${tg("op_sb","وضع تجريبي (Sandbox)",cf.opay_sandbox)}
- <label>Merchant ID</label><input id="op_mid" dir="ltr" value="${esc(cf.opay_merchant_id||"")}">${sec("opay_public_key","Public Key")}${sec("opay_secret_key","Secret Key")}
- <p class="hint">رابط الاستدعاء (Callback) بيتبعت تلقائي: <span dir="ltr">${origin}/api/pay/opay-callback</span></p></div>
- <button id="paysave">حفظ إعدادات الدفع</button> <span id="paym"></span>
- <p class="hint">طرق الدفع الأونلاين مش بتظهر للعملاء إلا لما تكون مفعّلة ومفاتيحها محفوظة. أي دفع أونلاين بيتأكد بس من إشعار موقّع من الشركة، ومفيش حاجة بتتعلّم مدفوعة بدون كده.</p>
- <div class="box"><h3>عمليات الدفع الأونلاين</h3>${rows.length?rows.map(r=>`<div class="prow2"><div><b>${esc(r.provider==="paymob"?"Paymob":"OPay")}</b> - ${esc(r.method||"")} ${r.sandbox?'<span class="chip">تجريبي</span>':""}<br><small dir="ltr">${esc(dtm(r.created_at))} | ${esc(r.provider_txn||r.provider_ref||"")}</small></div><div><b>${fmt(r.amount)} جنيه</b> <span class="pill" style="background:${(stc[r.status]||stc.pending)[1]}">${(stc[r.status]||stc.pending)[0]}</span>${Number(r.refunded)>0?`<br><small>مردود: ${fmt(r.refunded)}</small>`:""}${r.status==="paid"&&Number(r.amount)-Number(r.refunded||0)>0?`<br><button class="sm red" data-rf="${esc(r.id)}" data-left="${Number(r.amount)-Number(r.refunded||0)}" type="button">رد مبلغ</button>`:""}</div></div>`).join(""):"<p>لا توجد عمليات بعد</p>"}</div>`;
+ const pOn=!!cf.paymob_enabled,oOn=!!cf.opay_enabled;
+ const ops=rows.map(r=>{const sc=stc[r.status]||stc.pending,left=Number(r.amount)-Number(r.refunded||0);
+  return `<div class="opc"><div class="oc-h"><b class="oc-p">${esc(r.provider==="paymob"?"Paymob":"OPay")}</b><span class="oc-m">${esc(r.method||"")}</span>${r.sandbox?'<span class="chip">تجريبي</span>':''}<span class="oc-d" dir="ltr">${esc(dtm(r.created_at))}</span></div>
+  <div class="oc-b"><span class="oc-amt">${fmt(r.amount)} <small>جنيه</small></span><span class="pill" style="background:${sc[1]}">${sc[0]}</span>${Number(r.refunded)>0?`<span class="oc-rf">مردود: ${fmt(r.refunded)}</span>`:''}</div>
+  <div class="oc-f"><span class="oc-ref" dir="ltr">${esc(r.provider_txn||r.provider_ref||"—")}</span>${r.status==="paid"&&left>0?`<button class="sm red" data-rf="${esc(r.id)}" data-left="${left}" type="button">رد مبلغ</button>`:''}</div></div>`}).join("");
+ v.innerHTML=`<div class="box">
+  <div class="phead"><div><h3>الدفع الأونلاين</h3><p class="ph-sub">مفاتيح الشركتين بتتحفظ مشفّرة ومحدش بيشوفها تاني. أي دفع أونلاين بيتأكد بس من إشعار موقّع من الشركة.</p></div>
+   <div class="pchips"><span class="pill" style="background:${pOn?"#16a34a":"#94A3B8"}">Paymob ${pOn?"مفعّل":"متوقف"}</span><span class="pill" style="background:${oOn?"#16a34a":"#94A3B8"}">OPay ${oOn?"مفعّل":"متوقف"}</span></div></div>
+  <div class="prov"><div class="prov-h"><b>Paymob</b><span class="prov-d">بطاقة / محفظة موبايل / valU / Apple Pay</span><span class="pill" style="background:${pOn?"#16a34a":"#94A3B8"}">${pOn?"مفعّل":"متوقف"}</span></div>
+   <div class="prov-b">
+    <div class="swrow">${tg("pm_on","تفعيل Paymob",cf.paymob_enabled)}${tg("pm_sb","وضع تجريبي (Sandbox)",cf.paymob_sandbox)}</div>
+    <div class="set-grid">
+     <div class="fld"><label>Integration ID للبطاقة</label><input id="pm_card" dir="ltr" value="${esc(cf.paymob_card_id||"")}"></div>
+     <div class="fld"><label>Integration ID للمحفظة</label><input id="pm_wallet" dir="ltr" value="${esc(cf.paymob_wallet_id||"")}"></div>
+     <div class="fld"><label>Integration ID لـ valU</label><input id="pm_valu" dir="ltr" value="${esc(cf.paymob_valu_id||"")}"></div>
+     <div class="fld"><label>Integration ID لـ Apple Pay</label><input id="pm_ap" dir="ltr" value="${esc(cf.paymob_applepay_id||"")}"></div>
+    </div>
+    <div class="set-grid secg">${sec("paymob_secret_key","Secret Key")}${sec("paymob_public_key","Public Key")}${sec("paymob_hmac","HMAC Secret")}${sec("paymob_api_key","API Key (اختياري)")}</div>
+    <p class="hint">رابط الإشعار (Webhook) بيتبعت تلقائي مع كل عملية: <span dir="ltr">${origin}/api/pay/paymob-webhook</span>. الوضع التجريبي في Paymob بيتحدد بنوع المفاتيح والـ Integration IDs (Test أو Live)، والتبديل بيتم هنا بتغيير القيم.</p>
+   </div></div>
+  <div class="prov"><div class="prov-h"><b>OPay</b><span class="prov-d">محفظة إلكترونية</span><span class="pill" style="background:${oOn?"#16a34a":"#94A3B8"}">${oOn?"مفعّل":"متوقف"}</span></div>
+   <div class="prov-b">
+    <div class="swrow">${tg("op_on","تفعيل OPay",cf.opay_enabled)}${tg("op_sb","وضع تجريبي (Sandbox)",cf.opay_sandbox)}</div>
+    <div class="set-grid"><div class="fld"><label>Merchant ID</label><input id="op_mid" dir="ltr" value="${esc(cf.opay_merchant_id||"")}"></div></div>
+    <div class="set-grid secg">${sec("opay_public_key","Public Key")}${sec("opay_secret_key","Secret Key")}</div>
+    <p class="hint">رابط الاستدعاء (Callback) بيتبعت تلقائي: <span dir="ltr">${origin}/api/pay/opay-callback</span></p>
+   </div></div>
+  <p class="hint">طرق الدفع الأونلاين مش بتظهر للعملاء إلا لما تكون مفعّلة ومفاتيحها محفوظة. مفيش حاجة بتتعلّم مدفوعة بدون إشعار موقّع.</p>
+  <div class="savebar"><button id="paysave">حفظ إعدادات الدفع</button><span id="paym" class="msg"></span></div>
+ </div>
+ <div class="box"><div class="phead"><div><h3>عمليات الدفع الأونلاين</h3><p class="ph-sub">${rows.length?rows.length+" عملية مسجّلة، الأحدث فوق.":"لسه مفيش عمليات."}</p></div></div>
+  ${rows.length?`<div class="oplist">${ops}</div>`:'<p class="hint">لا توجد عمليات بعد</p>'}</div>`;
  const setS=async(id)=>{const val=$("ps_"+id).value.trim();if(!val)return;const {error}=await sb.rpc("pay_secret_set",{p_name:id,p_value:val});if(error)throw error};
  $("paysave").onclick=async()=>{flash("paym","جاري الحفظ...",true);try{
   const {error}=await sb.rpc("pay_cfg_save",{p:{paymob_enabled:$("pm_on").checked,paymob_sandbox:$("pm_sb").checked,paymob_card_id:$("pm_card").value,paymob_wallet_id:$("pm_wallet").value,paymob_valu_id:$("pm_valu").value,paymob_applepay_id:$("pm_ap").value,opay_enabled:$("op_on").checked,opay_sandbox:$("op_sb").checked,opay_merchant_id:$("op_mid").value}});if(error)throw error;
   for(const id of ["paymob_secret_key","paymob_public_key","paymob_hmac","paymob_api_key","opay_public_key","opay_secret_key"])await setS(id);
   toast("تم حفظ إعدادات الدفع");V.payments()}catch(e){flash("paym","خطأ: "+(e.message||e))}};
- v.querySelectorAll("[data-rf]").forEach(b=>b.onclick=async()=>{const left=Number(b.dataset.left),a=Number(String(prompt("المبلغ المراد رده (جنيه). الحد الأقصى "+left+":",left)||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));if(!(a>0))return;if(!await uiConfirm("تأكيد رد "+a+" جنيه للعميل؟ العملية مش بترجع."))return;b.disabled=true;
+ v.querySelectorAll("[data-rf]").forEach(b=>b.onclick=async()=>{const left=Number(b.dataset.left),a=Number(await uiPrompt("المبلغ المراد رده (جنيه). الحد الأقصى "+fmt(left)+":",{title:"رد مبلغ",value:left}));if(!(a>0))return;if(a>left)return uiToast("الحد الأقصى "+fmt(left)+" جنيه");if(!await uiConfirm("تأكيد رد "+fmt(a)+" جنيه للعميل؟ العملية مش بترجع."))return;b.disabled=true;
   try{const {data}=await sb.auth.getSession();const r=await fetch("/api/pay/refund",{method:"POST",headers:{Authorization:"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({payment_id:b.dataset.rf,amount:a})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);toast("تم رد المبلغ");V.payments()}catch(e){uiToast(e.message);b.disabled=false}});
 };
 V.wallet=async function(){const v=$("view");v.innerHTML='<div class="box skel"></div><div class="box skel"></div>';
@@ -601,7 +641,12 @@ IC.lpages='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 V.lpages=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
  const {data:rows,error}=await sb.from("landing_pages").select("id,slug,title,published,updated_at").order("updated_at",{ascending:false});
  if(error){v.innerHTML='<div class="box">خطأ: '+esc(error.message)+'</div>';return}
- v.innerHTML='<div class="box"><h3>صفحات الهبوط</h3><p class="hint">اعمل صفحة عرض لمنتجات أو حملة بدون كود: بانر، نص، منتجات من المتجر، وزر. الصفحة بتظهر على الرابط /lp/اسم-الصفحة بعد ما تنشرها (خلال 5 دقايق بسبب التخزين المؤقت).</p><button id="lp_new" type="button">صفحة جديدة</button></div><div class="box"><table><tr><th>الصفحة</th><th>الرابط</th><th>الحالة</th><th></th></tr>'+((rows||[]).map(r=>'<tr><td>'+esc(r.title)+'</td><td dir="ltr">/lp/'+esc(r.slug)+'</td><td>'+(r.published?"منشورة":"مسودة")+'</td><td><button class="sm" data-e="'+r.id+'" type="button">تعديل</button> '+(r.published?'<a class="sm" target="_blank" href="/lp/'+esc(r.slug)+'">فتح</a> ':'')+'<button class="sm red" data-d="'+r.id+'" type="button">حذف</button></td></tr>').join("")||'<tr><td colspan="4" class="hint">لسه مفيش صفحات.</td></tr>')+'</table></div>';
+ const L=(rows||[]);
+ v.innerHTML='<div class="box"><div class="phead"><div><h3>صفحات الهبوط</h3><p class="ph-sub">صفحة عرض لمنتجات أو حملة بدون كود: بانر، نص، منتجات من المتجر، وزر. بتظهر على /lp/اسم-الصفحة بعد النشر (خلال 5 دقايق بسبب التخزين المؤقت).</p></div><button id="lp_new" type="button">صفحة جديدة</button></div></div><div class="box">'+
+  (L.length?'<div class="scroll"><table class="stbl wtbl wlp"><thead><tr><th>الصفحة</th><th>الرابط</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+
+   L.map(r=>'<tr><td><b>'+esc(r.title)+'</b>'+(r.updated_at?'<div class="hint" dir="ltr">'+esc(new Date(r.updated_at).toLocaleDateString("en-GB"))+'</div>':'')+'</td><td dir="ltr"><span class="mono">/lp/'+esc(r.slug)+'</span></td><td><span class="pill" style="background:'+(r.published?"#16a34a":"#94A3B8")+'">'+(r.published?"منشورة":"مسودة")+'</span></td><td><div class="acts">'+
+    '<button class="sm" data-e="'+r.id+'" type="button">تعديل</button>'+(r.published?'<a class="sm" target="_blank" href="/lp/'+esc(r.slug)+'">فتح</a>':'')+'<button class="sm red" data-d="'+r.id+'" type="button">حذف</button></div></td></tr>').join("")+
+   '</tbody></table></div>':'<p class="hint">لسه مفيش صفحات.</p>')+'</div>';
  $("lp_new").onclick=()=>edit(null);
  v.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>edit(b.dataset.e));
  v.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!await uiConfirm("حذف الصفحة نهائيا؟"))return;const {error}=await sb.from("landing_pages").delete().eq("id",b.dataset.d);if(error)return uiToast(error.message);V.lpages()});
@@ -610,14 +655,17 @@ V.lpages=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
   const names={};const ids=[...new Set(pg.blocks.filter(b=>b.t==="products").flatMap(b=>b.ids||[]))];
   if(ids.length){const {data}=await sb.from("products").select("id,name").in("id",ids);(data||[]).forEach(p=>names[p.id]=p.name)}
   const TN={hero:"بانر رئيسي",text:"نص",products:"منتجات",cta:"زر دعوة"};
-  const fld=(i,k,l,ph,area)=>'<label>'+l+'</label>'+(area?'<textarea data-i="'+i+'" data-k="'+k+'" rows="4" style="width:100%">'+esc(pg.blocks[i][k]||"")+'</textarea>':'<input data-i="'+i+'" data-k="'+k+'" value="'+esc(pg.blocks[i][k]||"")+'" placeholder="'+(ph||"")+'">');
-  const draw=()=>{v.innerHTML='<div class="box"><h3>'+(id?"تعديل الصفحة":"صفحة جديدة")+'</h3><label>العنوان</label><input id="lp_t" value="'+esc(pg.title)+'" maxlength="120"><label>الرابط (حروف إنجليزي صغيرة وأرقام وشرطة)</label><input id="lp_s" dir="ltr" value="'+esc(pg.slug)+'" maxlength="60" placeholder="ramadan-offers"><label>وصف للبحث (اختياري)</label><input id="lp_d" value="'+esc(pg.seo_desc||"")+'" maxlength="200"><label><input type="checkbox" id="lp_p" '+(pg.published?"checked":"")+'> منشورة</label></div>'+
-   pg.blocks.map((b,i)=>'<div class="box"><div class="row"><b style="flex:1">'+TN[b.t]+' ('+(i+1)+')</b><button class="sm gray" data-up="'+i+'" type="button">فوق</button><button class="sm gray" data-dn="'+i+'" type="button">تحت</button><button class="sm red" data-rm="'+i+'" type="button">حذف</button></div>'+
-    (b.t==="hero"?fld(i,"title","العنوان")+fld(i,"sub","سطر فرعي")+fld(i,"image","رابط صورة الخلفية (اختياري، https)","https://")+fld(i,"btn","نص الزر")+fld(i,"link","رابط الزر (مثال /products أو /c/اسم-القسم)"):
+  const fld=(i,k,l,ph,area)=>'<div class="fld'+(area?' wide':'')+'"><label>'+l+'</label>'+(area?'<textarea data-i="'+i+'" data-k="'+k+'" rows="4">'+esc(pg.blocks[i][k]||"")+'</textarea>':'<input data-i="'+i+'" data-k="'+k+'" value="'+esc(pg.blocks[i][k]||"")+'" placeholder="'+(ph||"")+'">')+'</div>';
+  const draw=()=>{v.innerHTML='<div class="box"><div class="phead"><div><h3>'+(id?"تعديل الصفحة":"صفحة جديدة")+'</h3><p class="ph-sub">العنوان والرابط ووصف البحث، وبعدهم أقسام الصفحة بالترتيب.</p></div>'+(pg.published?'<span class="pill" style="background:#16a34a">منشورة</span>':'<span class="pill" style="background:#94A3B8">مسودة</span>')+'</div>'+
+   '<div class="set-grid"><div class="fld"><label>العنوان</label><input id="lp_t" value="'+esc(pg.title)+'" maxlength="120"></div><div class="fld"><label>الرابط (حروف إنجليزي صغيرة وأرقام وشرطة)</label><input id="lp_s" dir="ltr" value="'+esc(pg.slug)+'" maxlength="60" placeholder="ramadan-offers"></div><div class="fld wide"><label>وصف للبحث (اختياري)</label><input id="lp_d" value="'+esc(pg.seo_desc||"")+'" maxlength="200"></div><div class="fld wide"><label class="tgl"><input type="checkbox" id="lp_p" '+(pg.published?"checked":"")+'> منشورة</label></div></div></div>'+
+   (pg.blocks.length?pg.blocks.map((b,i)=>'<div class="box blk"><div class="blk-h"><span class="blk-n">'+(i+1)+'</span><b>'+TN[b.t]+'</b><div class="blk-a"><button class="sm gray" data-up="'+i+'" type="button">فوق</button><button class="sm gray" data-dn="'+i+'" type="button">تحت</button><button class="sm red" data-rm="'+i+'" type="button">حذف</button></div></div>'+
+    '<div class="set-grid">'+(b.t==="hero"?fld(i,"title","العنوان")+fld(i,"sub","سطر فرعي")+fld(i,"btn","نص الزر")+fld(i,"link","رابط الزر (مثال /products أو /c/اسم-القسم)")+fld(i,"image","رابط صورة الخلفية (اختياري، https)","https://"):
      b.t==="text"?fld(i,"title","عنوان (اختياري)")+fld(i,"body","النص (سطر فاضي بين الفقرات)","",1):
      b.t==="cta"?fld(i,"title","النص")+fld(i,"btn","نص الزر")+fld(i,"link","رابط الزر"):
-     fld(i,"title","عنوان القسم (اختياري)")+'<div>'+(b.ids||[]).map((x,j)=>'<span class="pill" style="display:inline-block;margin:3px;padding:3px 10px;background:#eee;border-radius:12px">'+esc(names[x]||x)+' <a href="#" data-pr="'+i+':'+j+'">x</a></span>').join("")+'</div><div class="row"><input data-ps="'+i+'" placeholder="ابحث باسم المنتج للإضافة"><button class="sm" data-pb="'+i+'" type="button">بحث</button></div><div data-pres="'+i+'"></div>')+'</div>').join("")+
-   '<div class="box"><div class="row">'+Object.keys(TN).map(k=>'<button class="sm gray" data-add="'+k+'" type="button">إضافة '+TN[k]+'</button>').join(" ")+'</div></div><div class="box"><button id="lp_save" type="button">حفظ</button> <button class="gray" id="lp_back" type="button">رجوع</button> <span id="lp_m" class="msg"></span></div>';
+     fld(i,"title","عنوان القسم (اختياري)"))+'</div>'+
+    (b.t==="products"?'<div class="pills">'+((b.ids||[]).map((x,j)=>'<span class="pill" style="background:#F1F5F9;color:#334155">'+esc(names[x]||x)+' <a href="#" data-pr="'+i+':'+j+'">×</a></span>').join("")||'<span class="hint">مفيش منتجات مضافة</span>')+'</div><div class="row"><input data-ps="'+i+'" placeholder="ابحث باسم المنتج للإضافة"><button class="sm" data-pb="'+i+'" type="button">بحث</button></div><div data-pres="'+i+'"></div>':"")+
+    '</div>').join(""):'<div class="box"><p class="hint">مفيش أقسام لسه. ضيف أول قسم من تحت.</p></div>')+
+   '<div class="box"><h4>إضافة قسم</h4><div class="row">'+Object.keys(TN).map(k=>'<button class="sm gray" data-add="'+k+'" type="button">+ '+TN[k]+'</button>').join(" ")+'</div></div><div class="box"><div class="savebar"><button id="lp_save" type="button">حفظ</button> <button class="gray" id="lp_back" type="button">رجوع</button> <span id="lp_m" class="msg"></span></div></div>';
    const sync=()=>{pg.title=$("lp_t").value;pg.slug=$("lp_s").value.trim();pg.seo_desc=$("lp_d").value;pg.published=$("lp_p").checked;v.querySelectorAll("[data-i]").forEach(el=>{pg.blocks[+el.dataset.i][el.dataset.k]=el.value})};
    v.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{sync();pg.blocks.push({t:b.dataset.add,ids:[]});draw()});
    v.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{sync();pg.blocks.splice(+b.dataset.rm,1);draw()});
@@ -631,19 +679,20 @@ V.lpages=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
     const q=id?sb.from("landing_pages").update(row).eq("id",id):sb.from("landing_pages").insert(row).select("id").single();const {data,error}=await q;
     if(error)return flash("lp_m",error.code==="23505"?"الرابط ده مستخدم":"خطأ: "+error.message);if(!id&&data)id=data.id;flash("lp_m","تم الحفظ"+(pg.published?" (بتظهر للزوار خلال 5 دقايق)":""),true)}};
   draw()}};
-
 IC.devtool='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>';
 V.devtool=async()=>{const v=$("view");v.innerHTML='<div class="box skel"></div>';
  const ST={new:"جديدة",in_progress:"قيد التنفيذ",preview_ready:"المعاينة جاهزة",approved:"تمت الموافقة",published:"منشورة",rolled_back:"اتراجع عنها",rejected:"مرفوضة"};
+ const STC={new:"#94A3B8",in_progress:"#0EA5E9",preview_ready:"#D97706",approved:"#16A34A",published:"#16A34A",rolled_back:"#64748B",rejected:"#DC2626"};
  const {data,error}=await sb.rpc("dev_list");if(error){v.innerHTML='<div class="box">خطأ: '+esc(error.message)+'</div>';return}
  const T=data.tickets||[],A=data.audit||[];const fm=x=>new Date(x).toLocaleString("en-GB");
- v.innerHTML='<div class="box"><h3>المطور الذكي</h3><p class="hint">اكتب طلب تعديل أو إصلاح. الطلب بيتسجل كتذكرة، والتنفيذ بيتم على نسخة معاينة منفصلة، وبتتعرض عليك. مفيش حاجة بتتنشر في المتجر غير بعد ما تضغط "موافقة" على المعاينة، وممكن التراجع بعد النشر. كل خطوة بتتسجل في السجل.</p><label>عنوان الطلب</label><input id="dv_t" maxlength="150"><label>تفاصيل الطلب</label><textarea id="dv_r" rows="4" style="width:100%" maxlength="3000"></textarea><div class="row"><button id="dv_s" type="button">إرسال الطلب</button> <button class="gray" id="dv_sc" type="button">فحص شامل للقراءة فقط</button> <span id="dv_m" class="msg"></span></div><div id="dv_scan" class="hint"></div></div>'+
- '<div class="box"><h4>التذاكر</h4>'+(T.length?'<table><tr><th>#</th><th>الطلب</th><th>الحالة</th><th>المعاينة</th><th></th></tr>'+T.map(t=>'<tr><td>'+t.id+'</td><td><b>'+esc(t.title)+'</b><div class="hint">'+esc(t.request)+'</div>'+(t.notes?'<div class="hint">ملاحظات: '+esc(t.notes)+'</div>':'')+'</td><td>'+ST[t.status]+'</td><td>'+(t.preview_url&&/^https:\/\//.test(t.preview_url)?'<a target="_blank" rel="noopener" href="'+esc(t.preview_url)+'">فتح المعاينة</a>':"-")+'</td><td>'+(t.status==="preview_ready"?'<button class="sm" data-a="approve:'+t.id+'" type="button">موافقة على النشر</button> ':"")+(["new","in_progress","preview_ready","rolled_back"].includes(t.status)&&t.status!=="rolled_back"?'<button class="sm gray" data-a="reject:'+t.id+'" type="button">رفض</button>':"")+(t.status==="published"?'<button class="sm red" data-a="rollback:'+t.id+'" type="button">تراجع</button>':"")+'</td></tr>').join("")+'</table>':'<p class="hint">لسه مفيش تذاكر.</p>')+'</div>'+
- '<div class="box"><h4>سجل العمليات</h4>'+(A.length?'<table><tr><th>الوقت</th><th>النوع</th><th>التفاصيل</th></tr>'+A.map(a=>'<tr><td>'+esc(fm(a.t))+'</td><td>'+esc({create:"طلب جديد",approve:"موافقة",reject:"رفض",rollback:"تراجع",scan:"فحص"}[a.k]||a.k)+'</td><td>'+esc((a.ticket?"#"+a.ticket+" ":"")+(a.x||""))+'</td></tr>').join("")+'</table>':'<p class="hint">فاضي.</p>')+'</div>';
+ v.innerHTML='<div class="box"><div class="phead"><div><h3>المطور الذكي</h3><p class="ph-sub">اكتب طلب تعديل أو إصلاح. الطلب بيتسجل كتذكرة، والتنفيذ بيتم على نسخة معاينة منفصلة، ومفيش حاجة بتتنشر غير بعد موافقتك على المعاينة.</p></div></div>'+
+  '<div class="set-grid"><div class="fld wide"><label>عنوان الطلب</label><input id="dv_t" maxlength="150" placeholder="مثال: تعديل نص صفحة الشحن"></div><div class="fld wide"><label>تفاصيل الطلب</label><textarea id="dv_r" rows="4" maxlength="3000" placeholder="اكتب المطلوب بالتفصيل"></textarea></div></div>'+
+  '<div class="savebar"><button id="dv_s" type="button">إرسال الطلب</button> <button class="gray" id="dv_sc" type="button">فحص شامل للقراءة فقط</button> <span id="dv_m" class="msg"></span></div><div id="dv_scan" class="scan"></div></div>'+
+ '<div class="box"><div class="phead"><div><h4>التذاكر</h4><p class="ph-sub">'+T.length+' تذكرة مسجّلة.</p></div></div>'+(T.length?'<div class="tkl">'+T.map(t=>'<div class="tkt"><div class="tk-h"><span class="tk-n">#'+t.id+'</span><span class="pill" style="background:'+(STC[t.status]||"#64748B")+'">'+ST[t.status]+'</span>'+(t.preview_url&&/^https:\/\//.test(t.preview_url)?'<a class="tk-pv" target="_blank" rel="noopener" href="'+esc(t.preview_url)+'">فتح المعاينة</a>':'')+'</div><div class="tk-b"><b>'+esc(t.title)+'</b><p>'+esc(t.request)+'</p>'+(t.notes?'<p class="hint">ملاحظات: '+esc(t.notes)+'</p>':'')+'</div><div class="tk-f">'+(t.status==="preview_ready"?'<button class="sm" data-a="approve:'+t.id+'" type="button">موافقة على النشر</button>':'')+(["new","in_progress","preview_ready"].includes(t.status)?'<button class="sm gray" data-a="reject:'+t.id+'" type="button">رفض</button>':'')+(t.status==="published"?'<button class="sm red" data-a="rollback:'+t.id+'" type="button">تراجع</button>':'')+'</div></div>').join("")+'</div>':'<p class="hint">لسه مفيش تذاكر.</p>')+'</div>'+
+ '<div class="box"><div class="phead"><div><h4>سجل العمليات</h4><p class="ph-sub">'+A.length+' حركة مسجّلة.</p></div></div>'+(A.length?'<div class="scroll"><table class="stbl wtbl wda"><thead><tr><th>الوقت</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>'+A.map(a=>'<tr><td dir="ltr">'+esc(fm(a.t))+'</td><td>'+esc({create:"طلب جديد",approve:"موافقة",reject:"رفض",rollback:"تراجع",scan:"فحص"}[a.k]||a.k)+'</td><td>'+esc((a.ticket?"#"+a.ticket+" ":"")+(a.x||""))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="hint">فاضي.</p>')+'</div>';
  $("dv_s").onclick=async()=>{const t=$("dv_t").value.trim(),r=$("dv_r").value.trim();if(t.length<3||!r)return flash("dv_m","اكتب العنوان والتفاصيل");const {error}=await sb.rpc("dev_new",{p_title:t,p_request:r});if(error)return flash("dv_m","خطأ: "+error.message);V.devtool()};
- $("dv_sc").onclick=async()=>{$("dv_scan").textContent="بيفحص...";const {data:s,error}=await sb.rpc("dev_scan");if(error){$("dv_scan").textContent="خطأ: "+error.message;return}const L={products_total:"إجمالي المنتجات",listed:"المنتجات الظاهرة",without_image:"من غير صورة",without_description:"من غير وصف",price_one_pound:"سعرها 1 جنيه",sale_above_price:"سعر الخصم أعلى من السعر",out_of_stock:"نفدت الكمية",categories_empty:"أقسام فاضية",orders_total:"إجمالي الطلبات",legal_pages_on:"صفحات قانونية مفعلة",gemini_on:"Gemini (1=شغال)",bosta_enabled:"بوسطة مفعلة"};$("dv_scan").innerHTML='<b>نتيجة الفحص (قراءة فقط، مفيش حاجة اتغيرت):</b><table>'+Object.keys(L).map(k=>'<tr><td>'+L[k]+'</td><td>'+esc(String(s[k]))+'</td></tr>').join("")+'</table>'};
+ $("dv_sc").onclick=async()=>{$("dv_scan").innerHTML="<p class=\"hint\">بيفحص...</p>";const {data:s,error}=await sb.rpc("dev_scan");if(error){$("dv_scan").innerHTML="<p class=\"hint\">خطأ: "+esc(error.message)+"</p>";return}const L={products_total:"إجمالي المنتجات",listed:"المنتجات الظاهرة",without_image:"من غير صورة",without_description:"من غير وصف",price_one_pound:"سعرها 1 جنيه",sale_above_price:"سعر الخصم أعلى من السعر",out_of_stock:"نفدت الكمية",categories_empty:"أقسام فاضية",orders_total:"إجمالي الطلبات",legal_pages_on:"صفحات قانونية مفعلة",gemini_on:"Gemini (1=شغال)",bosta_enabled:"بوسطة مفعلة"};$("dv_scan").innerHTML='<p class="hint"><b>نتيجة الفحص (قراءة فقط، مفيش حاجة اتغيرت):</b></p><div class="fstrip">'+Object.keys(L).map(k=>'<div class="fc"><span class="fk">'+L[k]+'</span><span class="fv">'+esc(String(s[k]))+'</span></div>').join("")+'</div>'};
  v.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const [a,id]=b.dataset.a.split(":");if(!await uiConfirm(a==="approve"?"موافقة على نشر التعديل ده في المتجر؟":a==="rollback"?"التراجع عن التعديل ده؟":"رفض الطلب؟"))return;const {error}=await sb.rpc("dev_decide",{p_id:+id,p_action:a});if(error)return uiToast(error.message);V.devtool()})};
-
 /* ---------- categories ---------- */
 let editC=null;
 V.cats=()=>{
@@ -812,7 +861,7 @@ async function orderPage(){
  if($("obpv")){$("obpv").onclick=async()=>{const {data,error}=await sb.rpc("bosta_payload",{p_order:x.id});if(error)return uiToast(error.message);uiToast((data._ok?"":"ناقص: "+(data._missing||[]).join("، ")+"\n\n")+bsum(data)+"\n\n(ده اللي هيتبعت. لسه ما اتبعتش حاجة)")};
   $("obcr").onclick=async()=>{const {data:p,error}=await sb.rpc("bosta_payload",{p_order:x.id});if(error)return uiToast(error.message);if(!p._ok)return uiToast("بيانات ناقصة: "+(p._missing||[]).join("، "));if(!await uiConfirm("هتنشئ شحنة حقيقية في بوسطة (طلب استلام مندوب):\n\n"+bsum(p)+"\n\nتأكيد؟"))return;$("obcr").disabled=true;$("obmsg").textContent="بيتم الإرسال...";const {data,error:e2}=await sb.rpc("bosta_create",{p_order:x.id});if(e2){$("obmsg").textContent="خطأ: "+e2.message;$("obcr").disabled=false;return}if(data.ok){toast("اتعملت الشحنة. رقم البوليصة "+data.tracking);const {data:fresh}=await sb.from("orders").select("*,order_items(*)").eq("id",x.id).single();if(fresh){const i=D.orders.findIndex(z=>z.id===x.id);if(i>=0)D.orders[i]=fresh}V.orders()}else{$("obmsg").textContent=data.msg;$("obcr").disabled=false}}}
  $("ocars").onclick=()=>upd({carrier:$("ocar").value.trim()||null,tracking_no:$("otrk").value.trim()||null});
- document.querySelectorAll("#sv [data-pf]").forEach(b=>b.onclick=async()=>{const k=b.dataset.pf;if(k==="full"){if(!await uiConfirm("تأكيد إنك استلمت كامل مبلغ الطلب #"+x.order_no+" ("+fmt(x.total)+" جنيه)؟"))return;upd({payment_status:"paid",paid_amount:Number(x.total)})}else if(k==="part"){const v=Number(String(prompt("المبلغ المدفوع (جنيه):","")||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));if(!(v>0&&v<Number(x.total)))return uiToast("اكتب مبلغ أكبر من صفر وأقل من إجمالي الطلب");upd({payment_status:"partial",paid_amount:v})}else{if(!await uiConfirm("إلغاء تأكيد الدفع؟"))return;upd({payment_status:"pending",paid_amount:0})}});
+ document.querySelectorAll("#sv [data-pf]").forEach(b=>b.onclick=async()=>{const k=b.dataset.pf;if(k==="full"){if(!await uiConfirm("تأكيد إنك استلمت كامل مبلغ الطلب #"+x.order_no+" ("+fmt(x.total)+" جنيه)؟"))return;upd({payment_status:"paid",paid_amount:Number(x.total)})}else if(k==="part"){const v=Number(await uiPrompt("المبلغ المدفوع (جنيه):",{title:"دفع جزئي"}));if(!(v>0&&v<Number(x.total)))return uiToast("اكتب مبلغ أكبر من صفر وأقل من إجمالي الطلب");upd({payment_status:"partial",paid_amount:v})}else{if(!await uiConfirm("إلغاء تأكيد الدفع؟"))return;upd({payment_status:"pending",paid_amount:0})}});
  document.querySelectorAll("#sv [data-proof]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("payment-proofs").createSignedUrl(b.dataset.proof,600);if(error)return uiToast("تعذر فتح الصورة");window.open(data.signedUrl,"_blank")});
  $("oed").onclick=()=>{editO=x;showForm=true;openO=null;ordersView();scrollTo(0,0)};
  $("odel").onclick=async()=>{if(!await uiConfirm("حذف الطلب #"+x.order_no+"؟"))return;const {error}=await sb.from("orders").delete().eq("id",x.id);if(error)return uiToast(error.message);D.orders=D.orders.filter(y=>y.id!==x.id);openO=null;ordersView()};
@@ -1123,17 +1172,28 @@ V.apps=async()=>{
 
 /* ---------- shipping ---------- */
 V.shipping=()=>{
- $("view").innerHTML=`<div class="box" id="shb"><h3>إعدادات الشحن</h3>${F([["free_shipping_min","شحن مجاني للطلبات من (جنيه، 0 = بدون)","num"],["courier_cost","تكلفة الشحن علينا لكل طلب (جنيه، تدخل في حساب الربح)","num"]])}<button id="shs">حفظ</button> <span id="shm"></span></div>
- <div class="box"><h3>سعر الشحن لكل محافظة</h3><p class="hint">يظهر للعميل قبل تأكيد الطلب. المحافظة المعطّلة لا تظهر في الطلب. الأسعار الأولية مؤقتة، عدّلها.</p>
- <div class="row" style="align-items:end"><div><label>تطبيق سعر موحد على الكل</label><input id="zall" type="number" inputmode="decimal"></div><button id="zallb" class="gray">تطبيق</button></div>
- <div class="scroll"><table><tr><th>المحافظة</th><th>السعر</th><th>مفعّلة</th></tr>${D.zones.map(z=>`<tr><td>${esc(z.governorate)}</td><td><input class="zf" data-g="${esc(z.governorate)}" type="number" inputmode="decimal" value="${esc(z.fee)}" style="margin:0"></td><td><input class="za" data-g="${esc(z.governorate)}" type="checkbox" ${z.active?"checked":""}></td></tr>`).join("")}</table></div>
- <button id="zs" style="margin-top:10px">حفظ أسعار المحافظات</button> <span id="zm"></span></div>`;
+ const zs=D.zones||[],act=zs.filter(z=>z.active),fees=act.map(z=>Number(z.fee)||0);
+ const mn=fees.length?Math.min(...fees):0,mx=fees.length?Math.max(...fees):0;
+ $("view").innerHTML=`<div class="box" id="shb">
+ <div class="phead"><div><h3>إعدادات الشحن</h3><p class="ph-sub">الشحن المجاني وتكلفة الشحن علينا، والتكلفة دي بتدخل في حساب الربح لكل طلب.</p></div></div>
+ <div class="set-grid">${F([["free_shipping_min","شحن مجاني للطلبات من (جنيه، 0 = بدون)","num"],["courier_cost","تكلفة الشحن علينا لكل طلب (جنيه، تدخل في حساب الربح)","num"]])}</div>
+ <div class="fstrip">
+  <div class="fc"><span class="fk">الشحن المجاني</span><span class="fv">${Number(D.settings.free_shipping_min)>0?fmt(D.settings.free_shipping_min)+' <small>جنيه وأكثر</small>':'<small>غير مفعّل</small>'}</span></div>
+  <div class="fc"><span class="fk">الشحن علينا</span><span class="fv">${fmt(D.settings.courier_cost||0)} <small>جنيه / طلب</small></span></div>
+  <div class="fc"><span class="fk">محافظات مفعّلة</span><span class="fv">${act.length} <small>من ${zs.length}</small></span></div>
+  <div class="fc"><span class="fk">نطاق السعر</span><span class="fv">${fees.length?fmt(mn)+' – '+fmt(mx):'—'} <small>جنيه</small></span></div>
+ </div>
+ <div class="savebar"><button id="shs">حفظ الإعدادات</button><span id="shm" class="msg"></span></div></div>
+ <div class="box">
+ <div class="phead"><div><h3>سعر الشحن لكل محافظة</h3><p class="ph-sub">يظهر للعميل قبل تأكيد الطلب. المحافظة المعطّلة لا تظهر في الطلب.</p></div><span class="pill" style="background:#0F172A">${act.length} من ${zs.length} مفعّلة</span></div>
+ <div class="zbar"><div class="fld"><label>تطبيق سعر موحد على الكل</label><input id="zall" type="number" inputmode="decimal" placeholder="مثال 60"></div><button id="zallb" class="gray" type="button">تطبيق</button></div>
+ <div class="scroll"><table class="stbl wtbl wsh"><thead><tr><th>المحافظة</th><th>السعر (جنيه)</th><th>مفعّلة</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${esc(z.governorate)}</td><td><input class="zf" data-g="${esc(z.governorate)}" type="number" inputmode="decimal" value="${esc(z.fee)}"></td><td><label class="sw"><input class="za" data-g="${esc(z.governorate)}" type="checkbox" ${z.active?"checked":""}><i></i></label></td></tr>`).join("")}</tbody></table></div>
+ <div class="savebar"><button id="zs" type="button">حفظ أسعار المحافظات</button><span id="zm" class="msg"></span></div></div>`;
  $("shs").onclick=()=>saveBlock($("shb"),"shm");
  $("zallb").onclick=()=>document.querySelectorAll(".zf").forEach(i=>i.value=Math.max(0,num($("zall").value)));
  $("zs").onclick=async()=>{try{flash("zm","جاري الحفظ...",true);const rows=D.zones.map(z=>({governorate:z.governorate,sort_order:z.sort_order,fee:Math.max(0,num(document.querySelector(`.zf[data-g="${CSS.escape(z.governorate)}"]`).value)),active:document.querySelector(`.za[data-g="${CSS.escape(z.governorate)}"]`).checked}));
   const {error}=await sb.from("shipping_zones").upsert(rows);if(error)throw error;D.zones=rows;flash("zm","تم الحفظ",true)}catch(e){flash("zm","خطأ: "+e.message)}};
 };
-
 V.mkt=async()=>{
  const S=D.settings,on=k=>S[k]==="1",val=(k,d)=>(S[k]!==undefined&&S[k]!==""?S[k]:d);
  const setK=async rows=>{const {error}=await sb.from("settings").upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));if(error)throw error;rows.forEach(r=>S[r.key]=r.value)};
