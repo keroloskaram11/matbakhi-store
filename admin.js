@@ -475,6 +475,7 @@ V.customers=async()=>{
  custDraw()};
 function custOrders(c){return D.orders.filter(o=>(c.user_id&&o.user_id===c.user_id)||(c.phone&&normPh(o.phone)===normPh(c.phone)))}
 async function custDraw(){
+ custOpen=subKey?decK(subKey):"";
  const all=custData||[],q=custQ.trim().toLowerCase(),qd=q.replace(/\D/g,"");
  const list=all.filter(c=>(custF==="all"||(custF==="reg"?c.registered:!c.registered))&&(!q||(c.name||"").toLowerCase().includes(q)||(c.email||"").toLowerCase().includes(q)||(qd&&String(c.phone||"").includes(qd))));
  const reg=all.filter(c=>c.registered).length,tot=all.reduce((a,c)=>a+Number(c.total_spent||0),0);
@@ -484,7 +485,7 @@ async function custDraw(){
   if(_c){
    if(_c.user_id&&!custLed[_c.user_id]){try{const {data}=await sb.rpc("admin_wallet_ledger",{p_user:_c.user_id});custLed[_c.user_id]=data||[]}catch(e){}}
    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>${esc(_c.name||"عميل")}</h2><p class="hint">${esc(_c.phone||"")} · ${_c.registered?"حساب مسجّل":"زائر"}</p></div><button id="cback" class="gray set-back">رجوع</button></div><div class="box cust-file">${custDetail(_c)}</div></div>`;
-   $("cback").onclick=()=>go("customers");
+   $("cback").onclick=()=>{custOpen="";go("customers")};
   }else{custOpen=null}
  }
  if(!custOpen){
@@ -498,7 +499,7 @@ async function custDraw(){
  $("cq").oninput=()=>{custQ=$("cq").value;const p=$("cq").selectionStart;custDraw();$("cq").focus();$("cq").setSelectionRange(p,p)};
  document.querySelectorAll("#view [data-cf]").forEach(b=>b.onclick=()=>{custF=b.dataset.cf;custDraw()});
  }
- document.querySelectorAll("#view [data-c]").forEach(b=>b.onclick=()=>{go("customers",b.dataset.c)});
+ document.querySelectorAll("#view [data-c]").forEach(b=>b.onclick=()=>{go("customers",encK(b.dataset.c))});
  document.querySelectorAll("#view [data-wa]").forEach(b=>b.onclick=async()=>{const c=custData.find(x=>x.key===custOpen),amt=Number($("wamt").value),note=$("wnote").value.trim(),sign=b.dataset.wa==="add"?1:-1;if(!(amt>0))return flash("wmsg","اكتب مبلغ صحيح");if(!await uiConfirm((sign>0?"شحن ":"خصم ")+fmt(amt)+" جنيه "+(sign>0?"في":"من")+" محفظة "+(c.name||c.email)+"؟"))return;b.disabled=true;const {data,error}=await sb.rpc("admin_wallet_adjust",{p_user:c.user_id,p_amount:sign*amt,p_kind:sign>0?"topup":"adjust",p_note:note||(sign>0?"شحن من المتجر":"خصم من المتجر")});b.disabled=false;if(error)return flash("wmsg",error.message);c.balance=data.balance;const l=await sb.rpc("admin_wallet_ledger",{p_user:c.user_id});custLed[c.user_id]=l.data||[];custDraw();flash("wmsg","تم",true)});
  $("ccsv").onclick=()=>csv("customers-"+today()+".csv",[["الاسم","الموبايل","موبايل 2","الإيميل","المحافظة","العنوان","مسجّل","عدد الطلبات","إجمالي الشراء","رصيد الحساب / قسيمة الشراء"]].concat(list.map(c=>[c.name,c.phone,c.phone2||"",c.email||"",c.governorate||"",c.address||"",c.registered?"نعم":"لا",c.orders,c.total_spent,c.balance==null?"":c.balance])));
 }
@@ -608,13 +609,14 @@ V.legal=()=>{
   const _in=$("view").querySelector(".lg-intro");if(_in)_in.remove();
   document.querySelectorAll("#view .lg-card").forEach(c=>{if(c.dataset.lg!==subKey)c.remove()});
   $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${LEGAL_N[subKey]}</h2><p class="hint">عدّل النص وانشره. الحفظ بيظهر للعملاء خلال 5 دقايق.</p></div><button id="lgb" class="gray set-back">رجوع</button></div>`);
+  const _h3=$("view").querySelector(".lg-card .lg-head h3");if(_h3)_h3.style.display="none";
   $("lgb").onclick=()=>go("legal");
  }else{
   document.querySelectorAll("#view .lg-card").forEach(c=>{
    const hd=c.querySelector(".lg-head");if(!hd)return;
    hd.classList.add("lg-click");hd.title="افتح الصفحة";
    hd.onclick=(e)=>{if(e.target.closest("a"))return;go("legal",c.dataset.lg)};
-   c.querySelectorAll(".lg-ed,.lg-foot").forEach(e=>e.remove());
+   c.querySelectorAll(".lg-ed,.lg-foot,.lg-open").forEach(e=>e.remove());
   });
  }
  wire($("view"),".lgsave",b=>b.onclick=async()=>{
@@ -1328,6 +1330,8 @@ V.coupons=async()=>{
 const stRow=s=>`<div class="row st-row" data-id="${esc(s.id)}" style="align-items:end"><div><label>الاسم</label><input class="sn" value="${esc(s.name)}"></div><div style="flex:0 0 70px;min-width:70px"><label>اللون</label><input class="sc" type="color" value="${esc(s.color)}"></div><div style="flex:0 0 80px;min-width:80px"><label>الترتيب</label><input class="so" type="number" value="${esc(s.sort_order)}"></div><div style="flex:0 0 130px;min-width:130px"><label><input class="sp" type="checkbox" ${s.counts_in_profit?"checked":""}>تُحسب في الأرباح</label></div><button class="sm red sdel" type="button">حذف</button></div>`;
 let setG=null;
 let subKey="";
+const encK=s=>btoa(unescape(encodeURIComponent(String(s)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const decK=s=>{try{return decodeURIComponent(escape(atob(String(s).replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){return ""}};
 const SET_PHONE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
 V.settings=()=>{
  const sec=(t,h,fields)=>`<div class="box set-card"><div class="set-h"><h3>${t}</h3>${h?`<p class="hint">${h}</p>`:""}</div><div class="set-grid">${F(fields)}</div></div>`;
