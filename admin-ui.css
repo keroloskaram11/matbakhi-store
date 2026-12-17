@@ -622,3 +622,24 @@ body.adm table.stbl .sempty td{text-align:center;color:#64748B;padding:28px 12px
   body.adm table.stbl td.sc-act .stsave{width:auto;padding:8px 18px}
   body.adm table.stbl tr.sempty{display:block}
 }
+
+/* ===== v21 customers table ===== */
+body.adm table.ctbl td.cc-n{width:92px;text-align:center;font-variant-numeric:tabular-nums}
+body.adm table.ctbl td.cc-ph{width:150px;font-variant-numeric:tabular-nums;color:#475569;letter-spacing:.2px}
+body.adm table.ctbl td.cc-d{width:112px;color:#64748B;font-size:12px;white-space:nowrap}
+body.adm table.ctbl td.sc-name .sku{font-family:inherit;font-size:11px;color:#94A3B8}
+body.adm table.ctbl tr.cdetail td{padding:0;background:#F8FAFC}
+body.adm table.ctbl tr.cdetail .oact{padding:14px 16px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+body.adm table.ctbl tr.cdetail .box{margin:0}
+body.adm .stchip .cn{opacity:.65;font-size:11px;margin-inline-start:5px}
+@media(max-width:768px){
+  body.adm table.ctbl tr{grid-template-columns:1fr auto}
+  body.adm table.ctbl td.sc-name{grid-column:1;grid-row:1}
+  body.adm table.ctbl td.sc-act{grid-column:2;grid-row:1;justify-self:end}
+  body.adm table.ctbl td.cc-ph{grid-column:1;grid-row:2;justify-self:start;width:auto;font-size:12px}
+  body.adm table.ctbl td.cc-n{grid-column:2;grid-row:2;justify-self:end;width:auto;color:#64748B}
+  body.adm table.ctbl td:nth-child(4){grid-column:1;grid-row:3;justify-self:start;width:auto;font-size:12.5px}
+  body.adm table.ctbl td.cc-d{grid-column:2;grid-row:3;justify-self:end;width:auto}
+  body.adm table.ctbl tr.cdetail{display:block;padding:0}
+  body.adm table.ctbl tr.cdetail td{grid-column:1/-1;display:block}
+}
