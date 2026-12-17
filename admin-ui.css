@@ -1432,3 +1432,11 @@ body.adm details.carr>summary{cursor:pointer;list-style:none}
 body.adm details.carr>summary::-webkit-details-marker{display:none}
 body.adm details.carr>summary::after{content:"›";margin-inline-start:auto;color:#94A3B8;font-size:18px;line-height:1}
 body.adm details.carr>summary{display:flex;align-items:center;gap:8px}
+
+/* ===== v82: shipping bulk-price bar compact ===== */
+@media(max-width:768px){
+  body.adm #view .zbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  body.adm #view .zbar .fld{flex:1 1 150px;min-width:0;margin:0}
+  body.adm #view .zbar .fld input{width:100%}
+  body.adm #view .zbar button{flex:0 0 auto;height:36px}
+}
