@@ -1378,6 +1378,17 @@ V.shipping=()=>{
  $("zallb").onclick=()=>document.querySelectorAll(".zf").forEach(i=>i.value=Math.max(0,num($("zall").value)));
  $("zs").onclick=async()=>{try{flash("zm","جاري الحفظ...",true);const rows=D.zones.map(z=>({governorate:z.governorate,sort_order:z.sort_order,fee:Math.max(0,num(document.querySelector(`.zf[data-g="${CSS.escape(z.governorate)}"]`).value)),active:document.querySelector(`.za[data-g="${CSS.escape(z.governorate)}"]`).checked}));
   const {error}=await sb.from("shipping_zones").upsert(rows);if(error)throw error;D.zones=rows;flash("zm","تم الحفظ",true)}catch(e){flash("zm","خطأ: "+e.message)}};
+ const _shb=[...$("view").querySelectorAll(".box")];
+ const _shn=_shb.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
+ if(subKey!==""&&_shb[Number(subKey)]){
+  const _keep=_shb[Number(subKey)];
+  _shb.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  [...$("view").querySelectorAll(".box")].forEach(b=>{if(b!==_keep&&!b.contains(_keep))b.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_shn[Number(subKey)]||"الشحن")}</h2><p class="hint">قسم واحد من الشحن</p></div><button id="shbk" class="gray set-back">رجوع</button></div>`);
+  $("shbk").onclick=()=>go("shipping");
+ }else{
+  _shb.forEach((b,i)=>{[...b.children].forEach(c=>{if(c.tagName!=="H3"&&!c.classList.contains("phead")&&!c.classList.contains("ph-sub"))c.style.display="none"});b.classList.add("an-row");b.onclick=(e)=>{if(e.target.closest("a,button,input,select"))return;go("shipping",String(i))}});
+ }
 };
 V.mkt=async()=>{
  const S=D.settings,on=k=>S[k]==="1",val=(k,d)=>(S[k]!==undefined&&S[k]!==""?S[k]:d);
