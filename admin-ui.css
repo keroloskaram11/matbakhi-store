@@ -1415,3 +1415,9 @@ body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b64
   body.adm table.ptbl > tbody > tr.prow > td.c-price .pchips{display:flex;flex-wrap:nowrap;gap:3px;margin:0;min-width:0;overflow:hidden}
   body.adm table.ptbl > tbody > tr.prow > td.c-price .chip{font-size:9px;padding:0 5px;line-height:1.7;white-space:nowrap}
 }
+
+/* ===== v80: cost save button becomes a check mark (text was clipping) ===== */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs{font-size:0!important;line-height:1;width:26px!important;min-width:26px;height:26px;padding:0}
+  body.adm table.ptbl > tbody > tr.prow > td.c-cost .pcs::after{content:"✓";font-size:13px;font-weight:700}
+}
