@@ -727,3 +727,10 @@ body.adm table.xtbl .clink{width:auto;border:0;box-shadow:none}
   body.adm table.xtbl td.x-sw{width:auto}
   body.adm .ordbtns{flex-direction:row}
 }
+
+@media(max-width:768px){
+  body.adm table.xtbl td.x-sw::before{display:block;font-size:9.5px;color:#94A3B8;margin-bottom:2px;text-align:center;white-space:nowrap}
+  body.adm table.xtbl td.x-sw:nth-of-type(6)::before{content:"الرئيسية"}
+  body.adm table.xtbl td.x-sw:nth-of-type(7)::before{content:"الشريط"}
+  body.adm table.xtbl td.x-sw:nth-of-type(8)::before{content:"الفوتر"}
+}
