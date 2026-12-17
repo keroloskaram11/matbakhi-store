@@ -945,6 +945,7 @@ body.adm table td .ctog,body.adm table td input[type=checkbox]{width:17px;height
 
 /* ===== v20 admin tables -> stacked cards on mobile ===== */
 @media (max-width:768px){
+  body.adm table.wtbl > tbody > tr:has(> th){display:none}
   body.adm table.wtbl,body.adm table.wtbl > tbody{display:block;width:100%}
   body.adm table.wtbl > thead{display:none}
   body.adm table.wtbl > tbody > tr{display:block;padding:12px;margin:0 0 12px;background:#fff;border:1px solid #E8EDF3;border-radius:12px}
