@@ -844,7 +844,7 @@ body.adm .mini span{font-size:11.5px;color:#64748B;font-weight:600}
 body.adm .mini b{font-size:20px;font-weight:800;color:var(--ink)}
 body.adm .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 body.adm .chip{background:#FDF6EC;border:1px solid #F3E3CB;color:#8A4B12;border-radius:999px;padding:4px 10px;font-size:12px}
-body.adm p.empty{margin:0;color:#94A3B8;font-size:13px}
+body.adm p.empty{margin:0;padding:2px 0;display:block;text-align:right;color:#94A3B8;font-size:13px;line-height:1.6}
 @media(max-width:768px){
   body.adm .brow{grid-template-columns:1fr auto;gap:6px 10px}
   body.adm .brow .bt{grid-column:1/-1;order:3}
