@@ -1537,7 +1537,7 @@ async function saveStatuses(){
 }
 /* ---- section rows: mkt / apps / devtool ---- */
 const secTitle=el=>{const h=el.querySelector("h1,h2,h3,h4,h5,b,strong");let t=h?h.textContent.trim():"";if(!t){const c=el.firstElementChild||el;t=c.textContent.trim()}return t.replace(/\s+/g," ").slice(0,70)};
-const secDesc=(el,t)=>{const c=el.cloneNode(true);c.querySelectorAll("button,input,select,textarea,label,img,svg").forEach(x=>x.remove());const h=c.querySelector("h1,h2,h3,h4,h5,b,strong");if(h)h.remove();return c.textContent.replace(/\s+/g," ").trim().replace(/^(مثبت|غير مثبت|شغال|مقفول|موقوف)\s*/,"").slice(0,95)};
+const secDesc=(el,t)=>{const c=el.cloneNode(true);c.querySelectorAll("button,input,select,textarea,label,img,svg").forEach(x=>x.remove());const h=c.querySelector("h1,h2,h3,h4,h5,b,strong");if(h)h.remove();return c.textContent.replace(/\s+/g," ").replace(/▾/g," ").replace(/(غير مثبت|مثبت|شغال|مقفول|موقوف|إدارة|تثبيت|إعدادات)/g," ").replace(/\s+/g," ").trim().replace(/^[.،,]+|[.،,]+$/g,"").slice(0,95)};
 const secRender=(pg,heading,intro,items,idx)=>{
   const v=$("view");
   if(idx!==""&&items[Number(idx)]){
@@ -1564,7 +1564,8 @@ secWrap("apps",(v,sk,pg)=>{const cards=[...v.querySelectorAll(".app-card")];
  if(!items.length)return;
  secRender(pg,"التطبيقات","كل أداة ليها ملف لوحدها. اختار أداة تفتحها وتظبط إعداداتها.",items,sk)});
 secWrap("devtool",(v,sk,pg)=>{const boxes=[...v.children].filter(b=>b.classList&&b.classList.contains("box"));if(boxes.length<2)return;
- const items=boxes.map(b=>{const t=secTitle(b);return{el:b,t,d:secDesc(b,t)}});
+ const FIX=[{t:"طلب جديد",d:"اكتب طلب تعديل أو إصلاح، وهيتسجل كتذكرة."},{t:"التذاكر",d:"كل التذاكر اللي اتقدمت وحالتها."},{t:"سجل العمليات",d:"كل عملية اتعملت على اللوحة بالتاريخ والتفاصيل."}];
+ const items=boxes.map((b,i)=>{const f=FIX[i]||{t:secTitle(b),d:""};return{el:b,t:f.t,d:f.d}});
  secRender(pg,"المطور الذكي","اطلب تعديل أو إصلاح، وتابع التذاكر وسجل العمليات كل واحد لوحده.",items,sk)});
 
 start();
