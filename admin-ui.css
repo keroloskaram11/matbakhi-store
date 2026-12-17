@@ -1192,3 +1192,13 @@ body.adm #view .zbar .fld{max-width:340px}
 body.adm #view .box>.savebar:first-child,body.adm #view .box .savebar{margin-top:6px}
 body.adm #view .blk>.set-grid{margin-top:2px}
 body.adm #view .fld>.tgl{display:inline-flex;align-items:center;gap:8px}
+
+/* v61 fixes: last-column labels + auto-height buttons */
+@media(max-width:768px){
+  body.adm table.wsh>tbody>tr>td:last-child::before{content:"مفعّلة"}
+  body.adm table.wda>tbody>tr>td:last-child::before{content:"التفاصيل"}
+  body.adm table.wda>tbody>tr>td:last-child{display:flex;justify-content:space-between;align-items:center}
+  body.adm #view .phead>.pill{align-self:flex-start}
+}
+body.adm #view .savebar button{height:auto;min-height:36px;padding:7px 16px;line-height:1.35;white-space:normal}
+body.adm #view .savebar{flex-wrap:wrap}
