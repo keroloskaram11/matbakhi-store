@@ -1062,4 +1062,5 @@ body.adm #view .lkcard-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-or
  body.adm #view .box>.row{grid-template-columns:1fr}
  body.adm #view .lay .row{grid-template-columns:1fr}
  body.adm #view .lay{flex-wrap:wrap;align-items:center;gap:8px}
- body.adm #view .lay>b,body.
+ body.adm #view .lay>b,body.adm #view .lay>span{flex:0 0 auto}
+}
