@@ -1202,3 +1202,29 @@ body.adm #view .fld>.tgl{display:inline-flex;align-items:center;gap:8px}
 }
 body.adm #view .savebar button{height:auto;min-height:36px;padding:7px 16px;line-height:1.35;white-space:normal}
 body.adm #view .savebar{flex-wrap:wrap}
+
+/* ===== v64: product card — bigger image, no dead space, one action row ===== */
+@media(min-width:769px){
+  body.adm table.ptbl th.c-img,body.adm table.ptbl td.c-img{width:76px}
+  body.adm table.ptbl td.c-img{padding-top:9px;padding-bottom:9px}
+  body.adm table.ptbl td.c-img img,body.adm table.ptbl td.c-img .noimg{width:58px;height:58px;border-radius:10px}
+}
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow{
+    grid-template-columns:104px 1fr 38px;
+    grid-template-areas:"img name sel" "price price price" "cost cost act";
+    gap:6px 10px;padding:12px;
+  }
+  body.adm table.ptbl td.c-img{width:104px;height:104px}
+  body.adm table.ptbl td.c-img img,body.adm table.ptbl td.c-img .noimg{width:104px;height:104px;border-radius:12px}
+  body.adm table.ptbl td.c-sel{align-self:start;padding-top:3px}
+  body.adm table.ptbl td.c-name b{font-size:13.5px;line-height:1.45}
+  body.adm table.ptbl td.c-name small{font-size:11px}
+  body.adm table.ptbl td.c-price{margin-top:-2px}
+  body.adm table.ptbl td.c-cost{display:flex;align-items:center;gap:8px;padding-inline-end:20px}
+  body.adm table.ptbl td.c-cost::before{content:"التكلفة";display:inline-block;margin:0;flex:0 0 auto;color:#64748B;font-size:11px;font-weight:400}
+  body.adm table.ptbl td.c-cost .pcw{flex:1 1 auto;min-width:0}
+  body.adm table.ptbl td.c-cost .pcin{width:100%;min-width:0}
+  body.adm table.ptbl td.c-act{display:flex;align-items:center;justify-content:flex-end;align-self:center;padding:0}
+  body.adm table.ptbl td.c-act button.sm.red{width:38px;height:38px;font-size:15px}
+}
