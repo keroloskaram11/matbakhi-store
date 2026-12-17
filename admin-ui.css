@@ -1240,3 +1240,13 @@ body.adm #view .savebar{flex-wrap:wrap}
   body.adm table.ptbl > tbody > tr.prow > td.c-sel{align-self:start;padding-top:3px}
   body.adm table.ptbl > tbody > tr.prow > td.c-img{width:104px;height:104px;padding:0}
 }
+
+/* ===== v67: products select-all ===== */
+body.adm #view .pallbar{display:none}
+body.adm #view table.ptbl th.c-sel input.pall{width:17px;height:17px;accent-color:#D97706;cursor:pointer;vertical-align:middle}
+body.adm #view table.ptbl th.c-sel{text-align:center}
+@media(max-width:768px){
+  body.adm #view .pallbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+  body.adm #view .pallbar #pallb{flex:0 0 auto}
+  body.adm #view .pallc{font-size:12px;color:#64748B;font-weight:600}
+}
