@@ -627,14 +627,27 @@ let editC=null;
 V.cats=()=>{
  if(catOpenId){catDetail();return}
  const c=editC||{};
- $("view").innerHTML=`${(editC||catNew)?`<div class="box"><h3>${editC?"تعديل قسم":"قسم جديد"} (مثال: منظفات، أجهزة كهربائية، أدوات مطبخ)</h3>
- <label>الاسم</label><input id="cn" value="${esc(c.name)}"><label>وصف القسم (يظهر في صفحة القسم ويفيد محركات البحث)</label><textarea id="cd">${esc(c.description)}</textarea>
- <label>صورة (اختياري، تظهر في الرئيسية)</label><input id="cf" type="file" accept="image/*">
- <label><input type="checkbox" id="ca" ${editC?(c.active?"checked":""):"checked"}>ظاهر في المتجر (تعطيله يخفيه تماماً)</label>
- <p class="hint">أماكن ظهور القسم:</p><div class="row"><label><input type="checkbox" id="cH" ${editC&&c.show_home===false?"":"checked"}>الصفحة الرئيسية</label><label><input type="checkbox" id="cM" ${editC&&c.show_menu===false?"":"checked"}>شريط الأقسام العلوي</label><label><input type="checkbox" id="cF" ${editC&&c.show_footer?"checked":""}>الفوتر</label></div>
- <button id="csave">حفظ</button> <button class="gray" id="ccancel">إلغاء</button> <span id="cm"></span></div>`:""}
- <div class="box"><div class="row" style="align-items:center"><input id="cq" placeholder="ابحث عن قسم" value="${esc(catSearch)}" style="flex:1"><button id="cnew" type="button">+ إنشاء قسم</button></div><p class="hint">استخدم الأسهم لترتيب الأقسام كما تظهر في المتجر. دوس على اسم القسم تشوف منتجاته وترتبها.</p><div class="scroll"><table><tr><th>ترتيب</th><th>الاسم</th><th>الرابط</th><th>المنتجات</th><th>ظاهر</th><th>الرئيسية</th><th>الشريط</th><th>الفوتر</th><th></th></tr>
- ${D.cats.map((x,i)=>({x,i})).filter(o=>!catSearch||String(o.x.name||"").includes(catSearch)).map(({x,i})=>`<tr><td><button class="sm gray" data-u="${i}">▲</button> <button class="sm gray" data-w="${i}">▼</button></td><td><button class="sm gray" data-cp="${esc(x.id)}" type="button">${esc(x.name)}</button></td><td dir="ltr">/c/${esc(x.slug||"")}</td><td>${D.products.filter(p=>p.category_id===x.id).length}</td><td>${x.active?"نعم":"لا"}</td>${[["show_home",x.show_home!==false],["show_menu",x.show_menu!==false],["show_footer",x.show_footer===true]].map(f=>`<td><input type="checkbox" class="pl" data-pl="${f[0]}" data-id="${esc(x.id)}" ${f[1]?"checked":""}></td>`).join("")}<td><button class="sm" data-e="${esc(x.id)}">تعديل</button> <button class="sm red" data-d="${esc(x.id)}">حذف</button></td></tr>`).join("")||"<tr><td colspan=9>لا توجد أقسام</td></tr>"}</table></div></div>`;
+ $("view").innerHTML=`${(editC||catNew)?`<div class="box cform"><h3>${editC?"تعديل قسم":"قسم جديد"}</h3><p class="hint">مثال: منظفات، أجهزة كهربائية، أدوات مطبخ</p>
+ <div class="cfgrid">
+  <div class="cfull"><label>الاسم</label><input id="cn" value="${esc(c.name)}"></div>
+  <div class="cfull"><label>وصف القسم (يظهر في صفحة القسم ويفيد محركات البحث)</label><textarea id="cd">${esc(c.description)}</textarea></div>
+  <div class="cfull"><label>صورة (اختياري، تظهر في الرئيسية)</label><input id="cf" type="file" accept="image/*"></div>
+ </div>
+ <div class="cfrow">
+  <label class="swline"><input type="checkbox" id="ca" ${editC?(c.active?"checked":""):"checked"}>ظاهر في المتجر (تعطيله يخفيه تماماً)</label>
+ </div>
+ <p class="hint">أماكن ظهور القسم:</p>
+ <div class="cfrow">
+  <label class="swline"><input type="checkbox" id="cH" ${editC&&c.show_home===false?"":"checked"}>الصفحة الرئيسية</label>
+  <label class="swline"><input type="checkbox" id="cM" ${editC&&c.show_menu===false?"":"checked"}>شريط الأقسام العلوي</label>
+  <label class="swline"><input type="checkbox" id="cF" ${editC&&c.show_footer?"checked":""}>الفوتر</label>
+ </div>
+ <div class="cfacts"><button id="csave">حفظ</button> <button class="gray" id="ccancel" type="button">إلغاء</button></div></div>`:""}
+ <div class="box"><div class="stbar"><input id="cq" placeholder="ابحث عن قسم" value="${esc(catSearch)}"><div class="stchips"><button id="cnew" class="stchip on" type="button">+ إنشاء قسم</button></div></div>
+ <div class="stsum"><span>عدد الأقسام <b>${D.cats.length}</b></span><span>الظاهرة في المتجر <b>${D.cats.filter(x=>x.active).length}</b></span><span>المعروض <b>${D.cats.filter(x=>!catSearch||String(x.name||"").includes(catSearch)).length}</b></span></div>
+ <div class="stwrap"><table class="stbl xtbl"><thead><tr><th>ترتيب</th><th>الاسم</th><th>الرابط</th><th>المنتجات</th><th>ظاهر</th><th>الرئيسية</th><th>الشريط</th><th>الفوتر</th><th></th></tr></thead><tbody>
+ ${D.cats.map((x,i)=>({x,i})).filter(o=>!catSearch||String(o.x.name||"").includes(catSearch)).map(({x,i})=>`<tr data-cat="${esc(x.id)}"><td class="x-ord"><div class="ordbtns"><button class="sm gray" data-u="${i}" type="button" aria-label="فوق">▲</button><button class="sm gray" data-w="${i}" type="button" aria-label="تحت">▼</button></div></td><td class="sc-name"><button class="clink" data-cp="${esc(x.id)}" type="button">${esc(x.name)}</button></td><td class="x-slug" dir="ltr">/c/${esc(x.slug||"")}</td><td class="x-n"><b>${D.products.filter(p=>p.category_id===x.id).length}</b></td><td class="x-vis">${x.active?'<span class="stp" style="background:#ECFDF5;color:#047857">ظاهر</span>':'<span class="stp" style="background:#F1F5F9;color:#64748B">مخفي</span>'}</td>${[["show_home",x.show_home!==false],["show_menu",x.show_menu!==false],["show_footer",x.show_footer===true]].map(f=>`<td class="x-sw"><label class="sw"><input type="checkbox" class="pl" data-pl="${f[0]}" data-id="${esc(x.id)}" ${f[1]?"checked":""}><i></i></label></td>`).join("")}<td class="sc-act"><button class="sm" data-e="${esc(x.id)}" type="button">تعديل</button> <button class="sm red" data-d="${esc(x.id)}" type="button">حذف</button></td></tr>`).join("")||`<tr class="sempty"><td colspan="9">لا توجد أقسام</td></tr>`}
+ </tbody></table></div></div>`;
  if($("ccancel"))$("ccancel").onclick=()=>{editC=null;catNew=false;V.cats()};
  $("cnew").onclick=()=>{editC=null;catNew=true;V.cats();scrollTo(0,0)};
  $("cq").oninput=()=>{catSearch=$("cq").value;const pos=$("cq").selectionStart;V.cats();const e2=$("cq");if(e2){e2.focus();e2.setSelectionRange(pos,pos)}};
@@ -645,7 +658,7 @@ V.cats=()=>{
   const {error}=editC?await sb.from("categories").update(row).eq("id",editC.id):await sb.from("categories").insert(row);
   if(error)throw error;editC=null;catNew=false;await reloadCats();
  }catch(e){flash("cm","خطأ: "+e.message)}};
- document.querySelectorAll("#view .pl").forEach(b=>b.onchange=async()=>{const x=D.cats.find(y=>y.id===b.dataset.id);const {error}=await sb.from("categories").update({[b.dataset.pl]:b.checked}).eq("id",x.id);if(error){b.checked=!b.checked;return uiToast(error.message)}x[b.dataset.pl]=b.checked});
+ document.querySelectorAll("#view .pl").forEach(b=>b.onchange=async()=>{const x=D.cats.find(y=>y.id===b.dataset.id);const {error}=await sb.from("categories").update({[b.dataset.pl]:b.checked}).eq("id",x.id);if(error){b.checked=!b.checked;return uiToast(error.message)}x[b.dataset.pl]=b.checked;uiToast("اتحفظ",true)});
  const move=async(i,d)=>{const j=i+d;if(j<0||j>=D.cats.length)return;const a=D.cats.slice();[a[i],a[j]]=[a[j],a[i]];
   for(let k=0;k<a.length;k++){const {error}=await sb.from("categories").update({sort_order:(k+1)*10}).eq("id",a[k].id);if(error)return uiToast(error.message)}await reloadCats()};
  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>move(+b.dataset.u,-1));document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>move(+b.dataset.w,1));
