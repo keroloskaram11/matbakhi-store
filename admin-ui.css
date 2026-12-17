@@ -1279,3 +1279,28 @@ body.adm #view .strow:focus-visible{outline:2px solid #D97706;outline-offset:-2p
   body.adm #view .phead .sth{white-space:normal}
   body.adm #view #sdp select,body.adm #view #snp select{font-size:16px}
 }
+
+/* ---------------- settings landing ---------------- */
+body.adm .setgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+body.adm .setc{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:86px;padding:14px 16px;text-align:right;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04);color:var(--ink);cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+body.adm .setc:hover{background:#fff;border-color:var(--primary);box-shadow:0 4px 14px rgba(217,119,6,.12)}
+body.adm .setc-ic{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#FFF4E5;color:#B45309}
+body.adm .setc-b{flex:1 1 auto;min-width:0;display:block}
+body.adm .setc-t{display:block;font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.35}
+body.adm .setc-d{display:block;font-size:13px;color:var(--ink-2);line-height:1.6;margin-top:4px}
+body.adm .setc-n{flex:0 0 auto;font-size:12px;font-weight:700;color:#B45309;background:#FFF4E5;border-radius:999px;padding:5px 10px;white-space:nowrap}
+body.adm .setc-ch{flex:0 0 auto;font-size:20px;color:#C7D0DB;line-height:1}
+body.adm .set-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+body.adm .set-head .set-title{flex:1 1 260px;margin:0}
+body.adm .set-head .set-back{height:auto;min-height:38px;padding:7px 16px;font-size:13.5px;font-weight:700}
+@media (max-width:1100px){body.adm .setgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){
+ body.adm .setgrid{grid-template-columns:1fr;gap:10px}
+ body.adm .setc{min-height:0;padding:13px 14px;gap:11px}
+ body.adm .setc-ic{flex:0 0 40px;width:40px;height:40px}
+ body.adm .setc-t{font-size:17px}
+ body.adm .setc-d{font-size:13.5px}
+ body.adm .setc-n{font-size:11.5px}
+ body.adm .set-head{flex-direction:column;align-items:stretch;gap:10px}
+ body.adm .set-head .set-back{order:-1;align-self:flex-start}
+}
