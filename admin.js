@@ -1535,6 +1535,38 @@ async function saveStatuses(){
   const {data,error}=await sb.from("order_statuses").select("*").order("sort_order");if(error)throw error;D.statuses=data;V.settings();flash("stm","تم الحفظ",true);drawNav()
  }catch(e){flash("stm","خطأ: "+e.message)}
 }
+/* ---- section rows: mkt / apps / devtool ---- */
+const secTitle=el=>{const h=el.querySelector("h1,h2,h3,h4,h5,b,strong");let t=h?h.textContent.trim():"";if(!t){const c=el.firstElementChild||el;t=c.textContent.trim()}return t.replace(/\s+/g," ").slice(0,70)};
+const secDesc=(el,t)=>{const c=el.cloneNode(true);c.querySelectorAll("button,input,select,textarea,label,img,svg").forEach(x=>x.remove());const h=c.querySelector("h1,h2,h3,h4,h5,b,strong");if(h)h.remove();return c.textContent.replace(/\s+/g," ").trim().replace(/^(مثبت|غير مثبت|شغال|مقفول|موقوف)\s*/,"").slice(0,95)};
+const secRender=(pg,heading,intro,items,idx)=>{
+  const v=$("view");
+  if(idx!==""&&items[Number(idx)]){
+    const keep=items[Number(idx)].el;
+    [...v.children].forEach(ch=>{if(ch!==keep&&!ch.contains(keep))ch.remove()});
+    let p=keep.parentElement;
+    while(p&&p!==v){[...p.children].forEach(ch=>{if(ch!==keep&&!ch.contains(keep))ch.remove()});p=p.parentElement}
+    v.insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(items[Number(idx)].t)}</h2><p class="hint">${esc(heading)}</p></div><button id="secb" class="gray set-back">رجوع</button></div>`);
+    $("secb").onclick=()=>go(pg);
+    return;
+  }
+  v.innerHTML=`<div class="box"><div class="phead"><div><h3>${esc(heading)}</h3>${intro?`<p class="ph-sub">${esc(intro)}</p>`:""}</div></div>`+
+    items.map((it,i)=>`<div class="an-row" data-i="${i}" style="cursor:pointer"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:15px">${esc(it.t)}</b><span style="color:#94A3B8;font-size:20px;line-height:1">‹</span></div>${it.d?`<div class="hint" style="margin-top:2px">${esc(it.d)}</div>`:""}</div>`).join("")+`</div>`;
+  wire(v,".an-row",el=>el.onclick=()=>go(pg,String(el.dataset.i)));
+};
+const secWrap=(pg,fn)=>{const o=V[pg];V[pg]=async function(){await o.apply(this,arguments);try{fn($("view"),String(subKey||""),pg)}catch(e){console.warn("sec "+pg,e)}}};
+secWrap("mkt",(v,sk,pg)=>{const cards=[...v.querySelectorAll(".app-card")];if(!cards.length)return;
+ const items=cards.map(c=>{const t=secTitle(c);return{el:c,t,d:secDesc(c,t)}});
+ secRender(pg,"أدوات التسويق","كل أداة بتشتغل فعلاً على المتجر. اختار أداة تفتحها لوحدها.",items,sk)});
+secWrap("apps",(v,sk,pg)=>{const cards=[...v.querySelectorAll(".app-card")];
+ const contact=[...v.children].find(b=>b.classList&&b.classList.contains("box")&&/زر التواصل/.test(b.textContent));
+ const items=cards.map(c=>{const t=secTitle(c);return{el:c,t,d:secDesc(c,t)}});
+ if(contact){const t=secTitle(contact);items.push({el:contact,t,d:secDesc(contact,t)})}
+ if(!items.length)return;
+ secRender(pg,"التطبيقات","كل أداة ليها ملف لوحدها. اختار أداة تفتحها وتظبط إعداداتها.",items,sk)});
+secWrap("devtool",(v,sk,pg)=>{const boxes=[...v.children].filter(b=>b.classList&&b.classList.contains("box"));if(boxes.length<2)return;
+ const items=boxes.map(b=>{const t=secTitle(b);return{el:b,t,d:secDesc(b,t)}});
+ secRender(pg,"المطور الذكي","اطلب تعديل أو إصلاح، وتابع التذاكر وسجل العمليات كل واحد لوحده.",items,sk)});
+
 start();
 window.addEventListener("hashchange",()=>{
  const raw=location.hash.slice(1)||"home";const i=raw.indexOf("/");
