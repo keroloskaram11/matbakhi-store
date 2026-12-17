@@ -708,3 +708,8 @@ body.adm table.xtbl .x-sw{width:70px;text-align:center}
   body.adm table.xtbl td.sc-act{grid-column:2;grid-row:4;justify-self:end;width:auto}
   body.adm .ordbtns{flex-direction:row}
 }
+
+/* v24b fixes */
+body.adm .stbar #cq{flex:1 1 240px;min-width:170px}
+body.adm table.xtbl .clink{display:inline-block;max-width:100%}
+body.adm table.xtbl .x-slug{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
