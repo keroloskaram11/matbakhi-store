@@ -904,6 +904,17 @@ V.cats=()=>{
  document.querySelectorAll("#view [data-cp]").forEach(b=>b.onclick=()=>{catOpenId=b.dataset.cp;catQ="";catAdd=false;catAddQ="";V.cats();scrollTo(0,0)});
  document.querySelectorAll("#view [data-e]").forEach(b=>b.onclick=()=>{editC=D.cats.find(x=>x.id===b.dataset.e);V.cats();scrollTo(0,0)});
  document.querySelectorAll("#view [data-d]").forEach(b=>b.onclick=async()=>{const x=D.cats.find(y=>y.id===b.dataset.d);if(!await uiConfirm("حذف القسم "+x.name+"؟ المنتجات تبقى بدون قسم."))return;const {error}=await sb.from("categories").delete().eq("id",x.id);if(error)return uiToast(error.message);D.products.forEach(p=>{if(p.category_id===x.id)p.category_id=null});await reloadCats()});
+ const _dvb=[...$("view").querySelectorAll(".box")];
+ const _dvn=_dvb.map(b=>((b.querySelector("h3,h4")||{}).textContent||"").trim());
+ if(subKey!==""&&_dvb[Number(subKey)]){
+  const _keep=_dvb[Number(subKey)];
+  _dvb.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
+  [...$("view").querySelectorAll(".box")].forEach(b=>{if(b!==_keep&&!b.contains(_keep))b.remove()});
+  $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_dvn[Number(subKey)]||"المطور الذكي")}</h2><p class="hint">قسم واحد من المطور الذكي</p></div><button id="dvbk" class="gray set-back">رجوع</button></div>`);
+  $("dvbk").onclick=()=>go("devtool");
+ }else{
+  _dvb.forEach((b,i)=>{[...b.children].forEach(c=>{if(!/^H[34]$/.test(c.tagName)&&!c.classList.contains("phead"))c.style.display="none"});b.classList.add("an-row");b.onclick=(e)=>{if(e.target.closest("a,button,input,select,textarea"))return;go("devtool",String(i))}});
+ }
 };
 
 async function catOrderSave(ids){const {error}=await sb.rpc("set_cat_order",{p_ids:ids});if(error){uiToast("مش قادر أحفظ الترتيب: "+error.message);return false}return true}
@@ -1371,7 +1382,7 @@ V.shipping=()=>{
  <div class="savebar"><button id="shs">حفظ الإعدادات</button><span id="shm" class="msg"></span></div></div>
  <div class="box">
  <div class="phead"><div><h3>سعر الشحن لكل محافظة</h3><p class="ph-sub">يظهر للعميل قبل تأكيد الطلب. المحافظة المعطّلة لا تظهر في الطلب.</p></div><span class="pill" style="background:#0F172A">${act.length} من ${zs.length} مفعّلة</span></div>
- <div class="zbar"><div class="fld"><label>تطبيق سعر موحد على الكل</label><input id="zall" type="number" inputmode="decimal" placeholder="مثال 60"></div><button id="zallb" class="gray" type="button">تطبيق</button></div>
+ <div class="zbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 10px"><div class="fld" style="flex:1 1 160px;min-width:0;margin:0"><label style="margin:0 0 4px">تطبيق سعر موحد على الكل</label><input id="zall" type="number" inputmode="decimal" placeholder="مثال 60" style="width:100%"></div><button id="zallb" class="gray" type="button" style="flex:0 0 auto;height:36px;margin:0">تطبيق</button></div>
  <div class="scroll"><table class="stbl wtbl wsh"><thead><tr><th>المحافظة</th><th>السعر (جنيه)</th><th>مفعّلة</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${esc(z.governorate)}</td><td><input class="zf" data-g="${esc(z.governorate)}" type="number" inputmode="decimal" value="${esc(z.fee)}"></td><td><label class="sw"><input class="za" data-g="${esc(z.governorate)}" type="checkbox" ${z.active?"checked":""}><i></i></label></td></tr>`).join("")}</tbody></table></div>
  <div class="savebar"><button id="zs" type="button">حفظ أسعار المحافظات</button><span id="zm" class="msg"></span></div></div>`;
  $("shs").onclick=()=>saveBlock($("shb"),"shm");
