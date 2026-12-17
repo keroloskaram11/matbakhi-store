@@ -1568,6 +1568,9 @@ secWrap("devtool",(v,sk,pg)=>{const boxes=[...v.children].filter(b=>b.classList&
  const items=boxes.map((b,i)=>{const f=FIX[i]||{t:secTitle(b),d:""};return{el:b,t:f.t,d:f.d}});
  secRender(pg,"المطور الذكي","اطلب تعديل أو إصلاح، وتابع التذاكر وسجل العمليات كل واحد لوحده.",items,sk)});
 
+/* orders: whole row opens the order file on mobile */
+document.addEventListener("click",e=>{if(innerWidth>=768)return;const tr=e.target.closest&&e.target.closest("table.otbl tbody tr");if(!tr)return;if(e.target.closest("[data-open]"))return;const b=tr.querySelector("[data-open]");if(b)b.click()});
+
 start();
 window.addEventListener("hashchange",()=>{
  const raw=location.hash.slice(1)||"home";const i=raw.indexOf("/");

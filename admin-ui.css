@@ -1440,3 +1440,21 @@ body.adm details.carr>summary{display:flex;align-items:center;gap:8px}
   body.adm #view .zbar .fld input{width:100%}
   body.adm #view .zbar button{flex:0 0 auto;height:36px}
 }
+
+/* orders mobile: compact row instead of 9-line card */
+@media (max-width:767px){
+ body.adm table.otbl > tbody > tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"num total" "name date" "st pay" "pc ship";gap:3px 10px;padding:10px 12px;margin:0 0 8px}
+ body.adm table.otbl > tbody > tr > td{padding:0!important;border:0!important;margin:0!important;display:flex;align-items:center;gap:6px;justify-content:flex-start!important;min-height:0;white-space:normal;text-align:right}
+ body.adm table.otbl > tbody > tr > td::before{content:none!important}
+ body.adm table.otbl > tbody > tr > td:nth-child(1){grid-area:num;color:#94A3B8;font-size:12px}
+ body.adm table.otbl > tbody > tr > td:nth-child(2){grid-area:name;font-size:14px;font-weight:600;max-width:none}
+ body.adm table.otbl > tbody > tr > td:nth-child(3){grid-area:date;justify-content:flex-end!important;color:#64748B;font-size:11.5px}
+ body.adm table.otbl > tbody > tr > td:nth-child(4){grid-area:total;justify-content:flex-end!important;font-size:14px}
+ body.adm table.otbl > tbody > tr > td:nth-child(5){grid-area:st}
+ body.adm table.otbl > tbody > tr > td:nth-child(6){grid-area:pay;font-size:11.5px;color:#475569}
+ body.adm table.otbl > tbody > tr > td:nth-child(6)::before{content:"الدفع";color:#94A3B8;font-size:11px;display:inline}
+ body.adm table.otbl > tbody > tr > td:nth-child(7){grid-area:pc;font-size:11.5px;color:#475569}
+ body.adm table.otbl > tbody > tr > td:nth-child(7)::before{content:"القطع";color:#94A3B8;font-size:11px;display:inline}
+ body.adm table.otbl > tbody > tr > td:nth-child(8){grid-area:ship;justify-content:flex-end!important;font-size:11.5px;color:#475569}
+ body.adm table.otbl > tbody > tr > td:nth-child(9){display:none}
+}
