@@ -490,7 +490,7 @@ async function custDraw(){
    const _oid=String(subKey).split("/").slice(1).join("/");
    const _o=_oid?D.orders.find(y=>y.id===_oid):null;
    if(_o){
-    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>فاتورة #${esc(_o.order_no)}</h2><p class="hint">${esc(_c.name||"")} · ${dtm(_o.order_date)}</p></div><button id="cback" class="gray set-back">رجوع لملف العميل</button></div>${invHTML(_o)}</div>`;
+    $("view").innerHTML=`<div class="set-wrap"><div class="set-head"><div class="set-title"><h2>طلب #${esc(_o.order_no)}</h2><p class="hint">${esc(_c.name||"")} · ${dtm(_o.order_date)}</p></div><button id="cback" class="gray set-back">رجوع لملف العميل</button></div>${invHTML(_o)}</div>`;
     $("cback").onclick=()=>{go("customers",encK(_c.key))};
     return;
    }
@@ -519,12 +519,17 @@ async function custDraw(){
 function invHTML(x){
  const s=stOf(x.status_id)||{},all=x.order_items||[],its=all.filter(i=>Number(i.unit_price)>=0),disc=all.filter(i=>Number(i.unit_price)<0);
  const n=its.reduce((a,i)=>a+Number(i.qty),0),sub=its.reduce((a,i)=>a+Number(i.qty)*Number(i.unit_price),0);
+ const discV=disc.reduce((a,i)=>a+Number(i.qty)*Number(i.unit_price),0),base=sub+discV;
+ const _t=Number(x.total||0),_sh0=Number(x.shipping_cost||0);
+ const ship=_sh0>0?_sh0:Math.max(0,_t-base);
+ const gap=Math.round((_t-(base+ship))*100)/100;
  return `<div class="box inv"><div class="inv-h"><div><b>طلب #${esc(x.order_no)}</b><div class="hint">${dtm(x.order_date)}</div></div><span class="stb" style="background:${esc(s.color||"#6b7280")}">${esc(s.name||"")}</span></div>
  <div class="inv-items">${its.map(i=>`<div class="inv-l">${imgOf(i)?`<img src="${esc(imgOf(i))}" alt="" loading="lazy">`:`<span class="noimg"></span>`}<div class="inv-n">${esc(i.product_name)}</div><div class="inv-q" dir="ltr">×${esc(i.qty)}</div><div class="inv-p">${fmt(i.unit_price)} ج</div><div class="inv-t">${fmt(Number(i.qty)*Number(i.unit_price))} ج</div></div>`).join("")}</div>
  ${disc.map(i=>`<div class="inv-kv"><span>${esc(i.product_name)}</span><b>${fmt(Number(i.qty)*Number(i.unit_price))} جنيه</b></div>`).join("")}
  <div class="inv-kv"><span>عدد القطع</span><b>${n}</b></div>
  <div class="inv-kv"><span>المجموع الجزئي</span><b>${fmt(sub)} جنيه</b></div>
- <div class="inv-kv"><span>الشحن</span><b>${fmt(x.shipping_cost||0)} جنيه</b></div>
+ <div class="inv-kv"><span>الشحن</span><b>${fmt(ship)} جنيه</b></div>
+ ${gap?`<div class="inv-kv"><span>فرق مسجل في الطلب</span><b>${fmt(gap)} جنيه</b></div>`:""}
  <div class="inv-kv tot"><span>الإجمالي</span><b>${fmt(x.total)} جنيه</b></div>
  <div class="inv-kv"><span>طريقة الدفع</span><b>${esc(x.payment_method||"الدفع عند الاستلام")}</b></div>
  <div class="inv-kv"><span>حالة الطلب</span><b>${esc(s.name||"-")}</b></div>
@@ -538,7 +543,7 @@ function custDetail(c){
  <div>الموبايل: <span dir="ltr">${esc(c.phone||"-")}</span>${c.phone2&&String(c.phone2)!==String(c.phone||"")?` | موبايل تاني: <span dir="ltr">${esc(c.phone2)}</span>`:""}</div>
  <div>الإيميل: <span dir="ltr">${esc(c.email||"-")}</span></div><div>العنوان: ${esc([c.governorate,c.address].filter(Boolean).join(" - ")||"-")}</div>
  <div>عدد الطلبات: <b>${c.orders}</b> | إجمالي الشراء: <b>${fmt(c.total_spent)} جنيه</b></div>
- <div><b>فواتير العميل (${os.length})</b></div>${os.length?os.map(o=>`<button class="invrow" data-oc="${esc(o.id)}" type="button"><span class="ir-d">${dtm(o.order_date)}</span><span class="ir-n">طلب #${esc(o.order_no)}</span><span class="ir-t">${fmt(o.total)} ج</span></button>`).join(""):"<div>مفيش طلبات</div>"}
+ <div><b>طلبات العميل (${os.length})</b></div>${os.length?os.map(o=>`<button class="invrow" data-oc="${esc(o.id)}" type="button"><span class="ir-d">${dtm(o.order_date)}</span><span class="ir-n">طلب #${esc(o.order_no)}</span><span class="ir-t">${fmt(o.total)} ج</span></button>`).join(""):"<div>مفيش طلبات</div>"}
  ${c.registered?`<div class="box" style="margin:6px 0"><b>اللي العميل شايفه في حسابه</b><div>رصيد الحساب / قسيمة الشراء: <b>${fmt(c.balance)} جنيه</b></div>
  <div class="row"><input id="wamt" type="number" inputmode="decimal" placeholder="المبلغ"><input id="wnote" placeholder="ملاحظة (اختياري)"></div>
  <div class="row"><button class="sm" data-wa="add" type="button">شحن رصيد الحساب</button><button class="sm gray" data-wa="sub" type="button">خصم من المحفظة</button></div><p id="wmsg" class="msg"></p>
@@ -893,6 +898,7 @@ let otf="",openO=null;
 function filteredOrders(){const fs=($("of")||{}).value||"",q=($("oq")||{}).value||"",d1=($("od1")||{}).value||"",d2=($("od2")||{}).value||"",fg=($("og")||{}).value||"";
  return D.orders.filter(o=>(otf!=="unpaid"||o.payment_status==="pending"||o.payment_status==="partial")&&(otf!=="noship"||!o.carrier)&&(!fs||o.status_id===fs)&&(!fg||o.governorate===fg)&&(!pdmy(d1)||o.order_date>=pdmy(d1))&&(!pdmy(d2)||o.order_date<=pdmy(d2))&&(!q||[o.customer_name,o.phone,o.address,String(o.order_no)].some(v=>(v||"").includes(q))))}
 function ordersView(){
+  openO=(subKey&&D.orders.some(x=>x.id===subKey))?subKey:null;
   if(openO&&D.orders.find(x=>x.id===openO)){return orderPage()}openO=null;
  const fs=($("of")||{}).value||"",q=($("oq")||{}).value||"",d1=($("od1")||{}).value||"",d2=($("od2")||{}).value||"",fg=($("og")||{}).value||"";
  const list=filteredOrders();const o=editO||{};const govs=D.zones.map(z=>z.governorate);
@@ -915,7 +921,7 @@ function ordersView(){
  ${list.length>100?`<p>يظهر أحدث 100 طلب. استخدم الفلاتر أو التصدير.</p>`:""}</div>`;
  wireItems();totalManual=!!editO;$("ot").oninput=()=>{totalManual=true};
  $("onew").onclick=()=>{editO=null;showForm=true;ordersView();scrollTo(0,0)};
-  document.querySelectorAll("#sv [data-open]").forEach(b=>b.onclick=()=>{openO=b.dataset.open;ordersView();scrollTo(0,0)});
+  document.querySelectorAll("#sv [data-open]").forEach(b=>b.onclick=()=>{go("orders",b.dataset.open)});
   document.querySelectorAll("#sv [data-sf]").forEach(b=>b.onclick=()=>{const v=b.classList.contains("on")?"":b.dataset.sf;$("of").value=v;ordersView()});
   document.querySelectorAll("#sv [data-ot]").forEach(b=>b.onclick=()=>{otf=b.dataset.ot;ordersView()});
  $("oadd").onclick=()=>{$("items").insertAdjacentHTML("beforeend",itemRow());wireItems()};
@@ -954,7 +960,7 @@ async function orderPage(){
    <div class="oact" style="margin-top:10px"><button class="sm" data-inv="${esc(x.id)}" type="button">تحميل الفاتورة PDF</button><button class="sm gray" id="oed" type="button">تعديل الطلب</button><button class="sm red" id="odel" type="button">حذف</button></div></div>
  </div></div></div>`;
  const upd=async(patch,msg)=>{const {error}=await sb.from("orders").update(patch).eq("id",x.id);if(error)return uiToast(error.message);Object.assign(x,patch);orderPage()};
- $("obk").onclick=()=>{openO=null;ordersView();scrollTo(0,0)};
+ $("obk").onclick=()=>{openO=null;go("orders")};
  $("ost").onchange=async e=>{const {error}=await sb.from("orders").update({status_id:e.target.value}).eq("id",x.id);if(error)return uiToast(error.message);x.status_id=e.target.value;orderPage()};
  $("ogoc").onclick=()=>{const c=($("ocar").value||"").toLowerCase();const u=/bosta|بوسطة/.test(c)?"https://business.bosta.co":/aramex|ارامكس|أرامكس/.test(c)?"https://www.aramex.com/eg/en":/mylerz|ميلرز/.test(c)?"https://mylerz.net":"";if(!u)return toast("اكتب اسم الشركة الأول (Bosta أو Aramex أو MyLerz)");window.open(u,"_blank","noopener")};
  const bsum=p=>"الاسم: "+p.receiver.firstName+" "+p.receiver.lastName+"\nالموبايل: "+p.receiver.phone+"\nمدينة بوسطة: "+(p.dropOffAddress.city||"غير متطابقة")+"\nالعنوان: "+p.dropOffAddress.firstLine+"\nالتحصيل (COD): "+p.cod+" ج\nعدد القطع: "+p.specs.packageDetails.itemsCount+"\nمحتوى الطرد: "+p.specs.packageDetails.description+"\nمرجعنا: "+p.businessReference;
