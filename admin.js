@@ -1130,11 +1130,11 @@ V.mkt=async()=>{
   {n:"صفحات الهبوط",d:"إنشاء صفحات بيع مخصصة.",go:"lpages",st:["مثبت","ok"]},
   {n:"البحث الذكي",d:"بحث بالذكاء الاصطناعي في المتجر.",go:"aisearch",st:["مثبت","ok"]},
   {n:"المشرفين بصلاحيات",d:"موظفين بصلاحيات محددة.",go:"staff",st:["مثبت","ok"]}];
- const card=a=>{const i=on("mkt_"+a.id+"_on");return `<div class="box" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>${a.name}</b><div class="hint" style="margin:2px 0 0">${a.desc}</div></div>${BADGE(i?"مثبت":"غير مثبت",i?"ok":"off")}<button class="sm" data-i="${a.id}" type="button">${i?"إدارة":"تثبيت"}</button></div><div data-p="${a.id}" hidden style="margin-top:10px"></div></div>`};
- $("view").innerHTML=`<p class="hint">أدوات التسويق. كل أداة هنا بتشتغل فعلاً على المتجر. "تثبيت" بيشغّلها، وبعده الزر يبقى "إدارة" وتفتح إعداداتها. المجاني بس.</p>
- <h3>أدوات تثبّتها وتتحكم فيها</h3>${NEW.map(card).join("")}
- <div class="box" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>منشئ روابط UTM</b><div class="hint" style="margin:2px 0 0">يعمل رابط بمصدر الحملة عشان تعرف الزيارات جاية منين في Google Analytics. أداة جاهزة، من غير تثبيت.</div></div>${BADGE("جاهز","ok")}<button class="sm" data-i="utm" type="button">فتح</button></div><div data-p="utm" hidden style="margin-top:10px"></div></div>
- <h3>مثبّتة ومتصلة بالمتجر</h3>${LINK.map((l,k)=>`<div class="box" style="margin-bottom:12px;display:flex;align-items:center;gap:10px"><div style="flex:1"><b>${l.n}</b><div class="hint" style="margin:2px 0 0">${l.d}</div></div>${BADGE(l.st[0],l.st[1])}<button class="sm" data-g="${k}" type="button">إدارة</button></div>`).join("")}`;
+ const card=a=>{const i=on("mkt_"+a.id+"_on");return `<div class="box app-card"><div class="app-h"><div class="app-t"><b>${a.name}</b><p class="hint">${a.desc}</p></div><div class="app-a"><span class="app-badge ${i?"on":"off"}">${i?"مثبت":"غير مثبت"}</span><button class="sm" data-i="${a.id}" type="button">${i?"إدارة":"تثبيت"}</button></div></div><div data-p="${a.id}" hidden class="app-p"></div></div>`};
+ $("view").innerHTML=`<div class="box lg-intro"><p class="hint">أدوات التسويق. كل أداة هنا بتشتغل فعلاً على المتجر. "تثبيت" بيشغّلها، وبعده الزر يبقى "إدارة" وتفتح إعداداتها. المجاني بس.</p></div>
+ <div class="sec-t">أدوات تثبّتها وتتحكم فيها</div>${NEW.map(card).join("")}
+ <div class="box app-card"><div class="app-h"><div class="app-t"><b>منشئ روابط UTM</b><p class="hint">يعمل رابط بمصدر الحملة عشان تعرف الزيارات جاية منين في Google Analytics. أداة جاهزة، من غير تثبيت.</p></div><div class="app-a"><span class="app-badge on">جاهز</span><button class="sm" data-i="utm" type="button">فتح</button></div></div><div data-p="utm" hidden class="app-p"></div></div>
+ <div class="sec-t">مثبّتة ومتصلة بالمتجر</div>${LINK.map((l,k)=>`<div class="box app-card"><div class="app-h"><div class="app-t"><b>${l.n}</b><p class="hint">${l.d}</p></div><div class="app-a"><span class="app-badge ${l.st[1]==="ok"?"on":"off"}">${l.st[0]}</span><button class="sm" data-g="${k}" type="button">إدارة</button></div></div></div>`).join("")}`;
  wire($("view"),"[data-g]",b=>b.onclick=()=>go(LINK[+b.dataset.g].go));
  const panel=id=>document.querySelector(`[data-p="${id}"]`);
  const P={
