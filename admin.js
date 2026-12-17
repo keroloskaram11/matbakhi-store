@@ -887,26 +887,26 @@ const wire=(root,sel,fn)=>root.querySelectorAll(sel).forEach(fn);
 let lkTab="order",lkTabs="";
 const homeTabs=cur=>{lkTab=cur;lkTabs=`<div class="sub">${[["order","الترتيب"],["intro","شريط التعريف"],["reviews","آراء العملاء"],["chats","محادثات واتساب"],["cats","أقسام المنتجات"],["trust","المميزات"]].map(t=>`<button type="button" data-ht="${t[0]}" class="${t[0]===cur?"on":""}">${t[1]}</button>`).join("")}</div>`};
 function lkPage(title,inner,init,extra,save){
- $("view").innerHTML=`<div id="lk"><p><button class="sm gray" id="lkback" type="button">رجوع لمظهر المتجر</button></p><h2 style="margin:6px 0 12px">${title}</h2>${lkTabs}${inner}<button id="lsave">${save||"حفظ"}</button> <span id="lm"></span></div>`;
+ $("view").innerHTML=`<div id="lk"><div class="box lkhead"><div class="lkback-w"><button class="sm gray" id="lkback" type="button">→ رجوع لمظهر المتجر</button></div><div class="bh"><h3>${title}</h3><span class="bh-s">مظهر المتجر</span></div></div>${lkTabs}${inner}<div class="lk-foot"><button id="lsave" type="button">${save||"حفظ"}</button> <span id="lm"></span></div></div>`;
  lkTabs="";wire($("lk"),"[data-ht]",b=>b.onclick=()=>{lkTab=b.dataset.ht;V.look()});
  $("lkback").onclick=()=>{lookSub=null;V.look()};
  init&&init();
  $("lsave").onclick=()=>{const chk=extra&&extra.check&&extra.check();if(chk)return flash("lm",chk);saveBlock($("lk"),"lm",extra&&extra.rows).then(ok=>{if(ok&&extra&&extra.after)extra.after()})};
 }
 V.look=()=>{
- if(!lookSub){layout=null;lkTab="order";$("view").innerHTML=`<p class="hint">اختر الجزء الذي تريد تعديله. كل جزء له صفحته وزر حفظ خاص به.</p><div class="grid2">${LK.map(c=>`<button class="box lkc" data-lk="${c[0]}" type="button" style="text-align:right;cursor:pointer;background:#fff;color:inherit;border:1px solid var(--line);margin:0"><b>${c[2]}</b><div class="hint" style="margin:4px 0 0">${c[3]}</div></button>`).join("")}</div>`;
+  if(!lookSub){layout=null;lkTab="order";$("view").innerHTML=`<div class="box"><div class="bh"><h3>مظهر المتجر</h3><span class="bh-s">${LK.length} جزء</span></div><p class="hint">اختر الجزء اللي عايز تعدله. كل جزء له صفحته وزر حفظ خاص بيه، والتغيير بيظهر في المتجر بعد الحفظ.</p></div><div class="lkgrid">${LK.map(c=>`<button class="lkcard" data-lk="${c[0]}" type="button"><span class="lkcard-t">${c[2]}</span><span class="lkcard-d">${c[3]}</span><span class="lkcard-a">‹</span></button>`).join("")}</div>`;
   wire($("view"),"[data-lk]",b=>b.onclick=()=>{lookSub=b.dataset.lk;V.look();scrollTo(0,0)});return}
  LKP[lookSub]();
 };
 const LKP={
  ticker(){
   const TK=jparse("ticker_items").map(String);if(!TK.length)TK.push("");
-  lkPage("شريط الإعلانات المتحرك",`<div class="box"><p class="hint">رسائل تتحرك باستمرار فوق الهيدر من اليمين لليسار، وتتوقف عند اللمس. اكتب ما تريد بنفسك. الشريط متوقف افتراضياً حتى تفعّله.</p>
-  <label><input type="checkbox" id="tkon" ${D.settings.ticker_on==="1"?"checked":""} style="width:auto"> تشغيل الشريط</label>
-  <div id="tkl"></div><button class="sm gray" id="tkadd" type="button">+ رسالة جديدة</button>
-  <div class="row"><div><label>السرعة</label><select data-k="ticker_speed">${[["1","بطيئة"],["2","متوسطة"],["3","سريعة"]].map(o=>`<option value="${o[0]}" ${(D.settings.ticker_speed||"2")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>${F([["ticker_bg","لون الخلفية","color"],["ticker_fg","لون النص","color"]])}</div>
-  <label><input type="checkbox" id="tkdef" style="width:auto" ${D.settings.ticker_bg?"":"checked"}> استخدام ألوان المتجر الأساسية بدل الألوان أعلاه</label></div>`,
-  ()=>{const draw=()=>{$("tkl").innerHTML=TK.map((t,i)=>`<div class="lay"><input data-tk="${i}" value="${esc(t)}" maxlength="140" placeholder="اكتب رسالة الشريط هنا"><button class="sm gray" data-tu="${i}" type="button">▲</button><button class="sm gray" data-td="${i}" type="button">▼</button><button class="sm red" data-tx="${i}" type="button">حذف</button></div>`).join("");
+  lkPage("شريط الإعلانات المتحرك",`<div class="box"><div class="bh"><h3>شريط الإعلانات</h3><span class="bh-s">شريط متحرك أعلى الموقع</span></div><p class="hint">رسائل تتحرك باستمرار فوق الهيدر من اليمين لليسار، وتتوقف عند اللمس. اكتب ما تريد بنفسك. الشريط متوقف افتراضياً حتى تفعّله.</p>
+  <div class="set-grid"><div class="fld wide"><label class="lg-on"><input type="checkbox" id="tkon" ${D.settings.ticker_on==="1"?"checked":""} style="width:auto"> تشغيل الشريط</label></div></div>
+  <div class="sec-t">الرسائل</div><div id="tkl" class="lk-list"></div><div class="set-foot"><button class="sm gray" id="tkadd" type="button">+ رسالة جديدة</button></div>
+  <div class="set-grid"><div class="fld"><label>السرعة</label><select data-k="ticker_speed">${[["1","بطيئة"],["2","متوسطة"],["3","سريعة"]].map(o=>`<option value="${o[0]}" ${(D.settings.ticker_speed||"2")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>${F([["ticker_bg","لون الخلفية","color"],["ticker_fg","لون النص","color"]])}</div>
+  <div class="set-grid"><div class="fld wide"><label class="lg-on"><input type="checkbox" id="tkdef" style="width:auto" ${D.settings.ticker_bg?"":"checked"}> استخدام ألوان المتجر الأساسية بدل الألوان أعلاه</label></div></div></div>`,
+  ()=>{const draw=()=>{$("tkl").innerHTML=TK.map((t,i)=>`<div class="lk-row"><span class="lk-idx">${i+1}</span><input data-tk="${i}" value="${esc(t)}" maxlength="140" placeholder="اكتب رسالة الشريط هنا"><span class="lk-acts"><button class="sm gray" data-tu="${i}" type="button">▲</button><button class="sm gray" data-td="${i}" type="button">▼</button><button class="sm red" data-tx="${i}" type="button">حذف</button></span></div>`).join("");
     wire($("tkl"),"[data-tk]",e=>e.oninput=()=>{TK[+e.dataset.tk]=e.value});
     wire($("tkl"),"[data-tu]",b=>b.onclick=()=>{if(mvArr(TK,+b.dataset.tu,-1))draw()});wire($("tkl"),"[data-td]",b=>b.onclick=()=>{if(mvArr(TK,+b.dataset.td,1))draw()});
     wire($("tkl"),"[data-tx]",b=>b.onclick=()=>{TK.splice(+b.dataset.tx,1);draw()})};

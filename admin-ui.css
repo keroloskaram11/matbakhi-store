@@ -1016,3 +1016,32 @@ body.adm #view .mrow.row{gap:8px}
 
 /* v23: fact blocks span the full field grid row */
 body.adm #view .set-grid>.fact{grid-column:1/-1;margin:0}
+
+/* ===== v24 look page: section cards, sub-page shell, ticker rows ===== */
+body.adm #view .lkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+body.adm #view .lkcard{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E8EDF3;border-radius:14px;padding:14px 16px;cursor:pointer;text-align:right;color:#172033;font-family:inherit;font-size:13px;transition:border-color .15s,box-shadow .15s}
+body.adm #view .lkcard:hover{border-color:#D97706;box-shadow:0 4px 14px rgba(217,119,6,.10)}
+body.adm #view .lkcard-t{font-weight:700;font-size:14px;flex:0 0 auto}
+body.adm #view .lkcard-d{font-size:12px;color:#64748B;flex:1 1 auto;min-width:0;line-height:1.5}
+body.adm #view .lkcard-a{color:#94A3B8;font-size:18px;flex:0 0 auto}
+body.adm #view .lkhead{padding:14px 18px}
+body.adm #view .lkhead .bh{margin:0}
+body.adm #view .lkback-w{margin:0 0 10px}
+body.adm #view .lk-foot{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:10px 0;position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 45%)}
+body.adm #view .lk-list{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+body.adm #view .lk-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E8EDF3;border-radius:12px;padding:10px 12px}
+body.adm #view .lk-row input{flex:1 1 auto;min-width:0;margin:0}
+body.adm #view .lk-idx{flex:0 0 22px;height:22px;border-radius:11px;background:#F1F5F9;color:#64748B;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+body.adm #view .lk-acts{display:flex;gap:6px;flex:0 0 auto}
+body.adm #view .sub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+body.adm #view .sub button{background:#fff;border:1px solid #E8EDF3;color:#475569;border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit}
+body.adm #view .sub button.on{background:#172033;color:#fff;border-color:#172033}
+@media (max-width:768px){
+ body.adm #view .lkgrid{grid-template-columns:1fr}
+ body.adm #view .lkcard{flex-wrap:wrap;gap:6px}
+ body.adm #view .lkcard-d{flex:1 1 100%;order:3}
+ body.adm #view .lk-row{flex-wrap:wrap}
+ body.adm #view .lk-row input{flex:1 1 100%;order:2}
+ body.adm #view .lk-acts{order:3;margin-right:auto}
+ body.adm #view .lk-foot{position:static;background:none}
+}
