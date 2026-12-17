@@ -1365,3 +1365,34 @@ body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b64
  body.adm #pform .tox .tox-toolbar__primary{overflow-x:auto}
  body.adm #pform h4{font-size:16px;margin:16px 0 6px}
 }
+
+/* ===== v76: product row on phone — one compact horizontal row ===== */
+@media(max-width:768px){
+  body.adm table.ptbl > tbody > tr.prow{
+    position:relative;display:grid;
+    grid-template-columns:56px minmax(0,1fr) auto 28px;
+    grid-template-areas:"img name cost del" "img price cost del";
+    align-items:start;gap:2px 8px;padding:8px 10px 9px;margin:0 0 6px;
+    background:#fff;border:1px solid #E8EDF3;border-radius:12px;
+  }
+  body.adm table.ptbl > tbody > tr.prow > td{display:block;border:0;padding:0;width:auto!important;white-space:normal;text-align:right}
+  body.adm table.ptbl td.c-img{grid-area:img;width:56px;height:56px;align-self:center}
+  body.adm table.ptbl td.c-img img,body.adm table.ptbl td.c-img .noimg{width:56px;height:56px;border-radius:10px;object-fit:cover}
+  body.adm table.ptbl td.c-name{grid-area:name;min-width:0;align-self:start}
+  body.adm table.ptbl td.c-name b{display:block;font-size:14.5px;line-height:1.42;font-weight:600;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+  body.adm table.ptbl td.c-name small{display:block;font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.4}
+  body.adm table.ptbl td.c-name .pchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  body.adm table.ptbl td.c-name .chip{font-size:9.5px;padding:1px 6px;border-radius:6px;line-height:1.6}
+  body.adm table.ptbl td.c-price{grid-area:price;display:flex;align-items:baseline;gap:4px;font-size:15px;font-weight:700;color:#172033;margin:3px 0 0}
+  body.adm table.ptbl td.c-price::before{content:none;display:none}
+  body.adm table.ptbl td.c-price small{font-size:10.5px;font-weight:400;color:#94A3B8}
+  body.adm table.ptbl td.c-cost{grid-area:cost;display:flex;align-items:center;gap:4px;align-self:center}
+  body.adm table.ptbl td.c-cost::before{content:none;display:none}
+  body.adm table.ptbl td.c-cost .pcw{display:flex;align-items:center;gap:4px;min-width:0}
+  body.adm table.ptbl td.c-cost .pcin{width:62px;padding:6px 4px;font-size:12.5px;text-align:center}
+  body.adm table.ptbl td.c-cost .pcs{width:26px;height:26px;padding:0;font-size:12px;min-width:26px}
+  body.adm table.ptbl td.c-act{grid-area:del;display:flex;align-items:center;justify-content:center;align-self:center;padding:0}
+  body.adm table.ptbl td.c-act button.sm.red{width:28px;height:28px;padding:0;font-size:13px;border-radius:8px;min-width:28px}
+  body.adm table.ptbl td.c-sel{position:absolute;top:5px;inset-inline-start:5px;width:18px;height:18px;z-index:2}
+  body.adm table.ptbl td.c-sel input{width:18px;height:18px;margin:0;opacity:.9}
+}
