@@ -236,7 +236,10 @@ async function start(){
  $("login").style.display="none";$("app").style.display="flex";$("view").innerHTML='<div class="box skel"></div><div class="box skel"></div>';
  try{const {data:mp}=await sb.rpc("my_perms");if(mp)ME={owner:!!mp.owner,perms:mp.perms||{}}}catch(e){}
  try{await loadAll()}catch(e){$("view").innerHTML=`<div class="box msg">تعذر تحميل البيانات: ${esc(e.message)}<br>تأكد أنك دخلت بحساب المدير وأنك شغلت ملفات SQL (المرحلة 1 ثم 2).</div>`;return}
- const h=location.hash.slice(1);go(NAV.some(n=>n[0]===h)?h:"home");
+ const _raw=location.hash.slice(1)||"home";const _i=_raw.indexOf("/");
+ const _t=_i<0?_raw:_raw.slice(0,_i);let _sk=_i<0?"":_raw.slice(_i+1);
+ try{_sk=decodeURIComponent(_sk)}catch(e){}
+ go(NAV.some(n=>n[0]===_t)?_t:"home",_sk);
 }
 async function loadAll(){
  const [products,costs,tiers,orders,wh,cats,sts,set,zones,vars]=await Promise.all([
