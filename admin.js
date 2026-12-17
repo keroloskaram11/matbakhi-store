@@ -605,7 +605,7 @@ V.analytics=async()=>{
  const out=D.products.filter(p=>p.in_stock===false),hidden=D.products.filter(p=>!p.active).length;
  const nameBySlug=new Map(D.products.map(p=>[p.slug,p.name]));
  const dmax=Math.max(1,...A.daily.map(d=>d.visitors));
- $("view").innerHTML=`<div class="box an-head"><div class="an-h"><h3>التحليلات</h3><p class="hint">الزيارات بتتسجل من أول ما التحليلات اشتغلت فقط، وبدون أي بيانات شخصية: معرّف عشوائي مجهول على جهاز الزائر وصفحة الزيارة. مفيش IP ولا اسم ولا موبايل. الزائر اللي بيشغّل "Do Not Track" مش بيتسجل. من 11/12/2026 الأرقام بعد استبعاد البوتات والمعاينات وكل زيارة من بره مصر، وإعادة تحميل نفس الصفحة من نفس الجهاز خلال 15 ثانية مش بتتحسب.</p></div><div class="an-sel"><label>الفترة</label><select id="and"><option value="7" ${anDays===7?"selected":""}>آخر 7 أيام</option><option value="30" ${anDays===30?"selected":""}>آخر 30 يوم</option><option value="90" ${anDays===90?"selected":""}>آخر 90 يوم</option></select></div></div>
+ $("view").innerHTML=`<div class="box an-head"><div class="an-h"><h3>التحليلات</h3><details class="note" id="anote"><summary>إزاي بنحسب الأرقام؟</summary><p class="hint">الزيارات بتتسجل من أول ما التحليلات اشتغلت فقط، وبدون أي بيانات شخصية: معرّف عشوائي مجهول على جهاز الزائر وصفحة الزيارة. مفيش IP ولا اسم ولا موبايل. الزائر اللي بيشغّل "Do Not Track" مش بيتسجل. من 11/12/2026 الأرقام بعد استبعاد البوتات والمعاينات وكل زيارة من بره مصر، وإعادة تحميل نفس الصفحة من نفس الجهاز خلال 15 ثانية مش بتتحسب.</p></details></div><div class="an-sel"><label>الفترة</label><select id="and"><option value="7" ${anDays===7?"selected":""}>آخر 7 أيام</option><option value="30" ${anDays===30?"selected":""}>آخر 30 يوم</option><option value="90" ${anDays===90?"selected":""}>آخر 90 يوم</option></select></div></div>
  <div class="stat"><div>زوار مختلفين<b>${A.visitors}</b></div><div>جلسات<b>${A.sessions||0}</b></div><div>مشاهدات صفحات<b>${A.views}</b></div><div>طلبات<b>${all.length}</b></div><div>إجمالي المبيعات<b>${fmt(oc.reduce((a,o)=>a+Number(o.total||0),0))}</b></div></div></div>
  <div class="box"><div class="bh"><h3>قمع الشراء</h3><span class="bh-s">من الزيارة للطلب</span></div><div class="funnel">
  <div class="fr"><span class="fn">زاروا المتجر</span><span class="ft"><i style="width:100%"></i></span><b class="fv">${A.visitors}</b><span class="fp">—</span></div>
@@ -620,6 +620,7 @@ V.analytics=async()=>{
  const _names=_secs.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
  _secs.forEach((b,i)=>{b.dataset.an=String(i)});
  if(subKey!==""&&_secs[Number(subKey)]){
+  {const n=$("anote");if(n)n.remove()}
   _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
   $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"التحليلات")}</h2><p class="hint">قسم واحد من التحليلات</p></div><button id="anb" class="gray set-back">رجوع</button></div>`);
   $("anb").onclick=()=>go("analytics");
@@ -649,7 +650,7 @@ V.visits=async()=>{
   if(tab!=="visits")return clearInterval(vsTimer);
   $("view").innerHTML=`<div class="box"><div class="row"><label>الفترة</label><select id="vsd"><option value="1" ${vsDays===1?"selected":""}>اليوم</option><option value="7" ${vsDays===7?"selected":""}>آخر 7 أيام</option><option value="30" ${vsDays===30?"selected":""}>آخر 30 يوم</option><option value="90" ${vsDays===90?"selected":""}>آخر 90 يوم</option></select></div>
   <div class="stat"><div>متصفحين الآن<b>${A.now}</b></div><div>زوار فريدين<b>${A.visitors}</b></div><div>جلسات<b>${A.sessions||0}</b></div><div>مرات فتح الصفحات<b>${A.views}</b></div></div>
-  <p class="hint">الزائر بيتحسب مرة واحدة حتى لو دخل أكتر من مرة (بمعرّف عشوائي مجهول على جهازه). البوتات والفحص الآلي والزيارات من بره مصر والمعاينات مستبعدة من 11/12/2026. الزائر الفريد = جهاز واحد بيتحسب مرة واحدة في الفترة، والجلسة = زيارة منفصلة لنفس الجهاز، والصفحات = كل فتح صفحة. المصدر والدولة والمنطقة بتتسجل من بعد تشغيل التحديث ده فقط. المنطقة تقريبية حسب شبكة الزائر، ومش دايما دقيقة (شبكات الموبايل ممكن تظهر في مدينة غير مدينته).</p></div>
+  <details class="note" id="vsnote"><summary>إزاي بنحسب الأرقام؟</summary><p class="hint">الزائر بيتحسب مرة واحدة حتى لو دخل أكتر من مرة (بمعرّف عشوائي مجهول على جهازه). البوتات والفحص الآلي والزيارات من بره مصر والمعاينات مستبعدة من 11/12/2026. الزائر الفريد = جهاز واحد بيتحسب مرة واحدة في الفترة، والجلسة = زيارة منفصلة لنفس الجهاز، والصفحات = كل فتح صفحة. المصدر والدولة والمنطقة بتتسجل من بعد تشغيل التحديث ده فقط. المنطقة تقريبية حسب شبكة الزائر، ومش دايما دقيقة (شبكات الموبايل ممكن تظهر في مدينة غير مدينته).</p></details></div>
   <div class="box ${A.now_list.length?"":"compact"}"><div class="bh"><h3>المتصفحين الآن</h3><span class="bh-s">آخر 5 دقايق</span></div>${A.now_list.length?`<div class="blist">${A.now_list.map(x=>`<div class="brow"><span class="bl">${esc(plabel(x.path))}</span><span class="bt"><i style="width:100%"></i></span><b class="bv">${esc(SRC[x.src]||x.src||"غير معروف")} · ${esc(cname(x.country))}${x.region?" · "+esc(x.region):""}</b></div>`).join("")}</div>`:"<p class=\"empty\">مفيش حد دلوقتي</p>"}</div>
   <div class="box"><div class="bh"><h3>جايين منين</h3><span class="bh-s">زوار فريدين</span></div>${bars(A.sources,k=>SRC[k]||k)}<p class="hint">${A.with_source} من ${A.visitors} زائر عندهم مصدر مسجل.</p></div>
   <div class="box"><div class="bh"><h3>الدولة</h3><span class="bh-s">زوار فريدين</span></div>${bars(A.countries,cname)}</div>
@@ -659,6 +660,7 @@ V.visits=async()=>{
  const _names=_secs.map(b=>((b.querySelector("h3")||{}).textContent||"").trim());
  _secs.forEach((b,i)=>{b.dataset.vs=String(i)});
  if(subKey!==""&&_secs[Number(subKey)]){
+  {const n=$("vsnote");if(n)n.remove()}
   _secs.forEach((b,i)=>{if(i!==Number(subKey))b.remove()});
   $("view").insertAdjacentHTML("afterbegin",`<div class="set-head"><div class="set-title"><h2>${esc(_names[Number(subKey)]||"الزيارات")}</h2><p class="hint">قسم واحد من الزيارات</p></div><button id="vsb" class="gray set-back">رجوع</button></div>`);
   $("vsb").onclick=()=>go("visits");

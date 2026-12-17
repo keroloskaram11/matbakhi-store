@@ -1346,3 +1346,11 @@ body.adm .an-row:hover{border-color:var(--primary);background:#fff}
 body.adm .an-row h3{color:var(--ink)}
 body.adm .an-row:hover h3{color:var(--primary)}
 body.adm .an-row .bh{margin:0;padding:0;border:0}
+
+/* --- collapsed explainer note (one line, opens on click) --- */
+body.adm details.note{background:#fff;border:1px solid #e6e8ec;border-radius:14px;padding:11px 14px;margin:10px 0 14px}
+body.adm details.note>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:14px;color:#5b6472;font-weight:600}
+body.adm details.note>summary::-webkit-details-marker{display:none}
+body.adm details.note>summary::before{content:"i";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#eef3f0;color:#1f8a5b;font-size:12px;font-weight:700;font-family:system-ui}
+body.adm details.note[open]>summary{color:#111;margin-bottom:8px}
+body.adm details.note p.hint{margin:0;font-size:13px;line-height:1.9;color:#5b6472}
