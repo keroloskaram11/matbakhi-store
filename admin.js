@@ -51,7 +51,7 @@ const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));return isNaN(n)?0:n};
 const today=()=>new Date().toISOString().slice(0,10);
 const D={products:[],costs:{},tiers:{},cats:[],statuses:[],orders:[],settings:{},zones:[],wholesale:[]};
-const NAV=[["home","الرئيسية"],["products","المنتجات"],["stock","المخزون"],["cats","الأقسام"],["orders","الطلبات"],["customers","العملاء"],["abandoned","سلات متروكة"],["reports","التقارير والأرباح"],["analytics","التحليلات"],["visits","الزيارات"],["legal","الصفحات القانونية"],["mkt","أدوات التسويق"],["apps","التطبيقات"],["aisearch","البحث الذكي"],["aimgr","مدير المتجر الذكي"],["lpages","صفحات الهبوط"],["devtool","المطور الذكي"],["look","مظهر المتجر"],["shipping","الشحن"],["coupons","العروض وكوبونات الخصم"],["wallet","المحفظة"],["payments","الدفع الأونلاين"],["carriers","عقود شركات الشحن"],["settings","الإعدادات"],["staff","الموظفين والصلاحيات"]];
+const NAV=[["home","الرئيسية"],["products","المنتجات"],["stock","المخزون"],["cats","الأقسام"],["orders","الطلبات"],["customers","العملاء"],["abandoned","سلات متروكة"],["reports","التقارير والأرباح"],["analytics","التحليلات"],["visits","الزيارات"],["legal","الصفحات القانونية"],["mkt","أدوات التسويق"],["apps","التطبيقات"],["aisearch","البحث الذكي"],["aimgr","مدير المتجر الذكي"],["lpages","صفحات الهبوط"],["devtool","المطور الذكي"],["mktai","وكيل التسويق"],["resai","وكيل البحث"],["look","مظهر المتجر"],["shipping","الشحن"],["coupons","العروض وكوبونات الخصم"],["wallet","المحفظة"],["payments","الدفع الأونلاين"],["carriers","عقود شركات الشحن"],["settings","الإعدادات"],["staff","الموظفين والصلاحيات"]];
 const AREA={products:"products",stock:"products",cats:"products",orders:"orders",customers:"customers",abandoned:"abandoned",reports:"reports",analytics:"reports",legal:"pages",apps:"apps",mkt:"apps",aisearch:"settings",aimgr:"products",lpages:"pages",devtool:"settings",look:"settings",shipping:"shipping",coupons:"discounts",settings:"settings",staff:"permissions",wallet:"wallet",payments:"payment",carriers:"shipping"};
 const AREAS=[["orders","الطلبات"],["abandoned","السلات المتروكة"],["products","المنتجات والأقسام"],["reviews","التقييمات"],["customers","العملاء"],["discounts","الخصومات والكوبونات"],["settings","الإعدادات (المتجر/الدومين)"],["reports","التقارير والتحليلات"],["apps","التطبيقات"],["payment","الدفع"],["shipping","الشحن"],["pages","الصفحات"],["wallet","المحفظة (القسائم والرصيد)"],["permissions","الموظفين والصلاحيات"]];
 let ME={owner:true,perms:{}};const lvl=a=>ME.owner?"full":(ME.perms[a]||"none");
@@ -1570,6 +1570,52 @@ secWrap("devtool",(v,sk,pg)=>{const boxes=[...v.children].filter(b=>b.classList&
 
 /* orders: whole row opens the order file on mobile */
 document.addEventListener("click",e=>{if(innerWidth>=768)return;const tr=e.target.closest&&e.target.closest("table.otbl tbody tr");if(!tr)return;if(e.target.closest("[data-open]"))return;const b=tr.querySelector("[data-open]");if(b)b.click()});
+
+/* ---- AI agents: marketing + research ---- */
+const aiBox=(title,sub,inner)=>`<div class="box"><h3>${esc(title)}</h3>${sub?`<p class="ph-sub">${esc(sub)}</p>`:""}${inner}</div>`;
+const aiCopy=(t)=>{try{navigator.clipboard.writeText(t);uiToast("اتنسخ")}catch(e){uiToast("النسخ مش متاح")}};
+const aiDays=()=>`<label style="font-size:12px;color:#475569;margin:0 0 6px;display:block">الفترة</label><select class="aidays" style="width:auto;margin:0 0 10px"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يوم</option><option value="90">آخر ٩٠ يوم</option></select>`;
+const aiBusy=(el)=>{el.innerHTML='<div class="hint" style="padding:10px 0">بيفكر… ممكن ياخد ثواني</div>'};
+const aiErr=(el,m)=>{el.innerHTML=`<div style="background:#fff7e0;border-radius:10px;padding:10px 12px;font-size:13px">${esc(m||"حصل خطأ")}</div>`};
+const aiAnswer=(r)=>{
+  const a=(r&&r.answer)||"مفيش رد.";
+  let h=`<div style="background:#F8FAFC;border:1px solid #E8EDF3;border-radius:12px;padding:12px;margin:0 0 10px;font-size:13.5px;line-height:1.75;white-space:pre-wrap">${esc(a)}</div>`;
+  (r&&r.copy||[]).forEach((c,i)=>{h+=`<div style="border:1px solid #E8EDF3;border-radius:12px;padding:12px;margin:0 0 10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px"><b style="font-size:13px">${esc(c.label||("نص "+(i+1)))}</b><button type="button" class="sm gray" data-cp="${i}">نسخ</button></div><div style="font-size:13.5px;line-height:1.8;white-space:pre-wrap">${esc(c.text||"")}</div></div>`});
+  if(r&&r.period)h+=`<div class="hint">الفترة: ${esc(r.period.from||"")} ← ${esc(r.period.to||"")}</div>`;
+  return h;
+};
+const aiItems=(r)=>{
+  const TL={seo_name:"اسم سيو",seo_description:"وصف سيو",missing_product:"ناقص",competitor_price:"سعر منافس",note:"ملاحظة"};
+  let h="";
+  (r&&r.items||[]).forEach(it=>{h+=`<div style="border:1px solid #E8EDF3;border-radius:12px;padding:11px 12px;margin:0 0 10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:13.5px">${esc(it.name||"")}</b><span class="pill" style="background:#EEF2F7;color:#475569;font-size:11px">${esc(TL[it.type]||it.type||"")}</span></div><div style="font-size:13px;line-height:1.75;margin-top:4px;white-space:pre-wrap">${esc(it.text||"")}</div><div class="hint" style="margin-top:6px">المصدر: ${esc(it.source||"")} · ${esc(it.date||"")}</div>${(it.type==="seo_name"||it.type==="seo_description")?`<button type="button" class="sm gray" data-cpt="${esc(it.text||"")}" style="margin-top:8px">نسخ</button>`:""}</div>`});
+  if(r&&r.fetch)h+=`<div class="hint" style="margin-top:6px">${esc(r.fetch)}</div>`;
+  return h||'<div class="hint">مفيش عناصر.</div>';
+};
+V.mktai=async()=>{
+  const v=$("view");
+  v.innerHTML=aiBox("كوبي إعلانات وبوستات","اكتب المنتج أو الفكرة، والوكيل يكتب كوبي جاهز للنسخ بالعامية. مفيش نشر تلقائي.",`${aiDays()}<label style="font-size:12px;color:#475569;margin:0 0 6px;display:block">المطلوب</label><textarea id="m1q" rows="2" placeholder="مثال: بوست فيسبوك قصير عن طقم السكاكين">بوست فيسبوك قصير عن الأكثر مبيعاً</textarea><button id="m1b" type="button" style="margin-top:10px">اكتب الكوبي</button><div id="m1o" style="margin-top:12px"></div>`)
+   +aiBox("الزائر خرج ليه؟","تحليل من أرقام المتجر الحقيقية: الزيارات، القمع، السلات المتروكة، والمصادر.",`${aiDays()}<button id="m2b" type="button">حلّل خروج الزوار</button><div id="m2o" style="margin-top:12px"></div>`)
+   +aiBox("اقتراحات تحسين","اقتراحات محددة مبنية على أرقام الفترة، مش كلام عام.",`${aiDays()}<button id="m3b" type="button">اقترح تحسينات</button><div id="m3o" style="margin-top:12px"></div>`);
+  const per=(box)=>Number(((box||v).querySelector(".aidays")||{}).value||30);
+  const run=async(q,out,b,days)=>{b.disabled=true;aiBusy($(out));try{const {data,error}=await sb.rpc("mkt_ask",{p_msg:q,p_hist:[],p_days:days});if(error){aiErr($(out),error.message);return}$(out).innerHTML=aiAnswer(data);$(out).querySelectorAll("[data-cp]").forEach(x=>x.onclick=()=>aiCopy(((data.copy||[])[+x.dataset.cp]||{}).text||""))}catch(e){aiErr($(out),e.message)}finally{b.disabled=false}};
+  $("m1b").onclick=()=>run($("m1q").value.trim()||"اكتبلي بوست قصير",'m1o',$("m1b"),per($("m1b").closest(".box")));
+  $("m2b").onclick=()=>run("حلّل ليه الزوار بيخرجوا من غير شراء في الفترة المختارة. استخدم أرقام القمع والزيارات والسلات المتروكة والمصادر، واذكر الأرقام والفترة.",'m2o',$("m2b"),per($("m2b").closest(".box")));
+  $("m3b").onclick=()=>run("اقترح ٣ تحسينات محددة لزيادة التحويل في الفترة المختارة، كل اقتراح مربوط برقم من البيانات.",'m3o',$("m3b"),per($("m3b").closest(".box")));
+  const items=[...v.children].map(b=>{const t=secTitle(b);return{el:b,t,d:secDesc(b,t)}});
+  secRender("mktai","وكيل التسويق","بيقرا داتا المتجر الحقيقية بس. ممنوع ينشر أي حاجة لوحده.",items,String(subKey||""));
+};
+V.resai=async()=>{
+  const v=$("view");
+  v.innerHTML=aiBox("أسعار المنافسين (برابط)","حط رابط صفحة منافس، والوكيل يقراها ويطلع الأسعار مع المصدر والتاريخ. اللي مش مقروء بيقول مش متاح.",`<label style="font-size:12px;color:#475569;margin:0 0 6px;display:block">رابط الصفحة</label><input id="r1u" dir="ltr" placeholder="https://..." style="margin:0 0 10px"><label style="font-size:12px;color:#475569;margin:0 0 6px;display:block">مطلوب إيه بالظبط (اختياري)</label><input id="r1q" placeholder="مثال: أسعار أطقم السكاكين"><button id="r1b" type="button" style="margin-top:10px">اقرا الصفحة</button><div id="r1o" style="margin-top:12px"></div>`)
+   +aiBox("نواقص الكاتالوج","اللي العملاء بيدوروا عليه ومش موجود، والمنتجات اللي مش بتتباع، والناقص في الوصف والصور.",`<button id="r2b" type="button">حلّل النواقص</button><div id="r2o" style="margin-top:12px"></div>`)
+   +aiBox("أسماء ووصف للسيو","اقتراحات أسماء ووصف جاهزة للنسخ، مبنية على المنتجات الحقيقية.",`<label style="font-size:12px;color:#475569;margin:0 0 6px;display:block">منتج أو قسم معين (اختياري)</label><input id="r3q" placeholder="مثال: أطقم السكاكين"><button id="r3b" type="button" style="margin-top:10px">اقترح</button><div id="r3o" style="margin-top:12px"></div>`);
+  const run=async(q,url,out,b)=>{b.disabled=true;aiBusy($(out));try{const {data,error}=await sb.rpc("res_ask",{p_msg:q,p_hist:[],p_url:url||null});if(error){aiErr($(out),error.message);return}$(out).innerHTML=aiAnswer(data)+aiItems(data);$(out).querySelectorAll("[data-cpt]").forEach(x=>x.onclick=()=>aiCopy(x.dataset.cpt||""))}catch(e){aiErr($(out),e.message)}finally{b.disabled=false}};
+  $("r1b").onclick=()=>{const u=$("r1u").value.trim();if(!u){uiToast("حط رابط الأول");return}run($("r1q").value.trim()||"طلع أسعار المنتجات من الصفحة دي",u,'r1o',$("r1b"))};
+  $("r2b").onclick=()=>run("حلّل نواقص الكاتالوج: إيه اللي العملاء بيدوروا عليه ومش موجود، وإيه المنتجات اللي مش بتتباع، وإيه الناقص في الأوصاف والصور. أرقام من البيانات بس.",null,'r2o',$("r2b"));
+  $("r3b").onclick=()=>run("اقترح أسماء ووصف سيو"+(($("r3q").value.trim())?" لـ: "+$("r3q").value.trim():" لأهم ٣ منتجات"),null,'r3o',$("r3b"));
+  const items=[...v.children].map(b=>{const t=secTitle(b);return{el:b,t,d:secDesc(b,t)}});
+  secRender("resai","وكيل البحث","كل نتيجة معاها المصدر والتاريخ. ممنوع سعر أو مصدر مخترع.",items,String(subKey||""));
+};
 
 start();
 window.addEventListener("hashchange",()=>{
