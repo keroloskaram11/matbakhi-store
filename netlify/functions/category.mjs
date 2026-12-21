@@ -27,6 +27,11 @@ export default async (req, context) => {
       const rows = ids.length ? await L.rest(`products?select=${L.PCOLS}&id=in.(${ids.map(encodeURIComponent).join(",")})`) : [];
       prods = ids.map(id => rows.find(r => r.id === id)).filter(Boolean);
     } else ({ data: prods, total } = await L.rest(`products?select=${L.PCOLS}&listed=eq.true${filter}&order=${order}&limit=${PER}&offset=${(page - 1) * PER}`, { count: true }));
+    if (cat && total === 0) {
+      const tagF = `&attributes=cs.${encodeURIComponent(JSON.stringify([{ k: "extra_category", v: cat.id }]))}`;
+      const f2 = (mn !== null ? `&price=gte.${mn}` : "") + (mx !== null ? `&price=lte.${mx}` : "") + (stock ? "&in_stock=eq.true" : "");
+      ({ data: prods, total } = await L.rest(`products?select=${L.PCOLS}&listed=eq.true${tagF}${f2}&order=${order}&limit=${PER}&offset=${(page - 1) * PER}`, { count: true }));
+    }
     const pages = Math.max(1, Math.ceil(total / PER));
     const tm = await L.tiersFor(prods);
     if (page > pages) return L.notFound(req, S, cats, "الصفحة");
@@ -35,7 +40,8 @@ export default async (req, context) => {
     const qsOf = pg => { const p = [...fq, pg > 1 ? "page=" + pg : ""].filter(Boolean); return base + (p.length ? "?" + p.join("&") : "") };
     const label = cat ? cat.name : "كل المنتجات";
     const crumbs = [["الرئيسية", "/"], ...(cat ? [[cat.name, base]] : [["كل المنتجات", base]])];
-    const title = `${cat ? label : "كل المنتجات: مستلزمات المطبخ والأدوات المنزلية بسعر الجملة"}${page > 1 ? " - صفحة " + page : ""} | ${name}`;
+    const shortLabel = cat ? (String(cat.name || "").split("|")[0].replace(/\s+/g, " ").trim() || label) : "كل المنتجات";
+    const title = `${shortLabel}${page > 1 ? " - صفحة " + page : ""} | ${name}`;
     const desc = L.cut((cat && cat.description) || (cat ? `تسوق ${label} من ${name} بأفضل الأسعار مع التوصيل لجميع محافظات مصر والدفع عند الاستلام.` : `تصفح كل منتجات ${name}: أدوات مطبخ، رفايع، أدوات منزلية، مستلزمات تنظيف وديكور بأسعار الجملة، مع التوصيل لجميع محافظات مصر والدفع عند الاستلام.`), 160);
     const pager = pages > 1 ? `<nav class="pager">${page > 1 ? `<a class="btn gray" href="${L.esc(qsOf(page - 1))}">السابق</a>` : ""}${Array.from({ length: pages }, (_, k) => k + 1).map(n => n === page ? `<span class="cur">${n}</span>` : `<a class="btn gray" href="${L.esc(qsOf(n))}">${n}</a>`).join("")}${page < pages ? `<a class="btn gray" href="${L.esc(qsOf(page + 1))}">التالي</a>` : ""}</nav>` : "";
     const groupedHtml = () => {

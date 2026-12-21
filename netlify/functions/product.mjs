@@ -1,4 +1,7 @@
 import * as L from "../lib/lib.mjs";
+const stripBrand = (s, brand) => { s = String(s || "").replace(/\s+/g, " ").trim(); const b = String(brand || "").trim(); if (!b) return s; const re = new RegExp("[\\s|\\-–—·•,]+" + b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*$"); return s.replace(re, "").trim() || s; };
+const fitWords = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); if (s.length <= n) return s; const t = s.slice(0, n + 1); const k = t.lastIndexOf(" "); return (k > Math.floor(n * 0.6) ? t.slice(0, k) : s.slice(0, n)).replace(/[\s|\-–—·•,]+$/, "").trim(); };
+const pageTitle = (nm, brand) => { const clean = stripBrand(nm, brand); const tail = brand ? " | " + String(brand).trim() : ""; if (tail && (clean.length + tail.length) <= 62) return clean + tail; return fitWords(clean, 60); };
 export default async (req, context) => {
   try {
     const slug = L.dec(L.params(req, context).slug || "");
@@ -45,7 +48,7 @@ ${p.description ? `<h2>وصف المنتج</h2><div class="desc rich">${L.descHt
 </div></article>
 ${related.length ? `<h2 class="sec">منتجات مشابهة</h2><div class="grid">${L.cardsHtml(related, tm, 0)}</div>` : ""}
 ${out ? "" : `<div class="stick" id="stick"><div><b>${L.esc(L.cut(p.name, 28))}</b><span class="price">${L.fmt(pr)} جنيه</span></div><button class="btn" id="stickadd" ${attrs}>أضف للسلة</button></div>`}`;
-    return L.send(L.layout({ req, S, cats, zonesList: Z, title: p.seo_title ? L.cut(p.seo_title, 70) : `${L.cut(p.name, 62)} | ${name}`, desc, path, ld, robots: p.listed === false ? "noindex,follow" : undefined, body: { main }, currentCat: cat ? cat.slug : null, og: { type: "product", title: p.seo_title || p.name, image: img } }));
+    return L.send(L.layout({ req, S, cats, zonesList: Z, title: p.seo_title ? fitWords(p.seo_title, 62) : pageTitle(p.name, name), desc, path, ld, robots: p.listed === false ? "noindex,follow" : undefined, body: { main }, currentCat: cat ? cat.slug : null, og: { type: "product", title: p.seo_title || p.name, image: img } }));
   } catch (e) { return L.fail(e) }
 };
 export const config = { path: ["/p/:slug"] };
