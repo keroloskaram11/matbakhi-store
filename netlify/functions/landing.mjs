@@ -27,7 +27,14 @@ export default async (req, context) => {
       return "" }).join("\n");
     const name = S.store_name || "المتجر";
     const main = `${L.crumbHtml([["الرئيسية", "/"], [pg.title, "/lp/" + slug]])}${out}`;
-    return L.send(L.layout({ req, S, cats, title: `${pg.title} | ${name}`, desc: L.cut(pg.seo_desc || pg.title, 160), path: "/lp/" + slug, body: { main } }));
+    const b = L.baseUrl(req, S);
+    const ld = [L.crumbLd(b, [["الرئيسية", "/"], [pg.title, "/lp/" + slug]])];
+    if (slug === "faq") {
+      const qa = pg.blocks.filter(x => x && x.t === "text" && String(x.title || "").trim() && String(x.body || "").trim()).map(x => ({ "@type": "Question", name: String(x.title).replace(/\s+/g, " ").trim().slice(0, 200), acceptedAnswer: { "@type": "Answer", text: String(x.body).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 1200) } }));
+      if (qa.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa });
+    }
+    if (slug === "buying-guide" && prods.length) ld.push({ "@context": "https://schema.org", "@type": "ItemList", name: pg.title, itemListElement: prods.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: L.pUrl(b, p), name: p.name })) });
+    return L.send(L.layout({ req, S, cats, title: `${pg.title} | ${name}`, desc: L.cut(pg.seo_desc || pg.title, 160), path: "/lp/" + slug, ld, body: { main } }));
   } catch (e) { return L.fail(e) }
 };
 export const config = { path: ["/lp/*"] };
